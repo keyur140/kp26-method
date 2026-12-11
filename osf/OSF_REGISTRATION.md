@@ -12,7 +12,7 @@ one fixed, timestamped version of it.
 1. **Create project** → Title: *The KP26 Method: a blueprint for checkable AI and computational research*. Category: *Methods and Measures*.
 2. In the project: **Add-ons → GitHub** → link `keyur140/kp26-method` (after it is public).
 3. **Files → OSF Storage** → upload `kp26-method-v1.0.0.zip` and `kp26-method-v1.0.0.zip.sha256`, built with `python tools/package.py dist` from the v1.0.0 release commit.
-4. **Settings → License** → *CC-By Attribution-NonCommercial-NoDerivatives 4.0 International*. Copyright holder: KEYUR SHAILESHKUMAR PATEL. Year: 2026.
+4. **License** → *Other* (OSF's list has no CC BY-NC-ND 4.0), pointing to `NOTICE.md`: documents CC BY-NC-ND 4.0, code AGPL-3.0-only, or a commercial licence. Copyright holder: KEYUR SHAILESHKUMAR PATEL. Year: 2026.
 5. **Registrations → New registration → Open-Ended Registration**. Paste the summary below. Contributor: KEYUR SHAILESHKUMAR PATEL (ORCID 0009-0008-5261-043X). Affiliation: none (independent). Tags as below.
 6. Submit, make it public, and add the registration DOI to `README.md`, `CITATION.cff` and `.zenodo.json` in a new version.
 
