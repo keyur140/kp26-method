@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.1.0 (2026-12-11)
+
+Fixes from an outside technical review of v1.0.0.
+
+- **Freeze catches added files:** `freeze(..., watch=[...])` / `--watch`; `status` reports `ADDED` for any new file under a watched folder (tracked or not, caches ignored). Lock files are now version 2; version 1 locks still verify.
+- **Path-bound Merkle roots (rule `kp26-v2`):** leaves hash path + fingerprint, with RFC 6962 domain separation and tree layout (no duplicated nodes). `merkle_root` (rule `kp26-v1`) is kept only to check v1.0.0 records.
+- **Outside trust anchor:** the release workflow adds a signed build attestation (Sigstore via GitHub) for the package, the lock file and SHA256SUMS.txt. METHOD.md now says plainly that a manifest cannot authenticate itself.
+- **Numbers bound to named outputs:** `render` / `check_report` (CLI `render`, `check-report`) fill `{{fact:spec}}` placeholders and keep a trace; edited, stale and untraced numbers are reported. `number_check` is documented as a screen.
+- **Seed wording:** SEED_STANDARD.md and METHOD.md separate deterministic seed derivation from end-to-end deterministic execution.
+- **Related work:** METHOD.md compares the method with TOP 2025, FAIR4RS, Workflow Run RO-Crate, SLSA/in-toto and Pritchard and Wicenec (2025), states its positioning, and makes outside replication the top priority.
+- The repository's own freeze now also watches `src/`.
+
+Version 1.0.0 stays as registered on OSF (osf.io/xte3m) and archived on Zenodo (10.5281/zenodo.25094075).
+
 ## 1.0.0 (2026-12-11)
 
 - First public version of the KP26 Method as its own repository.

@@ -3,7 +3,7 @@
 *How KP26 Research Lab makes AI and computational research checkable by anyone*
 
 **KEYUR SHAILESHKUMAR PATEL**, KP26 Research Lab (independent) · ORCID [0009-0008-5261-043X](https://orcid.org/0009-0008-5261-043X)
-Method version 1.0.0 · written 2026-12-11 from the code of the nine public KP26 repositories · licence CC BY-NC-ND 4.0, or a commercial licence
+Method version 1.1.0 · written 2026-12-11, revised the same day after an outside technical review from the code of the nine public KP26 repositories · licence CC BY-NC-ND 4.0, or a commercial licence
 
 ## In one minute
 
@@ -67,6 +67,9 @@ In code, the plan is **frozen**: a lock file (for example `prereg/LOCK.json` or 
 
 What cannot be known in advance (for example, test data still sealed) is described as a rule, not left open.
 
+- **Added files count too.** A freeze lists the folders it covers, not only the files inside them. A script or config file added after the freeze is reported as `ADDED`, just like a changed file (`kp26kit`: `freeze(..., watch=["src/*", "config/*"])`).
+- **A lock file cannot vouch for itself.** Whoever can change a file can also rewrite the lock and the checksum list so they agree again. The check is only trustworthy because the lock's fingerprint is *also* recorded somewhere the author cannot change later: the OSF registration, the Zenodo archive, and from v1.1.0 a signed build attestation (Sigstore) on each release. Checking a study means comparing the lock with that outside record, not only with itself.
+
 ### 2. Seeds: one master seed, and two kinds of data
 
 Computers make "random" choices from a starting number called a **seed**. Same seed, same choices, every time. KP26 uses this deliberately.
@@ -77,12 +80,14 @@ Computers make "random" choices from a starting number called a **seed**. Same s
 - **Offsets with a written rule.** When a study needs extra streams, they are fixed offsets of the master seed and written down. In AI-to-learner: ECG age, the placebo cues use master seed + 7 (`20261033`), and the five teacher models use master seed + 1000 × k.
 - **Several seeds when results could hinge on luck.** fsai-open tests every driving event on several seeded tracks (seeds 0 to 5), and Orchestra generates every request with three fixed seeds (11, 22 and 33), so one lucky track or sample cannot carry a claim.
 
+**What a seed does and does not guarantee.** Seed *derivation* is fully deterministic: the same master seed and stream name always give the same sub-seed. End-to-end *execution* is a stronger property. The same seed can still give different numbers on a different random-number generator, library version, CPU or GPU, thread count, or AI model build. That is why studies also pin package versions, model revisions or file digests, use Docker where possible, set AI models to temperature 0 with a fixed seed, and report results over several seeds where luck could matter. A rerun on another machine is evidence to collect, not something a seed alone promises.
+
 ### 3. Fingerprints, manifests and Merkle roots
 
 Every file in a study package, and every file a run produces, gets a **SHA-256 fingerprint**. Fingerprints are stored in a checksum file (`SHA256SUMS`, `MANIFEST_SHA256.txt` or `PACKAGE_MANIFEST.sha256`). Anyone can check them with one command, such as `sha256sum -c SHA256SUMS.txt` or the project's own `verify`.
 
 - **Run manifests.** Each run writes `manifest.json` with the config fingerprint, the seeds, software versions and the hardware it ran on.
-- **Merkle roots.** fsai-open and EARLY-ACT also combine all fingerprints into one **Merkle root**: a single code that changes if any file changes, easy to quote in a paper or release.
+- **Merkle roots.** fsai-open and EARLY-ACT also combine all fingerprints into one **Merkle root**: a single code that changes if any file changes, easy to quote in a paper or release. From v1.1.0, `kp26kit` uses a path-bound rule (`kp26-v2`): each leaf hashes the file's path together with its fingerprint, and leaves and inner nodes are kept apart as in RFC 6962 (Certificate Transparency), so renaming, adding or reordering a file also changes the root. The v1.0.0 rule hashed fingerprints only, and is kept only to check v1.0.0 records.
 - **Byte-identical reruns.** Where possible, a rerun must give the same bytes. fsai-open's `verify.py` reruns every safety scenario and driving event and checks their trace fingerprints match.
 - **The fingerprint goes public.** The package's fingerprint is written on OSF, and each GitHub release is archived on Zenodo with its own DOI.
 
@@ -93,6 +98,7 @@ No result is typed by hand. Reports, tables, figures and even plain-language sum
 - Each repo has a script that builds its report or figures from `runs/` or `results/`.
 - `REPRODUCE.md` is generated too, and CI fails if it is out of date (`--check`).
 - In EARLY-ACT, a small local AI model may turn computed numbers into sentences, but a **number checker** rejects any sentence that contains a number the code did not compute.
+- **A number checker is a screen, not a proof.** It confirms that each number equals *some* computed value. It cannot tell if a correct value from the wrong metric was used. The stronger form, in `kp26kit` from v1.1.0, writes reports as templates where every number is a named placeholder (`{{accuracy:.1%}}`). Code fills them from named outputs and keeps a trace of which output produced each number. A later check confirms that no traced number was edited by hand, that none is stale, and that no number in the text lacks a source.
 
 ### 5. Known-answer checks before real results
 
@@ -192,6 +198,22 @@ All nine public KP26 repositories apply the method. The table shows where each p
 
 One real example shows the habits working together. On 27 November 2026, after the Wake-up Engine was frozen but before it was registered, a faulty test started the confirmatory command twice. Both starts were stopped while still on item 1 of 79, and no result was computed. Nothing was hidden: the issue is logged as I21 in `ISSUES.md`, decision D20 and deviation A1 excluded the touched item and re-froze the study, the test was fixed to check the freeze first, and both partial runs are kept unchanged in `runs/_INCIDENT_2026-11-27_accidental_confirm/` as evidence.
 
+## How the method relates to existing work
+
+The KP26 Method does not invent its building blocks. Preregistration, SHA-256 fingerprints, Merkle trees, seeded randomness, generated reports and known-answer tests are all established. What it adds is a particular **integration**: the six habits enforced together *in code* (commands that refuse to run, checks that fail CI), a small reusable toolkit, and use across nine real projects in very different fields. It is meant to work alongside the frameworks below, not to replace them.
+
+| Framework | What it covers | How the KP26 Method relates |
+|---|---|---|
+| **TOP 2025** (Transparency and Openness Promotion Guidelines, Center for Open Science) | Research practices such as registration, protocols, analysis plans and data and code transparency, plus verification practices and verification studies, at levels from disclosure to independent certification | KP26 studies meet many of these practices, and enforce several of them in software (lock files, refusing confirmatory commands). TOP's independent certification and verification studies are exactly what KP26 still lacks |
+| **FAIR4RS** (FAIR principles for research software, Barker et al., *Scientific Data*, 2022) | Findable, accessible, interoperable and reusable research software | KP26 repositories use DOIs, licences and citation files, but focus more on controls inside a study run (freeze, seeds, number tracing) than on software metadata |
+| **Workflow Run RO-Crate** (Leo et al., *PLOS ONE*, 2024) | A standard, W3C PROV-aligned package of a workflow run's inputs, outputs, code and provenance | KP26 run manifests record similar facts in their own format. Exporting them as RO-Crate would make them interoperable; this is not done yet |
+| **SLSA provenance and in-toto** | Signed, verifiable records of how a software artefact was built | KP26 applies integrity controls to research plans, inputs and reported numbers. From v1.1.0 its releases also carry a signed build attestation, borrowing this idea |
+| **Reproducibility tenets for computational workflows** (Pritchard and Wicenec, *Future Generation Computer Systems*, 2025) | Formal reproducibility tenets for workflows, with cryptographic workflow signatures in the DALiuGE system | Close prior art for hash-based run signatures. KP26 should be compared with it rather than present such signatures as new |
+
+**Positioning in one line:** an integrated, code-enforced framework that brings research-integrity and software-engineering controls into one reusable workflow, not the first reproducibility framework.
+
+**How it should be evaluated.** The fair test is a comparison with these frameworks under a protocol fixed in advance. Which kinds of failure does each detect (changed input, added file, edited number, leaked future data)? How much manual work is left? Does a result reproduce on a second machine? Can an outside researcher rebuild it with no help from the author? None of this has been done yet.
+
 ## Honest limits
 
 The method makes claims **checkable**. It does not make them **true**.
@@ -201,7 +223,11 @@ The method makes claims **checkable**. It does not make them **true**.
 - **Fingerprints prove sameness, not correctness.** A hash shows a file did not change. It cannot show the file was right in the first place.
 - **Environments drift.** Different hardware or package versions can change a few low-level results. Pinning and Docker reduce this; they do not remove it.
 - **It costs time.** Freezes, self-checks and logs add engineering work to every study.
-- **Independent replication is still missing.** No one outside the lab has yet rerun a KP26 study end to end. External review and prospective tests remain essential.
+- **A checksum list cannot authenticate itself.** Changing a file and its manifest together goes unnoticed unless the fingerprint is also held outside the author's control (registration, archive, signed attestation).
+- **Number checking binds values, not meaning,** unless reports are rendered from named outputs with a trace.
+- **Seeds fix the random choices, not the whole computer.** Exact reruns also need the same software, hardware and model builds.
+- **No interoperable provenance format yet.** Run manifests are KP26's own JSON, not RO-Crate or W3C PROV.
+- **Independent replication is still missing.** No one outside the lab has yet rerun a KP26 study end to end. External review and prospective tests remain essential. **This is the most important next milestone**, ahead of any new feature.
 
 ## Suggestions and next steps
 
@@ -214,8 +240,10 @@ What would make the method stronger:
 3. **A written seed standard.** Make the rules in section 2 explicit: master seed = freeze date; sub-seeds by SHA-256 of (master seed, stream name); a separate development seed; offsets only by documented rule. *Status: written, see [`SEED_STANDARD.md`](SEED_STANDARD.md).*
 4. **One fingerprint format everywhere.** Today the files are named `SHA256SUMS`, `SHA256SUMS.txt`, `MANIFEST_SHA256.txt`, `PACKAGE_MANIFEST.sha256` and `PACKAGE_SHA256SUMS.txt`. One name and one rule (every tracked file except the list itself) would make checking easier.
 5. **A KP26 compliance checklist.** A one-page checklist, and a CI job that checks it, so each repo can show a "KP26 Method" badge that is earned, not claimed. *Status: checklist written, see [`CHECKLIST.md`](CHECKLIST.md); the CI job and badge are still to do.*
-6. **Outside replication.** Invite one external person to rerun one study from its OSF package and publish what they find, whatever it is.
-7. **Timestamped signatures.** Sign release fingerprints (for example with Sigstore) so the date and the author of each freeze are provable without trusting GitHub alone.
+6. **Outside replication (top priority).** Invite one external researcher to rerun one study from its OSF package on a clean machine, without the author's help, and publish what they find, whatever it is.
+7. **Timestamped signatures.** Sign release fingerprints (for example with Sigstore) so the date and the author of each freeze are provable without trusting GitHub alone. *Status: from v1.1.0 the release workflow adds a signed build attestation (Sigstore, via GitHub) for the package, the lock file and the checksum list.*
+8. **Interoperable provenance.** Export run manifests as Workflow Run RO-Crate / W3C PROV.
+9. **A comparative evaluation.** Test the method against TOP 2025, FAIR4RS, RO-Crate and workflow systems under a preregistered protocol, measuring which failures each one detects.
 
 ## Glossary
 

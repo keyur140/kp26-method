@@ -82,8 +82,8 @@ flowchart LR
 ```bash
 pip install "git+https://github.com/keyur140/kp26-method"          # kp26kit, no other dependencies
 python -m kp26kit seed 2026-12-11 data                               # a named sub-seed of today's master seed
-python -m kp26kit freeze freeze/FREEZE.json PLAN.md config.yaml \
-       --label "my-study v1" --date 2026-12-11 --master-seed 20261211  # freeze the plan
+python -m kp26kit freeze freeze/FREEZE.json PLAN.md config.yaml --watch "src/*" \
+       --label "my-study v1" --date 2026-12-11 --master-seed 20261211  # freeze the plan and the code folder
 python -m kp26kit status freeze/FREEZE.json                          # MATCHES_FREEZE or what changed
 python -m kp26kit sums . && python -m kp26kit verify .               # fingerprint every tracked file
 ```
@@ -91,11 +91,11 @@ python -m kp26kit sums . && python -m kp26kit verify .               # fingerpri
 And in the code of the confirmatory or release command:
 
 ```python
-from kp26kit import require_freeze, number_check
+from kp26kit import require_freeze, render, check_report
 
-require_freeze(".", "freeze/FREEZE.json")      # refuses to run if the plan changed
-bad = number_check(report_text, computed_values, allowed=["2026"])
-assert not bad, f"numbers not computed by code: {bad}"
+require_freeze(".", "freeze/FREEZE.json")      # refuses to run if the plan changed or a file was added
+text, trace = render("Accuracy was {{acc:.1%}} on {{n:,}} items.", facts)   # every number from a named output
+assert not check_report(text, trace, facts)    # no edited, stale or untraced numbers
 ```
 
 ## Edge-first and offline apps (PWAs)

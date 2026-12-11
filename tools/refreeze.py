@@ -22,6 +22,6 @@ METHOD_TEXT = ["METHOD.md", "ANY_PROJECT.md", "SEED_STANDARD.md", "CHECKLIST.md"
 if __name__ == "__main__":
     version, date = sys.argv[1], sys.argv[2]
     d = freeze(ROOT, METHOD_TEXT, "freeze/FREEZE.json", f"KP26 Method v{version}", date,
-               master_seed_from_date(date))
+               master_seed_from_date(date), watch=["src/*"])
     print(f"froze {len(d['files'])} files, merkle_root {d['merkle_root']}")
     print(f"SHA256SUMS.txt: {len(write_sums(ROOT))} files")
