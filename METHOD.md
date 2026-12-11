@@ -109,11 +109,12 @@ A pipeline must prove it works before its results count:
 - **Exploratory is labelled exploratory.** Pilot outputs carry an EXPLORATORY label and are never combined with confirmatory results.
 - **Three logs, always public.** `DECISIONS.md` records each design choice and why. `DEVIATIONS.md` records every change from the registered plan. `ISSUES.md` records known problems. Unsupported hypotheses are reported in the same place and size as supported ones.
 
-### 7. Newer practices, from the two projects in development
+### 7. Newer practices, from the projects in development
 
-Two KP26 projects are still in development and their repositories are not public yet: **MEWS**, an open
-migration early-warning and scenario system, and **Vidya Open**, a free offline learning app. They follow
-habits 1 to 6 and add practices that are now part of the method:
+Three KP26 projects are still in development and their repositories are not public yet: **MEWS**, an open
+migration early-warning and scenario system; **Vidya Open**, a free offline learning app; and the **Regional
+Opportunity Finder**, which ranks the products and industries a country or Indian state could grow next. They
+follow habits 1 to 6 and add practices that are now part of the method:
 
 - **Future-data guard (MEWS).** At the start of every run, every value after a cut-off month is multiplied by
   50, and the run stops if any feature at or before that month changes. A leak would make any method look brilliant.
@@ -133,6 +134,14 @@ habits 1 to 6 and add practices that are now part of the method:
   rebuilds the maths pack from source and requires the identical SHA-256.
 - **Data stays on the device (Vidya Open).** Learner profiles and progress are encrypted on the device
   (AES-GCM, key from PBKDF2 with 200,000 rounds) and never sent anywhere.
+
+- **A safety policy in code, with nothing secretly hidden (Regional Opportunity Finder).** A fingerprinted
+  policy file (`safety/safety_policy.yaml`) sorts outputs into three levels: never recommended, shown at its
+  true rank with a warning, or shown normally. Anything held back is written to a log with the rank it would
+  have had. Warnings are added by code, not by the AI, so the AI cannot drop them. The scientific tests always
+  use every item; the policy only changes what is shown.
+- **An open benchmark that anyone can join (Regional Opportunity Finder).** A rolling history test over fixed
+  test years, fixed scoring, six methods to beat and a leaderboard, with names hidden from the AI during the test.
 
 `kp26kit` includes general versions of the future-data guard, the name-blinding check, the number checker's
 rules and the offline release check (see [`ANY_PROJECT.md`](ANY_PROJECT.md)).

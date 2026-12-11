@@ -85,6 +85,7 @@ The full table, with each repo's lock file and checksum file, is in [METHOD.md](
 |---|---|---|---|
 | 🧭 MEWS, open migration early-warning | Forecasting for people | 20261029 | Future-data guard, name-blinding for AI prompts, pinned local AI by SHA-256 digest, triple verification |
 | 📚 Vidya Open, free offline learning app | Edge-first offline app (PWA) | 20261111 | Signed, learner-controlled offline updates; rebuild to the same bytes; encrypted on-device data |
+| 🗺️ Regional Opportunity Finder | Economic AI with checked numbers | 20261028 | Safety policy in code with a log of everything held back; open benchmark with a leaderboard |
 
 ## 🧰 kp26kit: the method as code
 
