@@ -8,6 +8,14 @@ license:
   - AGPL-3.0-only
   - CC-BY-NC-ND-4.0
 repository-code: "https://github.com/keyur140/kp26-method"
+doi: "10.5281/zenodo.25094075"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25094075"
+    description: "Zenodo archive of release v1.0.0"
+  - type: url
+    value: "https://osf.io/xte3m/"
+    description: "OSF registration of the KP26 Method v1.0.0 (submitted 2026-12-11)"
 authors:
   - given-names: "KEYUR SHAILESHKUMAR"
     family-names: "PATEL"

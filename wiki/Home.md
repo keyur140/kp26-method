@@ -4,7 +4,7 @@
 
 The KP26 Method is the blueprint of KP26 Research Lab, designed by **KEYUR SHAILESHKUMAR PATEL**
 ([ORCID 0009-0008-5261-043X](https://orcid.org/0009-0008-5261-043X)). Every public KP26 repository is built on
-it. Version 1.0.0 is registered on OSF as a method: [osf.io/xte3m](https://osf.io/xte3m/).
+it. Version 1.0.0 is registered on OSF as a method ([osf.io/xte3m](https://osf.io/xte3m/)) and archived on Zenodo ([10.5281/zenodo.25094075](https://doi.org/10.5281/zenodo.25094075)).
 
 ```mermaid
 flowchart LR

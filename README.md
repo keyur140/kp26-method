@@ -16,6 +16,7 @@ ORCID: https://orcid.org/0009-0008-5261-043X
 
 ![method](https://img.shields.io/badge/method-v1.0.0-257de0)
 [![OSF](https://img.shields.io/badge/OSF-xte3m-00b894)](https://osf.io/xte3m/)
+[![DOI v1.0.0](https://img.shields.io/badge/DOI%20v1.0.0-10.5281%2Fzenodo.25094075-1682d4)](https://doi.org/10.5281/zenodo.25094075)
 ![used in](https://img.shields.io/badge/used%20in-9%20public%20repos-6c5ce7)
 ![checklist](https://img.shields.io/badge/checklist-20%20items-f47230)
 ![python](https://img.shields.io/badge/python-3.10%2B-blue)
@@ -142,7 +143,7 @@ Both parts are **dual-licensed**: free under an open licence, or under a paid co
 
 ## 📝 How to cite
 
-PATEL, K. S. (2026). *The KP26 Method: a blueprint for checkable AI and computational research* (Version 1.0.0). KP26 Research Lab. https://github.com/keyur140/kp26-method. See [`CITATION.cff`](CITATION.cff); a Zenodo DOI is minted with each GitHub release.
+PATEL, K. S. (2026). *The KP26 Method: a blueprint for checkable AI and computational research* (Version 1.0.0). KP26 Research Lab. https://doi.org/10.5281/zenodo.25094075. See [`CITATION.cff`](CITATION.cff); the OSF registration is https://osf.io/xte3m/, and every later GitHub release gets its own Zenodo DOI.
 
 ## 🤖 AI assistance
 
