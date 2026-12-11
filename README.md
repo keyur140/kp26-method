@@ -36,6 +36,7 @@ ORCID: https://orcid.org/0009-0008-5261-043X
 | 🌍 [**ANY_PROJECT.md**](ANY_PROJECT.md) | Anyone starting a project | How to use the method for research, AI and ML, software, data pipelines, simulations and edge-first offline apps (PWAs), in three levels |
 | 🎲 [**SEED_STANDARD.md**](SEED_STANDARD.md) | Developers | The six seed rules (master seed, derived sub-seeds, the two-seed rule) |
 | ✅ [**CHECKLIST.md**](CHECKLIST.md) | Reviewers and authors | 20 checkable items, each needing a pointer to real evidence |
+| 📚 [**Wiki**](https://github.com/keyur140/kp26-method/wiki) | Quick readers | Short pages: the six habits, quick start, levels, offline apps, kp26kit reference, FAQ (source in [`wiki/`](wiki/)) |
 | 🏛️ [**osf/OSF_REGISTRATION.md**](osf/OSF_REGISTRATION.md) | The record | The registration text, registered as [osf.io/xte3m](https://osf.io/xte3m/) |
 
 ## ⚡ The method in one minute

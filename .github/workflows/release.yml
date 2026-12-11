@@ -1,0 +1,45 @@
+# Publishes a release by hand (Actions > release > Run workflow, version e.g. 1.0.0).
+# Before publishing it checks the tests, the freeze and every fingerprint, then builds the byte-reproducible
+# zip and attaches it with its SHA-256. Zenodo archives each published release and gives it a DOI.
+name: release
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version without the v, e.g. 1.0.0 (needs .github/release-notes/v<version>.md)"
+        required: true
+permissions:
+  contents: read
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Check before publishing
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          pip install -r requirements.txt && pip install -e .
+          python -m pytest -q
+          python -m kp26kit status freeze/FREEZE.json
+          python -m kp26kit verify . --strict
+          test "$(python -c 'import kp26kit; print(kp26kit.__version__)')" = "$VERSION"
+          test -f ".github/release-notes/v${VERSION}.md"
+      - name: Build the package and publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          python tools/package.py dist
+          gh release create "v${VERSION}" dist/kp26-method-v${VERSION}.zip dist/kp26-method-v${VERSION}.zip.sha256 \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "KP26 Method v${VERSION}" \
+            --notes-file ".github/release-notes/v${VERSION}.md"
