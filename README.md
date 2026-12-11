@@ -6,6 +6,8 @@
 
 **The shared blueprint of KP26 Research Lab: how every KP26 project makes its claims checkable by anyone, plus `kp26kit`, a small toolkit that does the checks in code.**
 
+The KP26 Method is the author's own method: designed by KEYUR SHAILESHKUMAR PATEL and developed through the KP26 Research Lab projects in 2026. Version 1.0.0 is registered on OSF as a method ([osf.io/xte3m](https://osf.io/xte3m/), submitted 2026-12-11).
+
 **KEYUR SHAILESHKUMAR PATEL**
 ORCID: https://orcid.org/0009-0008-5261-043X
 (1) MSc Artificial Intelligence student, Department of Computer Science, Brunel University London, UK
@@ -13,6 +15,7 @@ ORCID: https://orcid.org/0009-0008-5261-043X
 *Conducted independently; not an official Brunel University London project.*
 
 ![method](https://img.shields.io/badge/method-v1.0.0-257de0)
+[![OSF](https://img.shields.io/badge/OSF-xte3m-00b894)](https://osf.io/xte3m/)
 ![used in](https://img.shields.io/badge/used%20in-9%20public%20repos-6c5ce7)
 ![checklist](https://img.shields.io/badge/checklist-20%20items-f47230)
 ![python](https://img.shields.io/badge/python-3.10%2B-blue)
@@ -33,7 +36,7 @@ ORCID: https://orcid.org/0009-0008-5261-043X
 | 🌍 [**ANY_PROJECT.md**](ANY_PROJECT.md) | Anyone starting a project | How to use the method for research, AI and ML, software, data pipelines, simulations and edge-first offline apps (PWAs), in three levels |
 | 🎲 [**SEED_STANDARD.md**](SEED_STANDARD.md) | Developers | The six seed rules (master seed, derived sub-seeds, the two-seed rule) |
 | ✅ [**CHECKLIST.md**](CHECKLIST.md) | Reviewers and authors | 20 checkable items, each needing a pointer to real evidence |
-| 🏛️ [**osf/OSF_REGISTRATION.md**](osf/OSF_REGISTRATION.md) | The record | The registration text for OSF |
+| 🏛️ [**osf/OSF_REGISTRATION.md**](osf/OSF_REGISTRATION.md) | The record | The registration text, registered as [osf.io/xte3m](https://osf.io/xte3m/) |
 
 ## ⚡ The method in one minute
 
