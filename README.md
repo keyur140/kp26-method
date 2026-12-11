@@ -79,6 +79,13 @@ Steps 1 to 3 are where ideas are tried. From step 4 everything is locked: the co
 
 The full table, with each repo's lock file and checksum file, is in [METHOD.md](METHOD.md#where-the-method-is-used).
 
+**In development** (repositories not public yet), already built on the method and adding new practices to it:
+
+| Project | Kind of work | Master seed | What it adds to the method |
+|---|---|---|---|
+| 🧭 MEWS, open migration early-warning | Forecasting for people | 20261029 | Future-data guard, name-blinding for AI prompts, pinned local AI by SHA-256 digest, triple verification |
+| 📚 Vidya Open, free offline learning app | Edge-first offline app (PWA) | 20261111 | Signed, learner-controlled offline updates; rebuild to the same bytes; encrypted on-device data |
+
 ## 🧰 kp26kit: the method as code
 
 A small Python toolkit with **no dependencies** outside the standard library. It is a reference implementation for new projects; the nine studies above keep their own registered code, which is frozen and is not changed.
@@ -91,9 +98,10 @@ flowchart TB
       H["🔏 hashing<br/>sha256_file · write_sums<br/>verify_sums · merkle_root"]:::c
       Z["🧊 freeze<br/>freeze · status<br/>require_freeze"]:::a
       N["🧮 numcheck<br/>number_check"]:::a
-      W["📱 web<br/>sri · precache_manifest"]:::b
+      G["🛡️ guards<br/>future_leak_check<br/>blind_terms"]:::c
+      W["📱 web<br/>release_manifest · check_release<br/>sri · precache_manifest"]:::b
     end
-    CLI["python -m kp26kit<br/>seed · sums · verify · merkle · freeze · status · numcheck · sri · precache"] --> kp26kit
+    CLI["python -m kp26kit<br/>seed · sums · verify · merkle · freeze · status · numcheck · release · check-release · sri · precache"] --> kp26kit
     classDef a fill:#257de0,color:#fff,stroke:#257de0
     classDef b fill:#6c5ce7,color:#fff,stroke:#6c5ce7
     classDef c fill:#f47230,color:#fff,stroke:#f47230
@@ -106,7 +114,8 @@ python -m kp26kit freeze freeze/FREEZE.json PLAN.md --label "my study" --date 20
 python -m kp26kit status freeze/FREEZE.json              # MATCHES_FREEZE or the list of changes
 python -m kp26kit sums . && python -m kp26kit verify .   # sha256sum-compatible SHA256SUMS.txt
 python -m kp26kit numcheck report.md computed.json       # rejects numbers the code did not compute
-python -m kp26kit precache dist/precache.json index.html app.js --root dist   # offline-app bundle fingerprints
+python -m kp26kit release app/version.json 0.2.0 index.html app.js --root app   # offline-app update list
+python -m kp26kit check-release version.json --root staged/   # SAFE TO SWITCH or KEEP THE OLD VERSION
 ```
 
 Run the tests: `pip install -e ".[test]" && python -m pytest -q`. They include known-answer vectors (FIPS SHA-256 `abc`, SRI hashes), hand-built Merkle roots, determinism, byte-reproducible lock files, and "test the tests" checks that a changed plan, an edited lock file and a typed-in number really are caught.

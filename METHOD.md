@@ -109,6 +109,34 @@ A pipeline must prove it works before its results count:
 - **Exploratory is labelled exploratory.** Pilot outputs carry an EXPLORATORY label and are never combined with confirmatory results.
 - **Three logs, always public.** `DECISIONS.md` records each design choice and why. `DEVIATIONS.md` records every change from the registered plan. `ISSUES.md` records known problems. Unsupported hypotheses are reported in the same place and size as supported ones.
 
+### 7. Newer practices, from the two projects in development
+
+Two KP26 projects are still in development and their repositories are not public yet: **MEWS**, an open
+migration early-warning and scenario system, and **Vidya Open**, a free offline learning app. They follow
+habits 1 to 6 and add practices that are now part of the method:
+
+- **Future-data guard (MEWS).** At the start of every run, every value after a cut-off month is multiplied by
+  50, and the run stops if any feature at or before that month changes. A leak would make any method look brilliant.
+- **Name-blinding guard (MEWS).** A prompt to an AI model may not contain any country name, country code,
+  route name, year or month name, so the model reasons from the facts it is given instead of "remembering" history.
+- **Pinned, deterministic local AI (MEWS).** Models run locally through Ollama with temperature 0, top_k 1 and a
+  fixed seed; each model file is identified by its SHA-256 digest, pinned for the confirmatory run; every
+  prompt and answer is saved with its hash; nothing is sent to a cloud service.
+- **Triple verification (MEWS).** Every run checks its own answers three ways: every number, date and name in
+  every generated sentence is traced to a computed fact; key results are recomputed by a different route
+  (for example a second optimiser); and parts of the run are executed again from scratch and must match.
+- **Signed, learner-controlled offline updates (Vidya Open).** The app works with no network. Each release
+  lists every file with its SHA-256 and one digest over the list, which can be signed (ECDSA P-256). Nothing
+  updates by itself: a new version is downloaded next to the old one, every file is checked, and the app
+  switches only if all checks pass; otherwise the old version stays.
+- **Rebuild to the same bytes (Vidya Open).** `verify.py` checks every file hash and the Merkle root, then
+  rebuilds the maths pack from source and requires the identical SHA-256.
+- **Data stays on the device (Vidya Open).** Learner profiles and progress are encrypted on the device
+  (AES-GCM, key from PBKDF2 with 200,000 rounds) and never sent anywhere.
+
+`kp26kit` includes general versions of the future-data guard, the name-blinding check, the number checker's
+rules and the offline release check (see [`ANY_PROJECT.md`](ANY_PROJECT.md)).
+
 ## How the code is written
 
 The method lives in the code, not in good intentions. Every KP26 repository follows the same engineering pattern.

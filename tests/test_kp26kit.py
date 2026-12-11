@@ -197,3 +197,59 @@ def test_cli_web(tmp_path, capsys):
     assert capsys.readouterr().out.startswith("sha384-")
     assert main(["precache", "precache.json", "sw.js", "--root", str(tmp_path)]) == 0
     assert json.loads((tmp_path / "precache.json").read_text())["entries"][0]["url"] == "/sw.js"
+
+
+def test_release_manifest_and_update_check(tmp_path):
+    from kp26kit import check_release, release_digest, release_manifest
+    (tmp_path / "index.html").write_text("<p>v1</p>")
+    (tmp_path / "packs").mkdir()
+    (tmp_path / "packs" / "maths.json").write_text("{}")
+    m = release_manifest(tmp_path, ["packs/maths.json", "index.html"], "0.1.0")
+    lines = "".join(f"{k} {v}\n" for k, v in sorted(m["files"].items())).encode()
+    assert m["digest"] == hashlib.sha256(lines).hexdigest()  # same rule an app re-computes in the browser
+    assert m["version"] == "0.1.0+" + m["digest"][:12]
+    assert check_release(tmp_path, m) == []
+    (tmp_path / "packs" / "maths.json").write_text('{"x": 1}')  # a file damaged in transit
+    assert check_release(tmp_path, m) == ["CHANGED  packs/maths.json"]
+    forged = dict(m, files={**m["files"], "index.html": "0" * 64})  # list edited without its digest
+    assert "LIST DAMAGED" in check_release(tmp_path, forged)[0]
+    assert release_digest({}) == hashlib.sha256(b"").hexdigest()
+
+
+def test_cli_release(tmp_path, capsys):
+    (tmp_path / "app.js").write_text("v1")
+    assert main(["release", "version.json", "0.2.0", "app.js", "--root", str(tmp_path)]) == 0
+    assert main(["check-release", "version.json", "--root", str(tmp_path)]) == 0
+    (tmp_path / "app.js").write_text("v1-broken")
+    assert main(["check-release", "version.json", "--root", str(tmp_path)]) == 1
+    assert "KEEP THE OLD VERSION" in capsys.readouterr().out
+
+
+# ---- guards and the stricter number checker ------------------------------------------------------------
+def _rows():
+    return [{"t": t, "x": float(t)} for t in range(1, 13)]
+
+
+def test_future_leak_check_passes_a_clean_feature_and_catches_a_leak():
+    from kp26kit import future_leak_check
+    lag = lambda rows: {r["t"]: sum(q["x"] for q in rows if q["t"] <= r["t"]) for r in rows}      # past only
+    peek = lambda rows: {r["t"]: next((q["x"] for q in rows if q["t"] == r["t"] + 1), 0.0) for r in rows}  # sees t+1
+    assert future_leak_check(lag, _rows(), "t", 6, ["x"], feature_time=lambda k: k) == []
+    assert future_leak_check(peek, _rows(), "t", 6, ["x"], feature_time=lambda k: k) == [6]
+
+
+def test_blind_terms():
+    from kp26kit import blind_terms
+    assert blind_terms("Series A rose 12% over 6 periods.", ["France", "FRA"]) == []
+    found = blind_terms("France (FRA) rose in March 2021.", ["France", "FRA", "Channel"])
+    assert found == ["France", "FRA", "2021", "march"]
+    assert blind_terms("Francesca", ["France"]) == []  # whole words only
+
+
+def test_number_check_significant_figures_and_direction():
+    assert number_check("about 4,900 crossings", [4873]) == []
+    assert number_check("about 5,000 crossings", [4873]) == []
+    assert number_check("about 4,800 crossings", [4873]) == ["4,800"]
+    assert number_check("deaths fell by 12%", [-0.12]) == []
+    assert number_check("deaths fell by 12", [-12]) == []
+    assert number_check("deaths were 12", [-12]) == ["12"]

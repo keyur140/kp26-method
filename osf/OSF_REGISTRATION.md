@@ -34,18 +34,19 @@ checks before real results, and reporting of everything, including failures. Thi
 and deposited here as `kp26-method-v1.0.0.zip`. The method text (METHOD.md, ANY_PROJECT.md, SEED_STANDARD.md,
 CHECKLIST.md) is frozen in `freeze/FREEZE.json` with Merkle root
 
-`92f41166f4b4632d2da3dd7132fdf9b84973a8f2155fe9a10f60a013bad337e6`
+`df34937639b986b4881de7d287312b8cc610c07596c949e31a9dd2e56f217687`
 
 and every file in the package is listed with its SHA-256 in `SHA256SUMS.txt`. The SHA-256 of the zip is in
 `kp26-method-v1.0.0.zip.sha256`, uploaded next to it.
 
 **Where it comes from.** The method was written down on 2026-12-11 from the code of nine public KP26
 repositories that already use it, eight of them with their own OSF registrations (H948R, 6H89J, WVUC7, AEVJ8,
-839BN, S8RDX, 8EYXK, AMBGF). It describes what those repositories do; it does not change them.
+839BN, S8RDX, 8EYXK, AMBGF). It describes what those repositories do; it does not change them. Section 7 adds practices taken from the code of two KP26
+projects still in development (MEWS and Vidya Open).
 
 **The six habits.** (1) Write the plan down and freeze it before confirmatory data is opened; (2) derive all
 randomness from one master seed, the freeze date, with a separate development seed; (3) fingerprint every
-file with SHA-256, with manifests and Merkle roots; (4) code writes every reported number; (5) known-answer,
+file with SHA-256, with manifests and Merkle roots; (4) code writes every reported number, checked by a number checker; (5) known-answer,
 planted-effect and placebo checks before real results; (6) public DECISIONS, DEVIATIONS and ISSUES logs, with
 null results reported as prominently as positive ones.
 

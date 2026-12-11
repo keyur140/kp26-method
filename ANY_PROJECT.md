@@ -101,48 +101,74 @@ assert not bad, f"numbers not computed by code: {bad}"
 ## Edge-first and offline apps (PWAs)
 
 An edge-first app runs on the user's own device and keeps working with no network: a Progressive Web App
-whose service worker caches the app, its content and sometimes a small on-device model. Here the question
+whose service worker keeps the app, its content and sometimes a small on-device model. Here the question
 "can someone check this without trusting me?" becomes **"is the code and content on this device exactly what
-was released?"** The six habits map onto it directly:
+was released, and did nothing change without the user's say?"**
+
+### Worked example: Vidya Open
+
+Vidya Open, the lab's free offline learning app (in development; its repository is not public yet), is the
+reference design for this path. Everything below is taken from its code:
 
 ```mermaid
-flowchart LR
-    subgraph REL["🏷️ Release (build machine)"]
+flowchart TB
+    subgraph BUILD["🏷️ Release, on the build machine"]
       direction TB
-      B1["🧊 Freeze the release:<br/>lock file of source, content<br/>and model files"]:::a
-      B2["🔏 precache.json:<br/>every file + SHA-256,<br/>one Merkle root"]:::c
-      B3["🔐 SRI hashes on<br/>every script tag"]:::c
+      B1["version.json: every app file<br/>with its SHA-256"]:::c
+      B2["digest = SHA-256 of the sorted<br/>'path sha256' lines"]:::c
+      B3["optional ECDSA P-256 signature<br/>over version + digest<br/>(private key kept outside the repo)"]:::a
       B1 --> B2 --> B3
     end
-    subgraph DEV["📱 Device (offline)"]
+    subgraph DEVICE["📱 On the learner's device, offline"]
       direction TB
-      D1["Service worker caches<br/>files by revision"]:::b
-      D2["App can show its<br/>Merkle root on an About page"]:::b
-      D1 --> D2
+      D1["Service worker serves the<br/>pinned version from cache"]:::b
+      D2["Nothing updates by itself:<br/>the learner presses Update"]:::b
+      D3["New version downloaded next to<br/>the old one, in a staging cache"]:::b
+      D4{"Every file, the digest<br/>and the signature check out?"}
+      D5["Switch to the new version"]:::g
+      D6["Keep the old version"]:::o
+      D1 --> D2 --> D3 --> D4
+      D4 -->|yes| D5
+      D4 -->|no, or connection lost| D6
     end
-    B3 -->|"publish once"| D1
-    D2 -. "anyone compares with<br/>the published root" .-> B2
+    B3 -->|publish| D3
     classDef a fill:#257de0,color:#fff,stroke:#257de0
     classDef b fill:#6c5ce7,color:#fff,stroke:#6c5ce7
     classDef c fill:#f47230,color:#fff,stroke:#f47230
+    classDef g fill:#00b894,color:#fff,stroke:#00b894
+    classDef o fill:#ffffff,color:#123,stroke:#f47230
 ```
 
-| Habit | In an edge-first, offline app |
+| Habit | How Vidya Open applies it |
 |---|---|
-| 🧊 **Freeze first** | Freeze each release: source, content packs and any on-device model files in a lock file; tag the release |
-| 🎲 **One master seed** | Seed every randomized test, quiz shuffle or synthetic test data, so a reported bug can be replayed exactly |
-| 🔏 **Fingerprint everything** | A precache manifest with the SHA-256 of every file (`python -m kp26kit precache`), Subresource Integrity on scripts (`python -m kp26kit sri`), and one Merkle root per release that the app can display |
-| 🧮 **Code writes every number** | Size, load-time and offline-coverage figures in release notes come from the build and test output, not by hand |
-| ✅ **Proof it works first** | Automated tests that load the app with the network switched off and check that every precached file is served with the right hash |
-| 📢 **Report everything** | Known offline gaps, device limits and failed release checks are listed in ISSUES |
+| 🧊 **Freeze first** | An OSF preregistration draft, a decision log (`DECISIONS.md`) and `deviations.json`; the analysis code that turns results into pass/fail is frozen in advance and dry-run on simulated counts |
+| 🎲 **One master seed** | Master seed `20261111` for simulated learners, synthetic validation and the frozen pass/fail dry runs |
+| 🔏 **Fingerprint everything** | `SHA256SUMS.txt` and `MERKLE_ROOT.txt` for the project; `version.json` with a SHA-256 per app file and one digest; lesson packs fetched only when opened and fingerprint-checked before use; certificates carry an offline-checkable fingerprint |
+| 🧮 **Code writes every number** | Reports and the results file are generated from run outputs |
+| ✅ **Proof it works first** | `verify.py` re-checks every file hash and the Merkle root, and rebuilds the maths pack to the identical SHA-256; maths answers computed by two separate methods; planted false facts test the fact checker; headless-browser checks include working offline |
+| 📢 **Report everything** | The fact checker's one missed trap is reported as a fail of its own zero rule; unconfirmed facts stay hidden from learners and the count is published |
+| 🔐 **Privacy on the edge** | Learner data never leaves the device; profiles and progress are encrypted with AES-GCM under a PBKDF2 key (200,000 rounds); update checks send nothing about the learner |
+
+### The same pattern with kp26kit
+
+`kp26kit.web` uses the same digest rule, so a build script can write the update list and a test can check an
+update before an app would switch to it:
 
 ```bash
-python -m kp26kit precache dist/precache.json index.html app.js styles.css content/pack1.json --root dist --base-url /
-python -m kp26kit sri dist/app.js          # sha384-... for <script src="app.js" integrity="...">
+python -m kp26kit release app/version.json 0.2.0 index.html app.js styles.css packs/maths.json --root app
+python -m kp26kit check-release version.json --root staged/      # SAFE TO SWITCH, or KEEP THE OLD VERSION
+python -m kp26kit precache dist/precache.json index.html app.js --root dist   # {url, revision} list for Workbox
+python -m kp26kit sri dist/app.js                                 # sha384-... for <script integrity="...">
 ```
 
-The `entries` list in `precache.json` is in the `{url, revision}` form that Workbox's `precacheAndRoute`
-accepts; a hand-written service worker can read the same file.
+| Habit | In any edge-first, offline app |
+|---|---|
+| 🧊 **Freeze first** | Freeze each release: source, content packs and any on-device model files; tag the release |
+| 🎲 **One master seed** | Seed every randomized test, quiz shuffle or simulated user, so a reported bug can be replayed exactly |
+| 🔏 **Fingerprint everything** | A release manifest with a SHA-256 per file and one digest; Subresource Integrity on scripts; content fetched later is checked against its fingerprint before use |
+| 🧮 **Code writes every number** | Size, load-time and offline-coverage figures in release notes come from the build and test output |
+| ✅ **Proof it works first** | Browser tests with the network switched off; a test that a damaged or unsigned update is refused and the old version stays |
+| 📢 **Report everything** | Known offline gaps, device limits and failed release checks are listed in ISSUES |
 
 ## What the method cannot do for you
 

@@ -6,7 +6,8 @@
 - METHOD.md: the method as practised in the nine public KP26 repositories, checked against their code.
 - ANY_PROJECT.md: how to apply it to research, AI and ML, software, data pipelines and simulations, in three levels.
 - SEED_STANDARD.md (rules S1 to S6) and CHECKLIST.md (20 items).
-- kp26kit 1.0.0: seeds, SHA-256 checksum files, Merkle roots, freeze and status, number checker, Subresource Integrity and precache manifests for offline web apps, command line, tests.
+- METHOD.md section 7: newer practices from MEWS and Vidya Open (in development).
+- kp26kit 1.0.0: seeds, future-data and name-blinding guards, SHA-256 checksum files, Merkle roots, freeze and status, number checker (rounding, percentage, significant-figure and direction rules), release manifests and update checks for offline web apps (the Vidya Open digest rule), Subresource Integrity and precache manifests, command line, tests.
 - The method text is frozen in freeze/FREEZE.json; every tracked file is listed in SHA256SUMS.txt.
 
 Any change to the frozen method text needs a new version number, a new freeze and an entry here.

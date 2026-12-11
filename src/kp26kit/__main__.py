@@ -15,6 +15,8 @@
   numcheck TEXTFILE VALUESFILE [--allow TOKEN...]  numbers in TEXTFILE must come from VALUESFILE (JSON list)
   sri      FILE...                      print Subresource Integrity values (sha384)
   precache OUT FILE... [--root R] [--base-url U]   write a fingerprinted offline precache manifest
+  release  OUT VERSION FILE... [--root R]   write an offline-app release manifest (files, digest)
+  check-release MANIFEST [--root R]     check an update before switching to it (exit 1 on any problem)
 """
 from __future__ import annotations
 
@@ -28,7 +30,7 @@ from .freeze import MATCHES, freeze, status
 from .hashing import merkle_root, read_sums, verify_sums, write_sums
 from .numcheck import number_check
 from .seeds import master_seed_from_date, sub_seed
-from .web import sri, write_precache_manifest
+from .web import check_release, release_manifest, sri, write_precache_manifest
 
 
 def _master(text: str) -> int:
@@ -57,6 +59,9 @@ def main(argv: list[str] | None = None) -> int:
     s = sub.add_parser("sri"); s.add_argument("files", nargs="+")
     s = sub.add_parser("precache"); s.add_argument("out"); s.add_argument("files", nargs="+")
     s.add_argument("--root", default="."); s.add_argument("--base-url", default="/")
+    s = sub.add_parser("release"); s.add_argument("out"); s.add_argument("version"); s.add_argument("files", nargs="+")
+    s.add_argument("--root", default=".")
+    s = sub.add_parser("check-release"); s.add_argument("manifest"); s.add_argument("--root", default=".")
 
     a = ap.parse_args(argv)
     if a.cmd == "seed":
@@ -95,6 +100,16 @@ def main(argv: list[str] | None = None) -> int:
     elif a.cmd == "precache":
         d = write_precache_manifest(a.root, a.files, a.out, a.base_url)
         print(f"wrote {a.out} ({len(d['entries'])} entries); merkle_root {d['merkle_root']}")
+    elif a.cmd == "release":
+        d = release_manifest(a.root, a.files, a.version)
+        (Path(a.root) / a.out).write_text(json.dumps(d, indent=1) + "\n", encoding="utf-8", newline="\n")
+        print(f"wrote {a.out}: version {d['version']}, {len(d['files'])} files, digest {d['digest']}")
+    elif a.cmd == "check-release":
+        problems = check_release(a.root, json.loads((Path(a.root) / a.manifest).read_text(encoding="utf-8")))
+        for p in problems:
+            print(p)
+        print("SAFE TO SWITCH" if not problems else f"KEEP THE OLD VERSION ({len(problems)} problem(s))")
+        return 1 if problems else 0
     return 0
 
 
