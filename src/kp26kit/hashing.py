@@ -9,9 +9,18 @@
 Checksum files use the `sha256sum` text format ("<64 hex>  <path>"), so anyone can check them with
 `sha256sum -c SHA256SUMS.txt` as well as with `python -m kp26kit verify`.
 
-Merkle root rule: leaves are the raw 32-byte SHA-256 digests of the files, in the order of their sorted
-relative paths. Each level hashes the concatenation of neighbouring pairs; an odd last node is paired with
-itself. The root of a single leaf is that leaf. The root of no files is SHA-256 of the empty string.
+Two Merkle rules:
+
+merkle_root_paths (rule "kp26-v2", the default from v1.1.0): each leaf binds a file's relative path to its
+  digest, and leaves and inner nodes are domain-separated as in RFC 6962 (Certificate Transparency):
+      leaf = SHA-256(0x00 || utf8(path) || 0x00 || digest)      node = SHA-256(0x01 || left || right)
+  Leaves are in sorted path order. The tree splits at the largest power of two below n (RFC 6962), so no node
+  is ever duplicated. Renaming, adding, removing or reordering a file changes the root. The root of no files
+  is SHA-256 of the empty string.
+
+merkle_root (rule "kp26-v1", kept so v1.0.0 lock files still verify): leaves are the raw digests in sorted
+  path order, pairs are hashed level by level, and an odd last node is paired with itself. It does not bind
+  paths and duplicates odd nodes, so a renamed file can keep the same root. Use it only to check old records.
 """
 from __future__ import annotations
 
@@ -100,3 +109,23 @@ def merkle_root(hex_digests: Iterable[str]) -> str:
             level.append(level[-1])
         level = [hashlib.sha256(level[i] + level[i + 1]).digest() for i in range(0, len(level), 2)]
     return level[0].hex()
+
+
+def _leaf(path: str, hex_digest: str) -> bytes:
+    return hashlib.sha256(b"\x00" + path.encode("utf-8") + b"\x00" + bytes.fromhex(hex_digest)).digest()
+
+
+def _mth(leaves: list[bytes]) -> bytes:
+    if len(leaves) == 1:
+        return leaves[0]
+    k = 1
+    while k * 2 < len(leaves):
+        k *= 2
+    return hashlib.sha256(b"\x01" + _mth(leaves[:k]) + _mth(leaves[k:])).digest()
+
+
+def merkle_root_paths(files: dict[str, str]) -> str:
+    """Path-bound, domain-separated Merkle root (rule kp26-v2) of {relative path: sha256 hex}."""
+    if not files:
+        return hashlib.sha256(b"").hexdigest()
+    return _mth([_leaf(p, files[p]) for p in sorted(files)]).hex()

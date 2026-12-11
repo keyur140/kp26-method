@@ -9,10 +9,12 @@
   seed     MASTER STREAM...            print a sub-seed (MASTER may be a date: 2026-10-25)
   sums     [ROOT] [--out FILE]          write the checksum file for every tracked file
   verify   [ROOT] [--sums FILE] [--strict]   check every fingerprint (exit 1 on any problem)
-  merkle   [ROOT] [--sums FILE]         print the Merkle root of a checksum file
-  freeze   LOCK --label L --date D PATH...   freeze files into a lock file
+  merkle   [ROOT] [--sums FILE] [--rule kp26-v2|kp26-v1]   print the Merkle root of a checksum file
+  freeze   LOCK --label L --date D PATH... [--watch GLOB...]   freeze files; report later additions under GLOB
   status   LOCK [--root ROOT]           print MATCHES_FREEZE or DEVIATION_FROM_FREEZE (exit 1 on deviation)
   numcheck TEXTFILE VALUESFILE [--allow TOKEN...]  numbers in TEXTFILE must come from VALUESFILE (JSON list)
+  render   TEMPLATE FACTS.json OUT      fill {{fact:spec}} placeholders; writes OUT and OUT.trace.json
+  check-report OUT FACTS.json [--allow TOKEN...]   every number traced to its fact and unchanged
   sri      FILE...                      print Subresource Integrity values (sha384)
   precache OUT FILE... [--root R] [--base-url U]   write a fingerprinted offline precache manifest
   release  OUT VERSION FILE... [--root R]   write an offline-app release manifest (files, digest)
@@ -27,8 +29,9 @@ from pathlib import Path
 
 from . import __version__
 from .freeze import MATCHES, freeze, status
-from .hashing import merkle_root, read_sums, verify_sums, write_sums
+from .hashing import merkle_root, merkle_root_paths, read_sums, verify_sums, write_sums
 from .numcheck import number_check
+from .report import check_report, render
 from .seeds import master_seed_from_date, sub_seed
 from .web import check_release, release_manifest, sri, write_precache_manifest
 
@@ -50,11 +53,16 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--sums", default="SHA256SUMS.txt"); s.add_argument("--strict", action="store_true")
     s = sub.add_parser("merkle"); s.add_argument("root", nargs="?", default=".")
     s.add_argument("--sums", default="SHA256SUMS.txt")
+    s.add_argument("--rule", default="kp26-v2", choices=["kp26-v2", "kp26-v1"])
     s = sub.add_parser("freeze"); s.add_argument("lock"); s.add_argument("paths", nargs="+")
     s.add_argument("--label", required=True); s.add_argument("--date", required=True)
     s.add_argument("--master-seed", type=int); s.add_argument("--root", default=".")
+    s.add_argument("--watch", nargs="*", default=[])
     s = sub.add_parser("status"); s.add_argument("lock"); s.add_argument("--root", default=".")
     s = sub.add_parser("numcheck"); s.add_argument("text"); s.add_argument("values")
+    s.add_argument("--allow", nargs="*", default=[])
+    s = sub.add_parser("render"); s.add_argument("template"); s.add_argument("facts"); s.add_argument("out")
+    s = sub.add_parser("check-report"); s.add_argument("out"); s.add_argument("facts")
     s.add_argument("--allow", nargs="*", default=[])
     s = sub.add_parser("sri"); s.add_argument("files", nargs="+")
     s = sub.add_parser("precache"); s.add_argument("out"); s.add_argument("files", nargs="+")
@@ -77,9 +85,9 @@ def main(argv: list[str] | None = None) -> int:
         return 1 if problems else 0
     elif a.cmd == "merkle":
         sums = read_sums(Path(a.root) / a.sums)
-        print(merkle_root(sums[k] for k in sorted(sums)))
+        print(merkle_root_paths(sums) if a.rule == "kp26-v2" else merkle_root(sums[k] for k in sorted(sums)))
     elif a.cmd == "freeze":
-        d = freeze(a.root, a.paths, a.lock, a.label, a.date, a.master_seed)
+        d = freeze(a.root, a.paths, a.lock, a.label, a.date, a.master_seed, a.watch)
         print(f"froze {len(d['files'])} file(s) into {a.lock}; merkle_root {d['merkle_root']}")
     elif a.cmd == "status":
         state, changes = status(a.root, a.lock)
@@ -94,6 +102,20 @@ def main(argv: list[str] | None = None) -> int:
             print(f"UNVERIFIED NUMBER {b}")
         print("ALL NUMBERS COMPUTED" if not bad else f"FAILED ({len(bad)} number(s) not computed)")
         return 1 if bad else 0
+    elif a.cmd == "render":
+        facts = json.loads(Path(a.facts).read_text(encoding="utf-8"))
+        text, trace = render(Path(a.template).read_text(encoding="utf-8"), facts)
+        Path(a.out).write_text(text, encoding="utf-8", newline="\n")
+        Path(a.out + ".trace.json").write_text(json.dumps(trace, indent=1) + "\n", encoding="utf-8", newline="\n")
+        print(f"wrote {a.out} with {len(trace)} traced number(s)")
+    elif a.cmd == "check-report":
+        facts = json.loads(Path(a.facts).read_text(encoding="utf-8"))
+        trace = json.loads(Path(a.out + ".trace.json").read_text(encoding="utf-8"))
+        problems = check_report(Path(a.out).read_text(encoding="utf-8"), trace, facts, a.allow)
+        for p in problems:
+            print(p)
+        print("EVERY NUMBER TRACED" if not problems else f"FAILED ({len(problems)} problem(s))")
+        return 1 if problems else 0
     elif a.cmd == "sri":
         for f in a.files:
             print(f"{sri(f)}  {f}")

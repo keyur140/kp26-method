@@ -6,9 +6,17 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 """Freeze a study plan and check it before every confirmatory run.
 
-A lock file is JSON: {"kp26kit_lock": 1, "label": ..., "frozen_on": "YYYY-MM-DD", "master_seed": ...,
-"files": {path: sha256}, "merkle_root": ...}. It holds no wall-clock time, so freezing the same files with
-the same label and date always writes the same bytes.
+A lock file (version 2) is JSON: {"kp26kit_lock": 2, "label", "frozen_on": "YYYY-MM-DD", "master_seed",
+"files": {path: sha256}, "watch": [glob, ...], "merkle_rule": "kp26-v2", "merkle_root"}. It holds no
+wall-clock time, so freezing the same files with the same label and date always writes the same bytes.
+
+`watch` lists the folders or patterns the freeze covers. status() reports any file that now matches them but
+was not frozen (ADDED), so a script or config added after registration cannot slip in unnoticed.
+
+A lock file cannot vouch for itself: whoever can change a file can also rewrite the lock. Its merkle_root
+must therefore also be recorded somewhere the author cannot change later, such as an OSF registration, a
+Zenodo record or a signed release attestation. status() checks the files against the lock; comparing the
+lock's root with that outside record is what makes the check trustworthy.
 """
 from __future__ import annotations
 
@@ -16,7 +24,9 @@ import json
 from pathlib import Path
 from typing import Iterable
 
-from .hashing import merkle_root, sha256_file
+import fnmatch
+
+from .hashing import merkle_root, merkle_root_paths, sha256_file
 
 MATCHES = "MATCHES_FREEZE"
 DEVIATION = "DEVIATION_FROM_FREEZE"
@@ -26,12 +36,34 @@ class FreezeBroken(RuntimeError):
     """Raised by require_freeze when the frozen files have changed."""
 
 
+SKIP_PARTS = {".git", "__pycache__", ".pytest_cache", ".mypy_cache"}
+
+
+def _watched(root: Path, watch: Iterable[str], lock: str) -> list[str]:
+    """Every file on disk (tracked or not) matching a watch pattern. Patterns use fnmatch: `*` also crosses
+    folders, so "src/*" covers everything under src/. Caches and build metadata (__pycache__, .git, *.egg-info, ...) are ignored."""
+    pats = list(watch)
+    if not pats:
+        return []
+    out = []
+    for p in root.rglob("*"):
+        rel = p.relative_to(root)
+        if p.is_file() and not (SKIP_PARTS & set(rel.parts)) and not any(x.endswith(".egg-info") for x in rel.parts):
+            name = rel.as_posix()
+            if name != lock and any(fnmatch.fnmatch(name, pat) for pat in pats):
+                out.append(name)
+    return sorted(out)
+
+
 def freeze(root: str | Path, paths: Iterable[str], lock: str, label: str, frozen_on: str,
-           master_seed: int | None = None) -> dict:
+           master_seed: int | None = None, watch: Iterable[str] = ()) -> dict:
+    """Freeze `paths` plus every file matching a `watch` pattern; later additions under `watch` are reported."""
     root = Path(root)
-    files = {p: sha256_file(root / p) for p in sorted(set(paths))}
-    data = {"kp26kit_lock": 1, "label": label, "frozen_on": frozen_on, "master_seed": master_seed,
-            "files": files, "merkle_root": merkle_root(files.values())}
+    watch = sorted(set(watch))
+    names = sorted(set(paths) | set(_watched(root, watch, lock)))
+    files = {p: sha256_file(root / p) for p in names}
+    data = {"kp26kit_lock": 2, "label": label, "frozen_on": frozen_on, "master_seed": master_seed,
+            "files": files, "watch": watch, "merkle_rule": "kp26-v2", "merkle_root": merkle_root_paths(files)}
     out = root / lock
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(data, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
@@ -49,7 +81,13 @@ def status(root: str | Path, lock: str) -> tuple[str, list[str]]:
             changes.append(f"MISSING  {name}")
         elif sha256_file(p) != digest:
             changes.append(f"CHANGED  {name}")
-    if merkle_root(data["files"][k] for k in sorted(data["files"])) != data["merkle_root"]:
+    for name in _watched(root, data.get("watch", []), lock):
+        if name not in data["files"]:
+            changes.append(f"ADDED    {name}")
+    files = data["files"]
+    rule = data.get("merkle_rule", "kp26-v1")
+    expected = merkle_root_paths(files) if rule == "kp26-v2" else merkle_root(files[k] for k in sorted(files))
+    if expected != data["merkle_root"]:
         changes.append("LOCK FILE EDITED (merkle_root does not match its own file list)")
     return (DEVIATION if changes else MATCHES), changes
 

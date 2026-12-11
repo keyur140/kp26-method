@@ -10,15 +10,18 @@ Python 3.10+, standard library only. Licence: AGPL-3.0-only, or a commercial lic
 | `hashing` | `sha256_file(path)`, `sha256_bytes(data)` | Hex SHA-256 |
 | | `write_sums(root, out="SHA256SUMS.txt")` | Fingerprints every tracked file, sha256sum format |
 | | `verify_sums(root, sums_file, strict=False)` | List of `MISSING`, `CHANGED` (and `UNLISTED` if strict) |
-| | `merkle_root(hex_digests)` | Pairwise SHA-256 of raw digests; odd last node paired with itself |
-| `freeze` | `freeze(root, paths, lock, label, frozen_on, master_seed=None)` | Writes a byte-reproducible lock file |
+| | `merkle_root_paths({path: digest})` | Rule kp26-v2: leaf = SHA-256(0x00‖path‖0x00‖digest), node = SHA-256(0x01‖left‖right), RFC 6962 layout |
+| | `merkle_root(hex_digests)` | Rule kp26-v1, only to check v1.0.0 records (does not bind paths) |
+| `freeze` | `freeze(root, paths, lock, label, frozen_on, master_seed=None, watch=())` | Writes a byte-reproducible lock file; `watch` folders also catch added files |
 | | `status(root, lock)` | `(MATCHES_FREEZE, [])` or `(DEVIATION_FROM_FREEZE, [changes])`; also catches an edited lock |
 | | `require_freeze(root, lock)` | Raises `FreezeBroken` on any deviation |
+| `report` | `render(template, facts)` | Fills `{{fact:spec}}` placeholders; returns the text and a trace of which fact made each number |
+| | `check_report(text, trace, facts)` | `EDITED`, `STALE` and `UNTRACED` numbers |
 | `numcheck` | `number_check(text, computed, allowed=())` | Numbers in the text not explained by rounding, %, 1–3 significant figures, or a direction word |
 | `guards` | `future_leak_check(build, rows, time_key, cutoff, value_keys, feature_time)` | Features at or before the cut-off that change when later data is multiplied by 50 |
 | | `blind_terms(text, forbidden)` | Names, codes, years and month names found in an AI prompt |
 | `web` | `release_manifest(root, files, version)` / `check_release(root, manifest)` | Offline-app update list and the check before switching |
 | | `sri(path)`, `precache_manifest(root, files)` | Subresource Integrity value; `{url, revision}` precache list |
 
-**Command line:** `python -m kp26kit seed | sums | verify | merkle | freeze | status | numcheck | release | check-release | sri | precache`.
+**Command line:** `python -m kp26kit seed | sums | verify | merkle | freeze | status | numcheck | render | check-report | release | check-release | sri | precache`.
 Every checking command exits with code 1 when a check fails, so it can stop a CI job.

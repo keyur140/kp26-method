@@ -6,7 +6,7 @@
 
 **The shared blueprint of KP26 Research Lab: how every KP26 project makes its claims checkable by anyone, plus `kp26kit`, a small toolkit that does the checks in code.**
 
-The KP26 Method is the author's own method: designed by KEYUR SHAILESHKUMAR PATEL and developed through the KP26 Research Lab projects in 2026. Version 1.0.0 is registered on OSF as a method ([osf.io/xte3m](https://osf.io/xte3m/), submitted 2026-12-11).
+The KP26 Method is the author's own method: designed by KEYUR SHAILESHKUMAR PATEL and developed through the KP26 Research Lab projects in 2026. Version 1.0.0 is registered on OSF as a method ([osf.io/xte3m](https://osf.io/xte3m/), submitted 2026-12-11). Version 1.1.0 applies the fixes from an outside technical review: added-file detection in freezes, path-bound Merkle roots, signed release attestations, numbers traced to named outputs, precise seed wording, and a section on how the method relates to TOP 2025, FAIR4RS, RO-Crate and SLSA.
 
 **KEYUR SHAILESHKUMAR PATEL**
 ORCID: https://orcid.org/0009-0008-5261-043X
@@ -14,7 +14,7 @@ ORCID: https://orcid.org/0009-0008-5261-043X
 (2) Independent researcher
 *Conducted independently; not an official Brunel University London project.*
 
-![method](https://img.shields.io/badge/method-v1.0.0-257de0)
+![method](https://img.shields.io/badge/method-v1.1.0-257de0)
 [![OSF](https://img.shields.io/badge/OSF-xte3m-00b894)](https://osf.io/xte3m/)
 [![DOI v1.0.0](https://img.shields.io/badge/DOI%20v1.0.0-10.5281%2Fzenodo.25094075-1682d4)](https://doi.org/10.5281/zenodo.25094075)
 ![used in](https://img.shields.io/badge/used%20in-9%20public%20repos-6c5ce7)
@@ -101,13 +101,13 @@ flowchart TB
     subgraph kp26kit
       direction LR
       S["🎲 seeds<br/>master_seed_from_date<br/>sub_seed · assert_disjoint"]:::b
-      H["🔏 hashing<br/>sha256_file · write_sums<br/>verify_sums · merkle_root"]:::c
+      H["🔏 hashing<br/>sha256_file · write_sums<br/>verify_sums · merkle_root_paths"]:::c
       Z["🧊 freeze<br/>freeze · status<br/>require_freeze"]:::a
-      N["🧮 numcheck<br/>number_check"]:::a
+      N["🧮 numcheck · report<br/>number_check · render<br/>check_report"]:::a
       G["🛡️ guards<br/>future_leak_check<br/>blind_terms"]:::c
       W["📱 web<br/>release_manifest · check_release<br/>sri · precache_manifest"]:::b
     end
-    CLI["python -m kp26kit<br/>seed · sums · verify · merkle · freeze · status · numcheck · release · check-release · sri · precache"] --> kp26kit
+    CLI["python -m kp26kit<br/>seed · sums · verify · merkle · freeze · status · numcheck · render · check-report · release · check-release · sri · precache"] --> kp26kit
     classDef a fill:#257de0,color:#fff,stroke:#257de0
     classDef b fill:#6c5ce7,color:#fff,stroke:#6c5ce7
     classDef c fill:#f47230,color:#fff,stroke:#f47230
@@ -116,21 +116,24 @@ flowchart TB
 ```bash
 pip install "git+https://github.com/keyur140/kp26-method"
 python -m kp26kit seed 2026-10-26 items                  # sub-seed of master seed 20261026
-python -m kp26kit freeze freeze/FREEZE.json PLAN.md --label "my study" --date 2026-12-11
+python -m kp26kit freeze freeze/FREEZE.json PLAN.md --watch "src/*" --label "my study" --date 2026-12-11
 python -m kp26kit status freeze/FREEZE.json              # MATCHES_FREEZE or the list of changes
 python -m kp26kit sums . && python -m kp26kit verify .   # sha256sum-compatible SHA256SUMS.txt
-python -m kp26kit numcheck report.md computed.json       # rejects numbers the code did not compute
+python -m kp26kit render report.tmpl.md facts.json report.md   # every number from a named output, with a trace
+python -m kp26kit check-report report.md facts.json       # no edited, stale or untraced numbers
+python -m kp26kit numcheck report.md computed.json       # quick screen for hand-written text
 python -m kp26kit release app/version.json 0.2.0 index.html app.js --root app   # offline-app update list
 python -m kp26kit check-release version.json --root staged/   # SAFE TO SWITCH or KEEP THE OLD VERSION
 ```
 
-Run the tests: `pip install -e ".[test]" && python -m pytest -q`. They include known-answer vectors (FIPS SHA-256 `abc`, SRI hashes), hand-built Merkle roots, determinism, byte-reproducible lock files, and "test the tests" checks that a changed plan, an edited lock file and a typed-in number really are caught.
+Run the tests: `pip install -e ".[test]" && python -m pytest -q`. They include known-answer vectors (FIPS SHA-256 `abc`, SRI hashes), hand-built path-bound Merkle roots (RFC 6962 layout), added-file detection, traced reports, determinism, byte-reproducible lock files, and "test the tests" checks that a changed plan, an edited lock file and a typed-in number really are caught.
 
 ## 🔒 This repository follows its own method
 
-- **Frozen:** `freeze/FREEZE.json` fingerprints the method text (METHOD.md, SEED_STANDARD.md, CHECKLIST.md, ANY_PROJECT.md) at version 1.0.0. CI runs `python -m kp26kit status freeze/FREEZE.json`, so any change to the method text fails until it is released as a new, re-frozen version with a CHANGELOG entry.
+- **Frozen:** `freeze/FREEZE.json` fingerprints the method text (METHOD.md, SEED_STANDARD.md, CHECKLIST.md, ANY_PROJECT.md) and the toolkit code (`src/`, watched, so an added file is caught) at version 1.1.0, with a path-bound Merkle root. CI runs `python -m kp26kit status freeze/FREEZE.json`, so any change to the method text fails until it is released as a new, re-frozen version with a CHANGELOG entry.
 - **Fingerprinted:** `SHA256SUMS.txt` lists every tracked file. CI runs `python -m kp26kit verify . --strict`, and anyone can run `sha256sum -c SHA256SUMS.txt`.
 - **Tested:** the test suite runs on every push and pull request; OpenSSF Scorecard checks the supply chain weekly.
+- **Anchored outside the repo:** the v1.0.0 root is in the OSF registration and the Zenodo archive; from v1.1.0 each release also carries a signed build attestation (Sigstore) for the package, the lock file and the checksum list. Check it with `gh attestation verify kp26-method-v1.1.0.zip --repo keyur140/kp26-method`.
 
 ## ⚖️ Licence
 

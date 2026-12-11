@@ -253,3 +253,71 @@ def test_number_check_significant_figures_and_direction():
     assert number_check("deaths fell by 12%", [-0.12]) == []
     assert number_check("deaths fell by 12", [-12]) == []
     assert number_check("deaths were 12", [-12]) == ["12"]
+
+
+# ---- v1.1.0: audit fixes -------------------------------------------------------------------------------
+def test_merkle_paths_binds_paths_and_is_domain_separated():
+    from kp26kit import merkle_root_paths
+    a, b = sha256_bytes(b"A"), sha256_bytes(b"B")
+    sha = lambda x: hashlib.sha256(x).digest()
+    leaf = lambda p, h: sha(b"\x00" + p.encode() + b"\x00" + bytes.fromhex(h))
+    assert merkle_root_paths({"x.txt": a}) == leaf("x.txt", a).hex()
+    assert merkle_root_paths({"x.txt": a, "y.txt": b}) == sha(b"\x01" + leaf("x.txt", a) + leaf("y.txt", b)).hex()
+    # rename keeps the same digests and the same order, but must change the root
+    assert merkle_root_paths({"x.txt": a, "y.txt": b}) != merkle_root_paths({"x2.txt": a, "y.txt": b})
+    # RFC 6962 split for 3 leaves: (l0, l1) then l2, no duplicated node
+    c = sha256_bytes(b"C")
+    l0, l1, l2 = leaf("a", a), leaf("b", b), leaf("c", c)
+    assert merkle_root_paths({"a": a, "b": b, "c": c}) == sha(b"\x01" + sha(b"\x01" + l0 + l1) + l2).hex()
+    assert merkle_root_paths({}) == sha256_bytes(b"")
+
+
+def test_freeze_watch_catches_added_files(tmp_path):
+    (tmp_path / "src").mkdir()
+    (tmp_path / "src" / "a.py").write_text("x = 1")
+    (tmp_path / "plan.md").write_text("plan")
+    d = freeze(tmp_path, ["plan.md"], "L.json", "t", "2026-12-11", watch=["src/*"])
+    assert sorted(d["files"]) == ["plan.md", "src/a.py"] and d["merkle_rule"] == "kp26-v2"
+    assert status(tmp_path, "L.json") == (MATCHES, [])
+    (tmp_path / "src" / "__pycache__").mkdir()
+    (tmp_path / "src" / "__pycache__" / "a.pyc").write_bytes(b"cache")  # caches are ignored
+    assert status(tmp_path, "L.json") == (MATCHES, [])
+    (tmp_path / "src" / "b.py").write_text("y = 2")  # a script added after the freeze
+    state, changes = status(tmp_path, "L.json")
+    assert state == DEVIATION and changes == ["ADDED    src/b.py"]
+
+
+def test_old_v1_lock_files_still_verify(tmp_path):
+    (tmp_path / "p").write_text("x")
+    h = sha256_bytes(b"x")
+    lock = {"kp26kit_lock": 1, "label": "old", "frozen_on": "2026-12-11", "master_seed": None,
+            "files": {"p": h}, "merkle_root": merkle_root([h])}
+    (tmp_path / "L.json").write_text(json.dumps(lock))
+    assert status(tmp_path, "L.json") == (MATCHES, [])
+
+
+def test_render_binds_every_number_to_a_fact():
+    from kp26kit import check_report, render
+    facts = {"acc": 0.8312, "n": 1234, "change": -0.12}
+    text, trace = render("Accuracy {{acc:.1%}} on {{n:,}} items; errors fell by {{change:abs|.0%}}.", facts)
+    assert text == "Accuracy 83.1% on 1,234 items; errors fell by 12%."
+    assert [t["fact"] for t in trace] == ["acc", "n", "change"]
+    assert check_report(text, trace, facts) == []
+    # the right value under the wrong name cannot be produced: a typo is a KeyError, not a pass
+    with pytest.raises(KeyError):
+        render("{{accuracy:.1%}}", facts)
+    edited = text.replace("83.1%", "85.0%")
+    assert check_report(edited, trace, facts)[0].startswith("EDITED   acc")
+    assert check_report(text, trace, dict(facts, acc=0.9))[0].startswith("STALE    acc")
+    assert check_report(text + " Also 7 more.", trace, facts) == ["UNTRACED 7"]
+
+
+def test_cli_render_and_check(tmp_path):
+    (tmp_path / "t.md").write_text("AUC {{auc:.2f}}")
+    (tmp_path / "f.json").write_text('{"auc": 0.8312}')
+    out = str(tmp_path / "r.md")
+    assert main(["render", str(tmp_path / "t.md"), str(tmp_path / "f.json"), out]) == 0
+    assert (tmp_path / "r.md").read_text() == "AUC 0.83"
+    assert main(["check-report", out, str(tmp_path / "f.json")]) == 0
+    (tmp_path / "r.md").write_text("AUC 0.91")
+    assert main(["check-report", out, str(tmp_path / "f.json")]) == 1

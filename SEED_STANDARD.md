@@ -1,4 +1,4 @@
-# KP26 Seed Standard (version 1.0.0)
+# KP26 Seed Standard (version 1.1.0)
 
 **KEYUR SHAILESHKUMAR PATEL**, KP26 Research Lab (independent) · ORCID [0009-0008-5261-043X](https://orcid.org/0009-0008-5261-043X)
 *Conducted independently; not an official Brunel University London project. Licence: CC BY-NC-ND 4.0, or a commercial licence.*
@@ -29,6 +29,18 @@ flowchart TD
 | **S4. Offsets only by written rule** | If a study needs extra streams by offset, the offset rule is written in the config and the registration. | ECG: placebo = master + 7 (`20261033`), teachers = master + 1000 × k |
 | **S5. Several seeds when luck could decide** | If one seed could carry a claim, the result is repeated over a fixed, pre-stated list of seeds. | fsai-open tracks 0 to 5; Orchestra generation seeds 11, 22, 33 |
 | **S6. Seeds are saved** | Every run writes the seeds it used (for example `inputs/seeds.json` or the run manifest), so any single unit can be rebuilt alone. | run manifests and seed files in the study repos (for example `inputs/seeds.json`) |
+
+## What a seed guarantees, and what it does not
+
+| Property | Guaranteed by these rules? |
+|---|---|
+| The same master seed and stream name give the same sub-seed, on any machine | ✅ Yes (pure SHA-256 arithmetic) |
+| Development and registered data never share a seed or an item | ✅ Yes, if the S3 self-check runs |
+| The same seed gives the same numbers on another library version, random-number generator, CPU or GPU, thread count or AI model build | ❌ No. That needs the environment pinned too: package versions, model revisions or digests, Docker, and deterministic settings (for AI models: temperature 0 and a fixed seed) |
+| A result does not depend on one lucky seed | Only with rule S5 (several pre-stated seeds) |
+
+So the standard makes the *random choices* reproducible. Exact end-to-end reruns are a separate claim, shown by
+actually rerunning on a second machine.
 
 ## In code
 

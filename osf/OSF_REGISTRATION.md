@@ -1,5 +1,7 @@
 # OSF registration: The KP26 Method v1.0.0
 
+> This is the record of the v1.0.0 registration ([osf.io/xte3m](https://osf.io/xte3m/)), kept as registered. Later versions are listed in [`CHANGELOG.md`](../CHANGELOG.md).
+
 *Licence: CC BY-NC-ND 4.0, or a commercial licence. Author: KEYUR SHAILESHKUMAR PATEL, KP26 Research Lab (independent), ORCID 0009-0008-5261-043X.
 Conducted independently; not an official Brunel University London project.*
 

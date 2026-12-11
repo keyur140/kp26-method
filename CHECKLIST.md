@@ -1,4 +1,4 @@
-# KP26 Method checklist (version 1.0.0)
+# KP26 Method checklist (version 1.1.0)
 
 *Licence: CC BY-NC-ND 4.0, or a commercial licence. Author: KEYUR SHAILESHKUMAR PATEL, KP26 Research Lab (independent), ORCID 0009-0008-5261-043X.*
 
@@ -9,7 +9,7 @@ The score is the number of "yes" items out of the items that apply. Report it wi
 | # | Habit | Item | Evidence to point to |
 |---|---|---|---|
 | 1 | 🧊 Freeze | The plan (questions, tests, pass/fail rules) is written before confirmatory data is opened | plan file and its date |
-| 2 | 🧊 Freeze | A lock file stores SHA-256 fingerprints of the plan, config and code | `FREEZE.json` / `LOCK.json` |
+| 2 | 🧊 Freeze | A lock file stores SHA-256 fingerprints of the plan, config and code, covers whole folders so added files are caught, and its root is also recorded outside the repository (registration, archive or signed attestation) | `FREEZE.json` / `LOCK.json` + the outside record |
 | 3 | 🧊 Freeze | A `status` command prints `MATCHES_FREEZE` or lists what changed | command |
 | 4 | 🧊 Freeze | The confirmatory command refuses to start if the freeze is broken | code line + test |
 | 5 | 🧊 Freeze | The plan is registered publicly with a timestamp (OSF or similar) | DOI |
@@ -22,7 +22,7 @@ The score is the number of "yes" items out of the items that apply. Report it wi
 | 12 | 🔏 Fingerprints | Each run writes a manifest (config fingerprint, seeds, versions, hardware) | `manifest.json` |
 | 13 | 🔏 Fingerprints | Each release is archived with its own DOI (Zenodo or similar) | DOI |
 | 14 | 🧮 Code writes numbers | Every number in reports, tables and figures is produced by code from run outputs | report script |
-| 15 | 🧮 Code writes numbers | A check rejects numbers the code did not compute, or reports are fully generated | check or generator |
+| 15 | 🧮 Code writes numbers | Every number is traced to a named output (rendered from placeholders with a trace), or at least screened by a number checker | trace file or check |
 | 16 | ✅ Proof first | A known-answer or planted-effect check passes before real results count | test or gate output |
 | 17 | ✅ Proof first | A null or placebo check finds nothing when nothing is there | test output |
 | 18 | ✅ Proof first | Automated tests run on every change | CI badge |

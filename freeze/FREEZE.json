@@ -1,13 +1,26 @@
 {
   "files": {
-    "ANY_PROJECT.md": "a264ffa6fd5d35fb0e59b2051c2680a657dd67723190b826f48ab723fba243c1",
-    "CHECKLIST.md": "dd06db2f7001644d033467adeed8417ec31bb5976574c034db14115a0be072aa",
-    "METHOD.md": "46a798e771f2183075c7e6ea1d692f2c4bd81e74eeb735d3d4424c2d76f9743f",
-    "SEED_STANDARD.md": "4a07efc8bdb4822acd433c244eedc919826c9c3385f5381ea54fb5a742975894"
+    "ANY_PROJECT.md": "10155a94eb4c18b8b413f424873e891a2dfd5bcc1c6e8e328aab3908ddf52e99",
+    "CHECKLIST.md": "2756aa6516ca379d54b70b8bb3a3d85f4d3465bd822087a151b5dd4dcf825090",
+    "METHOD.md": "2abc0f060bed0bbcf170551c1f68aed6fff5cac14ca53a5fa1e58f1cd7cc50e1",
+    "SEED_STANDARD.md": "ba9d0d9a44f5f4c67b151957b2093e395d15d0b8699dc82168586fc68fcd6d38",
+    "src/kp26kit/__init__.py": "ab3e33bfe21a5b3c42b705a945341877092526217a6af21fda96158db12292e2",
+    "src/kp26kit/__main__.py": "cdd58b95e750a05cdd1b3d9e97c91bf334295264f07f58d814c3f7bbf5fd1f10",
+    "src/kp26kit/freeze.py": "4d8ccfc32c94754b0a8606dfbfa7bfa0ffead13a041172eb2425ed0cd345eaa8",
+    "src/kp26kit/guards.py": "9e89eede233456151197f20a125e7340943a57560ed46e11ce2842089ad3711e",
+    "src/kp26kit/hashing.py": "6ac06aa32fad1a25dcac15ca3f2eab2eb143cf6a1963641adc00bda2f9f5e409",
+    "src/kp26kit/numcheck.py": "15b98b2b38fad9c9b93d0058d5c40b3225f629e7891b1018647276ce483879aa",
+    "src/kp26kit/report.py": "5edeabfcc56e27c4a5ecc7a2033a99e4ee77db9e038a4f1b1651ee4eb54d7efc",
+    "src/kp26kit/seeds.py": "05ff132b5c167d519c7b20c5c1de7e17ea1b5d73892d9474332d6ec7083a32f5",
+    "src/kp26kit/web.py": "ddbb79fa6b6de48feda559697a90ee014d3b554e1d3b277033c13b6d797ddc66"
   },
   "frozen_on": "2026-12-11",
-  "kp26kit_lock": 1,
-  "label": "KP26 Method v1.0.0",
+  "kp26kit_lock": 2,
+  "label": "KP26 Method v1.1.0",
   "master_seed": 20261211,
-  "merkle_root": "37b3eaf00e5aab40978d54ecf581437fde33e161eeb536f120e70da89efa0e42"
+  "merkle_root": "33b892d72d909ff47c14972b620ab724eefce39ae35d9c5c77f12a75fdf706bb",
+  "merkle_rule": "kp26-v2",
+  "watch": [
+    "src/*"
+  ]
 }
