@@ -1,0 +1,102 @@
+# KP26 Method: the shared blueprint of KP26 Research Lab, with the kp26kit reference toolkit
+# Author: KEYUR SHAILESHKUMAR PATEL
+# ORCID: https://orcid.org/0009-0008-5261-043X
+# Affiliations: (1) MSc Artificial Intelligence student, Department of Computer Science, Brunel University London, UK; (2) Independent researcher
+# Conducted independently; not an official Brunel University London project.
+# SPDX-License-Identifier: AGPL-3.0-only
+"""Command line: python -m kp26kit <command> ...
+
+  seed     MASTER STREAM...            print a sub-seed (MASTER may be a date: 2026-10-25)
+  sums     [ROOT] [--out FILE]          write the checksum file for every tracked file
+  verify   [ROOT] [--sums FILE] [--strict]   check every fingerprint (exit 1 on any problem)
+  merkle   [ROOT] [--sums FILE]         print the Merkle root of a checksum file
+  freeze   LOCK --label L --date D PATH...   freeze files into a lock file
+  status   LOCK [--root ROOT]           print MATCHES_FREEZE or DEVIATION_FROM_FREEZE (exit 1 on deviation)
+  numcheck TEXTFILE VALUESFILE [--allow TOKEN...]  numbers in TEXTFILE must come from VALUESFILE (JSON list)
+  sri      FILE...                      print Subresource Integrity values (sha384)
+  precache OUT FILE... [--root R] [--base-url U]   write a fingerprinted offline precache manifest
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+from . import __version__
+from .freeze import MATCHES, freeze, status
+from .hashing import merkle_root, read_sums, verify_sums, write_sums
+from .numcheck import number_check
+from .seeds import master_seed_from_date, sub_seed
+from .web import sri, write_precache_manifest
+
+
+def _master(text: str) -> int:
+    return master_seed_from_date(text) if "-" in text else int(text)
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(prog="kp26kit", description="Reference toolkit for the KP26 Method.")
+    ap.add_argument("--version", action="version", version=f"kp26kit {__version__}")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+
+    s = sub.add_parser("seed"); s.add_argument("master"); s.add_argument("stream", nargs="*")
+    s.add_argument("--bits", type=int, default=32)
+    s = sub.add_parser("sums"); s.add_argument("root", nargs="?", default=".")
+    s.add_argument("--out", default="SHA256SUMS.txt")
+    s = sub.add_parser("verify"); s.add_argument("root", nargs="?", default=".")
+    s.add_argument("--sums", default="SHA256SUMS.txt"); s.add_argument("--strict", action="store_true")
+    s = sub.add_parser("merkle"); s.add_argument("root", nargs="?", default=".")
+    s.add_argument("--sums", default="SHA256SUMS.txt")
+    s = sub.add_parser("freeze"); s.add_argument("lock"); s.add_argument("paths", nargs="+")
+    s.add_argument("--label", required=True); s.add_argument("--date", required=True)
+    s.add_argument("--master-seed", type=int); s.add_argument("--root", default=".")
+    s = sub.add_parser("status"); s.add_argument("lock"); s.add_argument("--root", default=".")
+    s = sub.add_parser("numcheck"); s.add_argument("text"); s.add_argument("values")
+    s.add_argument("--allow", nargs="*", default=[])
+    s = sub.add_parser("sri"); s.add_argument("files", nargs="+")
+    s = sub.add_parser("precache"); s.add_argument("out"); s.add_argument("files", nargs="+")
+    s.add_argument("--root", default="."); s.add_argument("--base-url", default="/")
+
+    a = ap.parse_args(argv)
+    if a.cmd == "seed":
+        print(sub_seed(_master(a.master), *a.stream, bits=a.bits))
+    elif a.cmd == "sums":
+        n = len(write_sums(a.root, a.out))
+        print(f"wrote {a.out} ({n} files)")
+    elif a.cmd == "verify":
+        problems = verify_sums(a.root, a.sums, strict=a.strict)
+        for p in problems:
+            print(p)
+        print("VERIFIED" if not problems else f"FAILED ({len(problems)} problem(s))")
+        return 1 if problems else 0
+    elif a.cmd == "merkle":
+        sums = read_sums(Path(a.root) / a.sums)
+        print(merkle_root(sums[k] for k in sorted(sums)))
+    elif a.cmd == "freeze":
+        d = freeze(a.root, a.paths, a.lock, a.label, a.date, a.master_seed)
+        print(f"froze {len(d['files'])} file(s) into {a.lock}; merkle_root {d['merkle_root']}")
+    elif a.cmd == "status":
+        state, changes = status(a.root, a.lock)
+        for c in changes:
+            print(c)
+        print(state)
+        return 0 if state == MATCHES else 1
+    elif a.cmd == "numcheck":
+        bad = number_check(Path(a.text).read_text(encoding="utf-8"),
+                           json.loads(Path(a.values).read_text(encoding="utf-8")), a.allow)
+        for b in bad:
+            print(f"UNVERIFIED NUMBER {b}")
+        print("ALL NUMBERS COMPUTED" if not bad else f"FAILED ({len(bad)} number(s) not computed)")
+        return 1 if bad else 0
+    elif a.cmd == "sri":
+        for f in a.files:
+            print(f"{sri(f)}  {f}")
+    elif a.cmd == "precache":
+        d = write_precache_manifest(a.root, a.files, a.out, a.base_url)
+        print(f"wrote {a.out} ({len(d['entries'])} entries); merkle_root {d['merkle_root']}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,139 @@
+<p align="center">
+  <img src="https://capsule-render.vercel.app/api?type=waving&color=0:257DE0,50:6C5CE7,100:F47230&height=160&section=header&text=The%20KP26%20Method&fontColor=ffffff&fontSize=46&desc=Research%20and%20engineering%20that%20anyone%20can%20check%2C%20not%20just%20trust&descSize=15&descAlignY=72" alt="The KP26 Method" width="100%"/>
+</p>
+
+# The KP26 Method
+
+**The shared blueprint of KP26 Research Lab: how every KP26 project makes its claims checkable by anyone, plus `kp26kit`, a small toolkit that does the checks in code.**
+
+**KEYUR SHAILESHKUMAR PATEL**
+ORCID: https://orcid.org/0009-0008-5261-043X
+(1) MSc Artificial Intelligence student, Department of Computer Science, Brunel University London, UK
+(2) Independent researcher
+*Conducted independently; not an official Brunel University London project.*
+
+![method](https://img.shields.io/badge/method-v1.0.0-257de0)
+![used in](https://img.shields.io/badge/used%20in-9%20public%20repos-6c5ce7)
+![checklist](https://img.shields.io/badge/checklist-20%20items-f47230)
+![python](https://img.shields.io/badge/python-3.9%2B-blue)
+![dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)
+![code](https://img.shields.io/badge/code-AGPL--3.0%20%2B%20commercial-lightgrey)
+![docs](https://img.shields.io/badge/docs-CC%20BY--NC--ND%204.0%20%2B%20commercial-lightgrey)
+[![tests](https://github.com/keyur140/kp26-method/actions/workflows/tests.yml/badge.svg)](https://github.com/keyur140/kp26-method/actions/workflows/tests.yml)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/keyur140/kp26-method/badge)](https://scorecard.dev/viewer/?uri=github.com/keyur140/kp26-method)
+[![Zenodo DOI](https://zenodo.org/badge/1492753373.svg)](https://zenodo.org/badge/latestdoi/1492753373)
+
+---
+
+## 📖 Read this first
+
+| Document | For whom | What it gives you |
+|---|---|---|
+| 📘 [**METHOD.md**](METHOD.md) | Everyone, technical or not | The full method: six habits, the eight-step life of a study, how the code is written, where each practice lives in the nine repos, honest limits, glossary |
+| 🌍 [**ANY_PROJECT.md**](ANY_PROJECT.md) | Anyone starting a project | How to use the method for research, AI and ML, software, data pipelines, simulations and edge-first offline apps (PWAs), in three levels |
+| 🎲 [**SEED_STANDARD.md**](SEED_STANDARD.md) | Developers | The six seed rules (master seed, derived sub-seeds, the two-seed rule) |
+| ✅ [**CHECKLIST.md**](CHECKLIST.md) | Reviewers and authors | 20 checkable items, each needing a pointer to real evidence |
+| 🏛️ [**osf/OSF_REGISTRATION.md**](osf/OSF_REGISTRATION.md) | The record | The registration text for OSF |
+
+## ⚡ The method in one minute
+
+The KP26 Method is a way of doing AI and computational work so that **anyone can check every claim, not just trust it**. None of its habits is new on its own. What it adds is doing **all of them, every time, in code**, so the checks run automatically and cannot be skipped.
+
+```mermaid
+flowchart LR
+    F["🧊 Freeze the plan<br/>before the data"]:::a --> S["🎲 One master seed<br/>for all randomness"]:::b
+    S --> H["🔏 Fingerprint<br/>every file"]:::c
+    H --> N["🧮 Code writes<br/>every number"]:::a
+    N --> P["✅ Prove it works<br/>on known answers"]:::b
+    P --> R["📢 Report everything,<br/>including failures"]:::c
+    classDef a fill:#257de0,color:#fff,stroke:#257de0
+    classDef b fill:#6c5ce7,color:#fff,stroke:#6c5ce7
+    classDef c fill:#f47230,color:#fff,stroke:#f47230
+```
+
+### The life of a KP26 study
+
+```mermaid
+flowchart LR
+    A["1 · Plan"] --> B["2 · Build and test"] --> C["3 · Pilot<br/>EXPLORATORY"] --> D["4 · Freeze"]
+    D --> E["5 · Register"] --> F["6 · Confirmatory run"] --> G["7 · Report"] --> H["8 · Publish"]
+    style D fill:#257de0,color:#fff,stroke:#257de0
+    style E fill:#257de0,color:#fff,stroke:#257de0
+```
+
+Steps 1 to 3 are where ideas are tried. From step 4 everything is locked: the confirmatory run uses only what was registered, and any change becomes a written deviation.
+
+## 🗺️ Where the method is used
+
+| Project | Kind of work | OSF plan | Master seed | Proof it works first |
+|---|---|---|---|---|
+| 🌅 [Wake-up Engine](https://github.com/keyur140/wakeup-engine) | Science of science | [H948R](https://doi.org/10.17605/OSF.IO/H948R) | 20261026 | Known-answer gate, 4 of 4 models passed |
+| 🧠 [Logic × AI](https://github.com/keyur140/logic-x-ai) | AI evaluation | [6H89J](https://doi.org/10.17605/OSF.IO/6H89J) | 20261026 (dev 7110526) | Synthetic runs on a separate seed |
+| 🌱 [Monoculture Alarm](https://github.com/keyur140/monoculture-alarm) | Science of science | [WVUC7](https://doi.org/10.17605/OSF.IO/WVUC7) | 20261025 | Planted effect, placebo, pre-trend |
+| 🔭 [Discovery Horizon](https://github.com/keyur140/discovery-horizon) | Science of science (AI forecasting) | [AEVJ8](https://doi.org/10.17605/OSF.IO/AEVJ8) | 20261026 | 96-check pre-freeze audit |
+| 🗣️ [Meaning Translator](https://github.com/keyur140/meaning-translator) | AI evaluation | [839BN](https://doi.org/10.17605/OSF.IO/839BN) | 20261025 | Meaning Gate, at least 36 of 40 |
+| 🫀 [AI-to-learner: ECG age](https://github.com/keyur140/ai-to-learner-ecg-age) | Health AI | [S8RDX](https://doi.org/10.17605/OSF.IO/S8RDX) | 20261026 (placebo +7) | Synthetic validation, placebo, checks C1 to C17 |
+| 🌾 [EARLY-ACT KP26](https://github.com/keyur140/early-act-kp26) | Forecasting | [8EYXK](https://doi.org/10.17605/OSF.IO/8EYXK) | 20261108 | Leakage guards, number checker |
+| 🎼 [KeyurTattva Orchestra](https://github.com/keyur140/keyurtattva-orchestra) | Creative AI | [AMBGF](https://doi.org/10.17605/OSF.IO/AMBGF) | seeds 11, 22, 33 | Two pre-study technical checks |
+| 🏎️ [fsai-open](https://github.com/keyur140/FS-AI-OPEN) | Engineering software | engineering, no study plan | tracks 0 to 5 | 194 checks, byte-identical reruns |
+
+The full table, with each repo's lock file and checksum file, is in [METHOD.md](METHOD.md#where-the-method-is-used).
+
+## 🧰 kp26kit: the method as code
+
+A small Python toolkit with **no dependencies** outside the standard library. It is a reference implementation for new projects; the nine studies above keep their own registered code, which is frozen and is not changed.
+
+```mermaid
+flowchart TB
+    subgraph kp26kit
+      direction LR
+      S["🎲 seeds<br/>master_seed_from_date<br/>sub_seed · assert_disjoint"]:::b
+      H["🔏 hashing<br/>sha256_file · write_sums<br/>verify_sums · merkle_root"]:::c
+      Z["🧊 freeze<br/>freeze · status<br/>require_freeze"]:::a
+      N["🧮 numcheck<br/>number_check"]:::a
+      W["📱 web<br/>sri · precache_manifest"]:::b
+    end
+    CLI["python -m kp26kit<br/>seed · sums · verify · merkle · freeze · status · numcheck · sri · precache"] --> kp26kit
+    classDef a fill:#257de0,color:#fff,stroke:#257de0
+    classDef b fill:#6c5ce7,color:#fff,stroke:#6c5ce7
+    classDef c fill:#f47230,color:#fff,stroke:#f47230
+```
+
+```bash
+pip install "git+https://github.com/keyur140/kp26-method"
+python -m kp26kit seed 2026-10-26 items                  # sub-seed of master seed 20261026
+python -m kp26kit freeze freeze/FREEZE.json PLAN.md --label "my study" --date 2026-12-11
+python -m kp26kit status freeze/FREEZE.json              # MATCHES_FREEZE or the list of changes
+python -m kp26kit sums . && python -m kp26kit verify .   # sha256sum-compatible SHA256SUMS.txt
+python -m kp26kit numcheck report.md computed.json       # rejects numbers the code did not compute
+python -m kp26kit precache dist/precache.json index.html app.js --root dist   # offline-app bundle fingerprints
+```
+
+Run the tests: `pip install -e ".[test]" && python -m pytest -q`. They include known-answer vectors (FIPS SHA-256 `abc`, SRI hashes), hand-built Merkle roots, determinism, byte-reproducible lock files, and "test the tests" checks that a changed plan, an edited lock file and a typed-in number really are caught.
+
+## 🔒 This repository follows its own method
+
+- **Frozen:** `freeze/FREEZE.json` fingerprints the method text (METHOD.md, SEED_STANDARD.md, CHECKLIST.md, ANY_PROJECT.md) at version 1.0.0. CI runs `python -m kp26kit status freeze/FREEZE.json`, so any change to the method text fails until it is released as a new, re-frozen version with a CHANGELOG entry.
+- **Fingerprinted:** `SHA256SUMS.txt` lists every tracked file. CI runs `python -m kp26kit verify . --strict`, and anyone can run `sha256sum -c SHA256SUMS.txt`.
+- **Tested:** the test suite runs on every push and pull request; OpenSSF Scorecard checks the supply chain weekly.
+
+## ⚖️ Licence
+
+| Part | Licence |
+|---|---|
+| Code (`src/`, `tests/`, `tools/`, workflows) | **AGPL-3.0-only** ([`LICENSE`](LICENSE)), or a paid commercial licence ([`COMMERCIAL.md`](COMMERCIAL.md)) |
+| The method documents, diagrams and checklist | **CC BY-NC-ND 4.0** ([`LICENSE-DOCS.md`](LICENSE-DOCS.md)), or a paid commercial licence ([`COMMERCIAL.md`](COMMERCIAL.md)) |
+
+Both parts are **dual-licensed**: free under an open licence, or under a paid commercial licence from KP26 Research Lab. The documents may be shared unchanged and non-commercially, with credit. Applying the method's practices in your own work needs no licence; please cite it. See [`NOTICE.md`](NOTICE.md).
+
+## 📝 How to cite
+
+PATEL, K. S. (2026). *The KP26 Method: a blueprint for checkable AI and computational research* (Version 1.0.0). KP26 Research Lab. https://github.com/keyur140/kp26-method. See [`CITATION.cff`](CITATION.cff); a Zenodo DOI is minted with each GitHub release.
+
+## 🤖 AI assistance
+
+Code and documents were drafted with an AI assistant (Claude, by Anthropic) under the author's direction. The method, its rules and every design decision are the author's, and every fact about the nine repositories was checked against their public code.
+
+---
+
+KP26 Research Lab is the author's personal research name; it is not a registered company. Contact: [kp26.research.lab@gmail.com](mailto:kp26.research.lab@gmail.com)

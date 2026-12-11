@@ -1,0 +1,13 @@
+{
+  "files": {
+    "ANY_PROJECT.md": "80b56be999268ffb4cb3f957f3641d9cb11ec16194a6b92d72621a62e54235dd",
+    "CHECKLIST.md": "dd06db2f7001644d033467adeed8417ec31bb5976574c034db14115a0be072aa",
+    "METHOD.md": "61dc5d399a8d7dde091e6c5754380237d814ead540e5de3e1be05705aac6c019",
+    "SEED_STANDARD.md": "4a07efc8bdb4822acd433c244eedc919826c9c3385f5381ea54fb5a742975894"
+  },
+  "frozen_on": "2026-12-11",
+  "kp26kit_lock": 1,
+  "label": "KP26 Method v1.0.0",
+  "master_seed": 20261211,
+  "merkle_root": "92f41166f4b4632d2da3dd7132fdf9b84973a8f2155fe9a10f60a013bad337e6"
+}
