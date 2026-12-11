@@ -15,7 +15,7 @@ ORCID: https://orcid.org/0009-0008-5261-043X
 ![method](https://img.shields.io/badge/method-v1.0.0-257de0)
 ![used in](https://img.shields.io/badge/used%20in-9%20public%20repos-6c5ce7)
 ![checklist](https://img.shields.io/badge/checklist-20%20items-f47230)
-![python](https://img.shields.io/badge/python-3.9%2B-blue)
+![python](https://img.shields.io/badge/python-3.10%2B-blue)
 ![dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)
 ![code](https://img.shields.io/badge/code-AGPL--3.0%20%2B%20commercial-lightgrey)
 ![docs](https://img.shields.io/badge/docs-CC%20BY--NC--ND%204.0%20%2B%20commercial-lightgrey)
