@@ -1,5 +1,55 @@
 # Changelog
 
+## 1.2.1 (2026-12-14): security and integrity hardening
+
+No new features. This release answers an adversarial source-code review of 1.2.0 (commit `42d5618`), finding by
+finding. The four method documents are byte-identical to 1.1.0; the freeze is renewed because `src/` changed.
+The security model, the rules and their tests are in `SECURITY.md`; `ISSUES.md` lists every finding as S1 to S15.
+
+**Credentials and privacy (Wizard)**
+- A project's `wizard_config.json` may now set only `provider`, `model`, `effort`, `fallbacks`, `max_tokens`,
+  `timeout`, `local_model`, `local_seed`, and `"redact": true`. The address a key is sent to (`api_url`), the
+  variable it is read from (`api_key_env`), a key in the file, the "local" model's address (`local_url`) and
+  switching redaction off are read **only** from the user's own file, `~/.kp26kit/wizard_config.json`. Refused
+  lines are printed. **Breaking:** a key or address in a project file is now ignored.
+- Settings are validated (https only, number ranges, known values). Requests never follow redirects.
+- An "ollama" address that is not localhost counts as a cloud call: warning, redaction, question.
+- Before each cloud call the Wizard shows the destination, flags a non-official address, and previews the redacted
+  text. With no way to ask (library use with no `confirm`), nothing is sent. **Breaking** for library callers.
+- Upload tokens are sent only to the service's own address; a Zenodo or OSF answer pointing elsewhere is refused.
+
+**Paths, manifests, locks (core)**
+- New module `kp26kit.paths` (`safe_name`, `safe_path`, `UnsafePath`), used by `freeze`, `hashing`, `web` and the
+  Wizard: no `..`, absolute paths, backslashes, control characters, or links that lead out of the project.
+- `check_release` refuses malformed and empty manifests, bad digests and unsafe names; `release_manifest` needs a file.
+- `status` fails closed: unknown lock version or Merkle rule, no files, bad digests or unreadable JSON give
+  `DEVIATION_FROM_FREEZE` with `LOCK INVALID`. An unknown rule is no longer read as `kp26-v1`.
+- `read_sums` raises `BadSums` on damaged lines, unsafe paths and duplicates; `verify_sums` reports
+  `BAD CHECKSUM FILE`. Merkle functions accept only 64-character lower-case digests. `sri` streams large files.
+- The command line prints `REFUSED: ...` or `ERROR: ...` and exits 2 instead of a traceback.
+
+**Packaging**
+- Packages hold real files only: symbolic links (in, out, broken) stop `wizard publish` and `tools/package.py`.
+- Secret files are left out at any depth (`.env*`, keys, credential files, `wizard_config.json`), and the finished
+  zip is scanned for keys and tokens.
+
+**AI-written code**
+- `rule_audit` also reads the syntax tree: renamed imports, `from os import system`, computed `getattr`,
+  `importlib`, `ctypes`, `pickle`, `builtins`, dunder tricks. Code that does not parse is refused.
+- Tests of AI-written code run in a cleaned environment (no keys or tokens inherited), with no terminal input
+  and, on Linux and macOS, a CPU limit. This is damage reduction, not a sandbox.
+
+**Checks**
+- `future_leak_check` reports past features that appear or vanish when the future changes, and passes copies to `build`.
+- `sub_seed` refuses stream names that contain `:` or are empty, and types other than text and whole numbers, so
+  `("a:b",)` and `("a", "b")` can no longer collide. The formula is unchanged: every existing seed stays the same.
+  **Breaking** only for a stream name with a colon in it.
+- `number_check` reads scientific notation (`1e3`, `1.2e-3`) as one number.
+- `check_report` validates the trace (types, spans inside the text, no overlaps).
+
+**Tests and CI:** 107 new adversarial tests in `tests/test_security.py` (272 in total). CI also builds the package
+twice and compares the bytes, and tests Python 3.12.
+
 ## 1.2.0 (2026-12-14)
 
 The KP26 Wizard and the Otla module. The four method documents (METHOD.md, ANY_PROJECT.md, SEED_STANDARD.md,

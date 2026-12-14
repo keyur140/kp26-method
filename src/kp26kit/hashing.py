@@ -30,6 +30,8 @@ import subprocess
 from pathlib import Path
 from typing import Iterable
 
+from .paths import UnsafePath, is_sha256, safe_name, safe_path
+
 CHUNK = 1 << 20
 
 
@@ -45,17 +47,28 @@ def sha256_file(path: str | Path) -> str:
     return h.hexdigest()
 
 
-def tracked_files(root: str | Path, exclude: Iterable[str] = ()) -> list[str]:
-    """Files git tracks under root (or every file if root is not a git checkout), minus exclude globs."""
+def tracked_files(root: str | Path, exclude: Iterable[str] = (), include_links: bool = False) -> list[str]:
+    """Files git tracks under root (or every file if root is not a git checkout), minus exclude globs.
+
+    include_links=True also names symbolic links whose target is missing; packaging uses it so that such a link
+    is refused out loud instead of being left out quietly."""
     root = Path(root)
     try:
         out = subprocess.run(["git", "-C", str(root), "ls-files", "-z"], capture_output=True, check=True)
         names = [n for n in out.stdout.decode("utf-8").split("\0") if n]
     except (OSError, subprocess.CalledProcessError):
         names = [p.relative_to(root).as_posix() for p in root.rglob("*")
-                 if p.is_file() and ".git" not in p.relative_to(root).parts]
+                 if (p.is_file() or (include_links and p.is_symlink())) and ".git" not in p.relative_to(root).parts]
     pats = list(exclude)
-    return sorted(n for n in names if not any(fnmatch.fnmatch(n, p) for p in pats) and (root / n).is_file())
+    return sorted(n for n in names if not any(fnmatch.fnmatch(n, p) for p in pats)
+                  and ((root / n).is_file() or (include_links and (root / n).is_symlink())))
+
+
+def real_files(root: str | Path, names: Iterable[str]) -> list[tuple[str, Path]]:
+    """(name, path) for each name, for building a package. Raises UnsafePath for a name that is not a plain path
+    inside root or that is, or passes through, a symbolic link: a package holds real files only, so a link can
+    never pull a file from outside the project into it."""
+    return [(n, safe_path(root, n, no_symlinks=True)) for n in names]
 
 
 def write_sums(root: str | Path, out: str = "SHA256SUMS.txt", files: Iterable[str] | None = None,
@@ -63,17 +76,33 @@ def write_sums(root: str | Path, out: str = "SHA256SUMS.txt", files: Iterable[st
     """Fingerprint files (default: every tracked file except the checksum file itself) and write `out`."""
     root = Path(root)
     names = sorted(files) if files is not None else tracked_files(root, [out, *exclude])
-    sums = {n: sha256_file(root / n) for n in names if n != out}
+    sums = {n: sha256_file(safe_path(root, n)) for n in names if n != out}
     (root / out).write_text("".join(f"{h}  {n}\n" for n, h in sums.items()), encoding="utf-8", newline="\n")
     return sums
 
 
+class BadSums(ValueError):
+    """A checksum file with a line that is not "<64 hex>  <plain relative path>", or with a path listed twice."""
+
+
 def read_sums(path: str | Path) -> dict[str, str]:
-    sums = {}
-    for line in Path(path).read_text(encoding="utf-8").splitlines():
-        if line.strip():
-            digest, name = line.split(None, 1)
-            sums[name.lstrip("*").strip()] = digest.lower()
+    """Read a sha256sum-format file. A damaged line raises BadSums: a list that cannot be read is never "verified"."""
+    sums: dict[str, str] = {}
+    for n, line in enumerate(Path(path).read_text(encoding="utf-8").splitlines(), 1):
+        if not line.strip():
+            continue
+        parts = line.split(None, 1)
+        if len(parts) != 2 or not is_sha256(parts[0].lower()):
+            raise BadSums(f"line {n} is not '<sha256>  <path>'")
+        name = parts[1].strip()
+        name = name[1:] if name.startswith("*") else name
+        try:
+            safe_name(name)
+        except UnsafePath as e:
+            raise BadSums(f"line {n}: {e}") from None
+        if name in sums:
+            raise BadSums(f"line {n}: {name!r} is listed twice")
+        sums[name] = parts[0].lower()
     return sums
 
 
@@ -85,9 +114,18 @@ def verify_sums(root: str | Path, sums_file: str = "SHA256SUMS.txt", strict: boo
     """
     root = Path(root)
     problems = []
-    listed = read_sums(root / sums_file)
+    try:
+        listed = read_sums(root / sums_file)
+    except BadSums as e:
+        return [f"BAD CHECKSUM FILE ({e})"]
+    if not listed:
+        return ["BAD CHECKSUM FILE (it lists no files)"]
     for name, digest in listed.items():
-        p = root / name
+        try:
+            p = safe_path(root, name)
+        except UnsafePath as e:
+            problems.append(f"UNSAFE PATH {e}")
+            continue
         if not p.is_file():
             problems.append(f"MISSING  {name}")
         elif sha256_file(p) != digest:
@@ -99,9 +137,15 @@ def verify_sums(root: str | Path, sums_file: str = "SHA256SUMS.txt", strict: boo
     return problems
 
 
+def _digest_bytes(hex_digest: object) -> bytes:
+    if not is_sha256(hex_digest):
+        raise ValueError(f"not a SHA-256 digest (64 lower-case hexadecimal characters): {hex_digest!r}")
+    return bytes.fromhex(hex_digest)
+
+
 def merkle_root(hex_digests: Iterable[str]) -> str:
     """Combine SHA-256 hex digests (already in the agreed order) into one Merkle root."""
-    level = [bytes.fromhex(h) for h in hex_digests]
+    level = [_digest_bytes(h) for h in hex_digests]
     if not level:
         return hashlib.sha256(b"").hexdigest()
     while len(level) > 1:
@@ -112,7 +156,9 @@ def merkle_root(hex_digests: Iterable[str]) -> str:
 
 
 def _leaf(path: str, hex_digest: str) -> bytes:
-    return hashlib.sha256(b"\x00" + path.encode("utf-8") + b"\x00" + bytes.fromhex(hex_digest)).digest()
+    if not isinstance(path, str) or not path or "\x00" in path:
+        raise ValueError(f"not a usable path for a Merkle leaf: {path!r}")
+    return hashlib.sha256(b"\x00" + path.encode("utf-8") + b"\x00" + _digest_bytes(hex_digest)).digest()
 
 
 def _mth(leaves: list[bytes]) -> bytes:

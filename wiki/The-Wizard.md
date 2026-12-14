@@ -2,7 +2,7 @@
 
 **An AI model may draft. Only the kp26kit core may verify.**
 
-The Wizard is an optional guide on top of `kp26kit`. It sets a project up, tells you what is missing, can let an AI model draft code, and walks you through GitHub, OSF, Zenodo and ORCID. It uses only the Python standard library, so `kp26kit` still has **zero dependencies**. New in v1.2.0.
+The Wizard is an optional guide on top of `kp26kit`. It sets a project up, tells you what is missing, can let an AI model draft code, and walks you through GitHub, OSF, Zenodo and ORCID. It uses only the Python standard library, so `kp26kit` still has **zero dependencies**. New in v1.2.0, hardened in v1.2.1.
 
 ![The KP26 Wizard: you, the Wizard, an optional AI model, the write guard, the kp26kit core and the world](https://raw.githubusercontent.com/keyur140/kp26-method/main/docs/img/wizard.svg)
 
@@ -82,6 +82,7 @@ An upload needs a passing preflight, a token in an environment variable, and the
 
 - The Wizard makes the method easier to follow. It does not make a study correct.
 - The write guard, the fixed rules and the redaction are screens, not a sandbox or encryption.
+- A project's `wizard_config.json` can pick the model but never where your key goes. Addresses and key settings are read only from your own `~/.kp26kit/wizard_config.json`. Before each cloud call you see the address and the redacted text. See [SECURITY.md](https://github.com/keyur140/kp26-method/blob/main/SECURITY.md).
 - Passing tests means the code runs and meets its own checks, not that the idea is right. Read it before you freeze it.
 - The AI and publishing calls are tested against stand-ins, not the live services.
 

@@ -17,6 +17,11 @@ A lock file cannot vouch for itself: whoever can change a file can also rewrite 
 must therefore also be recorded somewhere the author cannot change later, such as an OSF registration, a
 Zenodo record or a signed release attestation. status() checks the files against the lock; comparing the
 lock's root with that outside record is what makes the check trustworthy.
+
+A lock file is read as data from outside. status() fails closed: a lock that is not valid JSON, has an unknown
+version or Merkle rule, lists no files, or names a file outside the project (.., an absolute path, a link that
+leads out) gives DEVIATION_FROM_FREEZE with the reason, never a match. Rule "kp26-v1" is accepted only for
+version 1 locks; an unknown rule is never read as an older one.
 """
 from __future__ import annotations
 
@@ -27,6 +32,7 @@ from typing import Iterable
 import fnmatch
 
 from .hashing import merkle_root, merkle_root_paths, sha256_file
+from .paths import UnsafePath, is_sha256, safe_name, safe_path
 
 MATCHES = "MATCHES_FREEZE"
 DEVIATION = "DEVIATION_FROM_FREEZE"
@@ -34,6 +40,39 @@ DEVIATION = "DEVIATION_FROM_FREEZE"
 
 class FreezeBroken(RuntimeError):
     """Raised by require_freeze when the frozen files have changed."""
+
+
+LOCK_VERSIONS = {1: ("kp26-v1",), 2: ("kp26-v2",)}     # lock version -> the Merkle rules it may use
+
+
+def lock_problems(data: object) -> list[str]:
+    """Problems with the shape of a lock, before any file is opened. Empty means well formed."""
+    if not isinstance(data, dict):
+        return ["not a JSON object"]
+    version = data.get("kp26kit_lock")                    # version 1 locks (v1.0.0) carry no merkle_rule: it is kp26-v1
+    if isinstance(version, bool) or version not in LOCK_VERSIONS:
+        return [f"unsupported lock version {version!r} (this kp26kit reads {sorted(LOCK_VERSIONS)})"]
+    problems = []
+    rule = data.get("merkle_rule", "kp26-v1")
+    if rule not in LOCK_VERSIONS[version]:
+        problems.append(f"unsupported merkle_rule {rule!r} for lock version {version}")
+    files = data.get("files")
+    if not isinstance(files, dict) or not files:
+        return problems + ["it lists no files"]
+    for name, digest in files.items():
+        try:
+            safe_name(name)
+        except UnsafePath as e:
+            problems.append(f"unsafe path ({e})")
+            continue
+        if not is_sha256(digest):
+            problems.append(f"bad digest for {name}")
+    if not is_sha256(data.get("merkle_root")):
+        problems.append("merkle_root is not 64 lower-case hexadecimal characters")
+    watch = data.get("watch", [])
+    if not isinstance(watch, list) or not all(isinstance(w, str) and w for w in watch):
+        problems.append("watch is not a list of patterns")
+    return problems
 
 
 SKIP_PARTS = {".git", "__pycache__", ".pytest_cache", ".mypy_cache"}
@@ -61,7 +100,9 @@ def freeze(root: str | Path, paths: Iterable[str], lock: str, label: str, frozen
     root = Path(root)
     watch = sorted(set(watch))
     names = sorted(set(paths) | set(_watched(root, watch, lock)))
-    files = {p: sha256_file(root / p) for p in names}
+    if not names:
+        raise ValueError("nothing to freeze: no file was named and no file matches the watch patterns")
+    files = {p: sha256_file(safe_path(root, p)) for p in names}      # UnsafePath: a name outside the project
     data = {"kp26kit_lock": 2, "label": label, "frozen_on": frozen_on, "master_seed": master_seed,
             "files": files, "watch": watch, "merkle_rule": "kp26-v2", "merkle_root": merkle_root_paths(files)}
     out = root / lock
@@ -73,10 +114,20 @@ def freeze(root: str | Path, paths: Iterable[str], lock: str, label: str, frozen
 def status(root: str | Path, lock: str) -> tuple[str, list[str]]:
     """Return (MATCHES_FREEZE, []) or (DEVIATION_FROM_FREEZE, [what changed])."""
     root = Path(root)
-    data = json.loads((root / lock).read_text(encoding="utf-8"))
+    try:
+        data = json.loads((root / lock).read_text(encoding="utf-8"))
+    except (ValueError, UnicodeDecodeError) as e:
+        return DEVIATION, [f"LOCK INVALID (not readable JSON: {e})"]
+    bad = lock_problems(data)
+    if bad:
+        return DEVIATION, [f"LOCK INVALID ({b})" for b in bad]
     changes = []
     for name, digest in sorted(data["files"].items()):
-        p = root / name
+        try:
+            p = safe_path(root, name)
+        except UnsafePath as e:
+            changes.append(f"UNSAFE PATH {e}")
+            continue
         if not p.is_file():
             changes.append(f"MISSING  {name}")
         elif sha256_file(p) != digest:

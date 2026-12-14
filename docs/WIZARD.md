@@ -89,33 +89,42 @@ python -m kp26kit wizard config --provider claude      # or: ollama, none
 export ANTHROPIC_API_KEY=...                            # the key lives in the environment, not in a file
 ```
 
-`wizard_config.json`:
+There are two settings files, with two levels of trust:
+
+| File | Whose | May set |
+|---|---|---|
+| `<project>/wizard_config.json` | The project's. A project can come from anyone. | `provider`, `model`, `effort`, `fallbacks`, `max_tokens`, `timeout`, `local_model`, `local_seed`, and `"redact": true` |
+| `~/.kp26kit/wizard_config.json` | Yours. | Everything above, plus `api_url`, `api_key_env`, `local_url`, and `"redact": false` |
+
+A project's file can therefore never choose where your API key is sent, which environment variable it is read
+from, or switch redaction off. Such lines are ignored, and the Wizard prints each one it ignored.
+
+A project's `wizard_config.json`:
 
 ```json
 {
   "provider": "claude",
   "model": "claude-opus-5-5",
-  "api_key_env": "ANTHROPIC_API_KEY",
   "effort": "medium",
-  "local_url": "http://localhost:11434/api/generate",
-  "local_model": "llama3.1:8b",
-  "redact": true
+  "local_model": "llama3.1:8b"
 }
 ```
 
 | Provider | Where text goes | Notes |
 |---|---|---|
 | `none` (default) | Nowhere | Manual, template-driven mode. Every command still works except the drafting in `build`. |
-| `ollama` | Your own machine | Temperature 0, top_k 1, fixed seed, as in MEWS. Use this for anything private. |
-| `claude` | Anthropic's cloud | The Messages API over HTTPS with `urllib`. A warning is shown and you are asked before each call. |
+| `ollama` | Your own machine | Temperature 0, top_k 1, fixed seed, as in MEWS. Use this for anything private. If your own settings point `local_url` at another computer, it is treated as a cloud call. |
+| `claude` | Anthropic's cloud | The Messages API over HTTPS with `urllib`. Before each call you see the warning, the exact address, and the start of the redacted text, and you are asked. Redirects are refused. |
 
 For Claude, requests also ask the service to route to a fallback model if the first one declines
 (`"fallbacks": "default"`, a beta feature of the API). If your account rejects that with an HTTP 400, add
-`"fallbacks": null` to the config. Depth of reasoning is set with `"effort"` (`low`, `medium`, `high`).
+`"fallbacks": null` to the config. Depth of reasoning is set with `"effort"` (`low`, `medium`, `high`, `xhigh`, `max`).
 The Claude connection is tested here against a stand-in, not the live service.
 
-The config file is added to `.gitignore`. A key written in the file still works, but `advise` warns about it and
-`publish` refuses while any file in the project contains something that looks like a key.
+The config file is added to `.gitignore`. A key written in a project's file is ignored, and `advise` reports it as
+a failure; a key in your own file under `~/.kp26kit/` works but is discouraged. `publish` refuses while any file in
+the project contains something that looks like a key. If the Wizard is used as a library and no `confirm` function
+is given, cloud calls are refused: no confirmation, no call.
 
 ## 🚨 The three traps, and how the code avoids them
 
@@ -126,11 +135,15 @@ The config file is added to `.gitignore`. A key written in the file still works,
   `wizard_config.json`, the Wizard's log, and any path that leaves the project.
 - `guard.rule_audit()` reads the code with fixed rules. Code that writes to a lock or checksum file, calls
   `freeze()` or `write_sums()`, runs shell commands, runs text as code or deletes files is **refused and not saved**.
-  Network use, paths outside the project, typed seeds, unseeded randomness and clock use are warnings.
+  Network use, paths outside the project, typed seeds, unseeded randomness and clock use are warnings. The code is
+  also read as a syntax tree, which catches renamed imports (`import subprocess as sp`), `from os import system`,
+  computed `getattr`, `importlib`, `ctypes` and `pickle`. Code that does not parse is refused.
 - In `build`, the model may write exactly two files: `src/main.py`, and `tests/test_wizard_idea.py` in the first
   round only. `tests/test_known_answer.py` is fixed. In fix rounds the tests are locked, so a model cannot pass
   by weakening them.
-- You are asked before any AI-written code runs. `build` refuses to touch a frozen project.
+- You are asked before any AI-written code runs. It then runs without your API keys and tokens in its environment,
+  with a time limit. That lowers the damage a bad draft can do; it is not a sandbox. `build` refuses to touch a
+  frozen project.
 - The core modules never import the Wizard or the network. A test checks this.
 
 ### 📣 Trap 2: silent failure (never fake a success)
@@ -255,7 +268,8 @@ stand-ins, not against the live services. Try Zenodo's sandbox first, and tell u
 - The Wizard makes the method easier to follow. It does not make a study correct, important or ethical.
 - The fixed rules and the write guard are screens for plain mistakes, not a sandbox. Run AI-written code only
   where it can do no harm.
-- The redaction screen misses names and free text.
+- The redaction screen misses names and free text. The preview before each cloud call shows what will be sent.
+- Security rules, their tests and the remaining gaps are in [`SECURITY.md`](../SECURITY.md).
 - The self-healing loop can produce code that passes its tests and is still wrong.
 - The publishing calls have not been exercised against the live services from this repository.
 - No one outside the lab has yet used the Wizard end to end. Reports of what breaks are welcome in the issues.

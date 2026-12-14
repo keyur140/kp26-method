@@ -16,6 +16,11 @@ check_report() later confirms that every traced span still shows exactly its fac
 by hand after rendering), and reports any number in the text that no fact produced.
 Format specs are Python's (".2f", ".1%", ","), with an optional "abs|" prefix to show the size of a change
 next to words such as "fell by".
+
+The trace is a data file like any other: whoever can edit the report can edit its trace. check_report()
+therefore refuses a trace that is not well formed (wrong types, a span outside the text, spans that overlap,
+a span whose length is not that of the text it claims), and the report, its trace, the template and the facts
+file belong in the project's freeze or checksum file, so that a matching pair cannot be swapped in later.
 """
 from __future__ import annotations
 
@@ -53,10 +58,38 @@ def render(template: str, facts: Mapping[str, float]) -> tuple[str, list[dict]]:
     return "".join(out), trace
 
 
+def _trace_problem(t: object, length: int) -> str:
+    if not isinstance(t, dict):
+        return "not an object"
+    for key in ("fact", "spec", "shown"):
+        if not isinstance(t.get(key), str):
+            return f"{key} is missing or not text"
+    s, e = t.get("start"), t.get("end")
+    if not all(isinstance(x, int) and not isinstance(x, bool) for x in (s, e)):
+        return "start and end must be whole numbers"
+    if not 0 <= s <= e <= length:
+        return f"span {s}..{e} is not inside the text"
+    if e - s != len(t["shown"]):
+        return "span length does not match the rendered text"
+    return ""
+
+
 def check_report(text: str, trace: Iterable[dict], facts: Mapping[str, float],
                  allowed: Iterable[str] = ()) -> list[str]:
     """Problems with a rendered report: edited spans, changed facts, and numbers no fact produced."""
     problems, spans = [], []
+    trace = list(trace) if isinstance(trace, (list, tuple)) else None
+    if trace is None:
+        return ["BAD TRACE (not a list)"]
+    for i, t in enumerate(trace):
+        why = _trace_problem(t, len(text))
+        if why:
+            problems.append(f"BAD TRACE entry {i}: {why}")
+    if problems:
+        return problems
+    ordered = sorted((t["start"], t["end"]) for t in trace)
+    if any(a_end > b_start for (_, a_end), (b_start, _) in zip(ordered, ordered[1:])):
+        return ["BAD TRACE (two entries cover the same text)"]
     for t in trace:
         s, e = t["start"], t["end"]
         spans.append((s, e))

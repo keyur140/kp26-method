@@ -147,7 +147,9 @@ def test_config_defaults_to_no_ai(tmp_path):
 
 
 def test_config_key_comes_from_the_environment_first(tmp_path):
-    (tmp_path / CONFIG_NAME).write_text(json.dumps({"provider": "claude", "api_key": "in-the-file"}), encoding="utf-8")
+    own = Path.home() / ".kp26kit" / CONFIG_NAME                    # the user's own file may hold a key (advise warns)
+    own.parent.mkdir(parents=True)
+    own.write_text(json.dumps({"provider": "claude", "api_key": "in-the-file"}), encoding="utf-8")
     c = load_config(tmp_path, env={"ANTHROPIC_API_KEY": "from-env"})
     assert c["api_key"] == "from-env" and c["key_in_file"] is True
     assert load_config(tmp_path, env={})["api_key"] == "in-the-file"

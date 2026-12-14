@@ -105,6 +105,8 @@ def main(argv: list[str] | None = None, transport=None, http=None, env=None) -> 
     except ConfigError as e:
         print(f"[WIZARD ERROR: {e}] Working in local manual mode.")
         cfg = {"provider": "none"}
+    for item in cfg.get("ignored") or []:
+        print(f"[WIZARD: ignored a setting in this project's wizard_config.json: {item}]")
 
     if a.cmd == "init":
         target = Path(a.dir) if a.dir else root
@@ -155,10 +157,12 @@ def main(argv: list[str] | None = None, transport=None, http=None, env=None) -> 
         if a.ai:
             if cfg.get("provider", "none") == "none":
                 print("\n[WIZARD: no AI model is configured. The list above is the complete advice.]")
-            elif confirm_cloud(cfg, _yes, print):
+            else:
                 found = knowledge.search(" ".join(f.message for f in findings[:5]), k=3, root=root)
-                res = complete(cfg, system_prompt(), prompt("advise", findings="\n".join(str(f) for f in findings),
-                                                            knowledge=knowledge.format_passages(found)), transport)
+                text = prompt("advise", findings="\n".join(str(f) for f in findings), knowledge=knowledge.format_passages(found))
+                if not confirm_cloud(cfg, _yes, print, text):
+                    return 1 if a.strict and any(f.level == "FAIL" for f in findings) else 0
+                res = complete(cfg, system_prompt(), text, transport)
                 print("\n" + (("ADVICE FROM THE AI MODEL (advisory only; the list above is what was actually checked)\n" + res.text.strip())
                               if res.ok else res.banner()))
         return 1 if a.strict and any(f.level == "FAIL" for f in findings) else 0
@@ -255,5 +259,7 @@ def main(argv: list[str] | None = None, transport=None, http=None, env=None) -> 
             return 1
         print(f"Wrote {p} (provider: {a.provider}) and made sure .gitignore lists it.")
         print("For Claude: set the ANTHROPIC_API_KEY environment variable. Never put a key in a file that could be committed.")
+        print("A project's file may only choose the provider and model. Addresses, key settings and switching redaction")
+        print("off are read only from your own file, ~/.kp26kit/wizard_config.json, so a downloaded project cannot change them.")
         return 0
     return 2
