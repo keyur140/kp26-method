@@ -42,6 +42,7 @@ ORCID: https://orcid.org/0009-0008-5261-043X
 | 🎲 [**SEED_STANDARD.md**](SEED_STANDARD.md) | Developers | The six seed rules (master seed, derived sub-seeds, the two-seed rule) |
 | ✅ [**CHECKLIST.md**](CHECKLIST.md) | Reviewers and authors | 20 checkable items, each needing a pointer to real evidence |
 | 🕉️ [**CHARTER.md**](CHARTER.md) | Everyone, first | What the method is for: eight principles quoted from the author's charter, what the code does about each, and what it cannot do |
+| 📚 [**State-of-the-art report**](docs/SOTA_REPORT_2026-12-14.md) | Reviewers, funders | Dated 14 December 2026, written by Claude (Anthropic): the published state of the art in checkable research, where the method stands against it, the evidence, and the gaps, with 62 references |
 | 📚 [**Wiki**](https://github.com/keyur140/kp26-method/wiki) | Quick readers | Short pages: the six habits, quick start, levels, offline apps, kp26kit reference, FAQ (source in [`wiki/`](wiki/)) |
 | 🏛️ [**osf/OSF_REGISTRATION.md**](osf/OSF_REGISTRATION.md) | The record | The registration text, registered as [osf.io/xte3m](https://osf.io/xte3m/) |
 

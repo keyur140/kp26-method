@@ -30,6 +30,8 @@ method documents are byte-identical to 1.1.0; the freeze is renewed because `src
 **Documents**
 - `CHARTER.md`: the eight principles of The Universal Ethical Charter for AI, quoted from the book, each with
   what kp26kit does about it and what it cannot do. A test checks every quote against the book.
+- `docs/SOTA_REPORT_2026-12-14.md`: a dated report by Claude (Anthropic) that sets the method beside the published
+  state of the art, with 62 references, the evidence, and the gaps in order of importance.
 - `SECURITY.md`: rules 18 to 20 and three new known limits. `ISSUES.md`: K5 to K9, W7 to W11, S16.
 
 **Tests:** 47 new (319 in total): `tests/test_hello.py` (9) and `tests/test_v122.py` (38).
