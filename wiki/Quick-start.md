@@ -1,5 +1,7 @@
 # Quick start
 
+Want to see it work before reading anything? Run [[Hello KP26 World]] first: one command, about a minute.
+
 ```bash
 pip install "git+https://github.com/keyur140/kp26-method"   # kp26kit: Python 3.10+, no other dependencies
 ```

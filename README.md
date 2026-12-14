@@ -6,7 +6,7 @@
 
 **The shared blueprint of KP26 Research Lab: how every KP26 project makes its claims checkable by anyone, plus `kp26kit`, a small toolkit that does the checks in code.**
 
-The KP26 Method is the author's own method: designed by KEYUR SHAILESHKUMAR PATEL and developed through the KP26 Research Lab projects in 2026. Version 1.0.0 is registered on OSF as a method ([osf.io/xte3m](https://osf.io/xte3m/), submitted 2026-12-11). Version 1.2.1 is a security and integrity hardening release that answers an adversarial code review ([`SECURITY.md`](SECURITY.md)). Version 1.2.0 added the **KP26 Wizard**, an optional guide that sets up, checks, drafts and helps publish a project, and the Otla module for community problems ([`docs/WIZARD.md`](docs/WIZARD.md), [`docs/OTLA.md`](docs/OTLA.md)); the method text itself is unchanged from 1.1.0. Version 1.1.0 applied the fixes from an outside technical review: added-file detection in freezes, path-bound Merkle roots, signed release attestations, numbers traced to named outputs, precise seed wording, and a section on how the method relates to TOP 2025, FAIR4RS, RO-Crate and SLSA.
+The KP26 Method is the author's own method: designed by KEYUR SHAILESHKUMAR PATEL and developed through the KP26 Research Lab projects in 2026. Version 1.0.0 is registered on OSF as a method ([osf.io/xte3m](https://osf.io/xte3m/), submitted 2026-12-11). Version 1.2.2 adds a starter example with an offline app and a break-it evaluation ([`examples/hello-kp26-world/`](examples/hello-kp26-world/)), the charter ([`CHARTER.md`](CHARTER.md)), and four Wizard commands: `wisdom`, `runs`, `check` and `hook`, plus `advise --board`. Version 1.2.1 is a security and integrity hardening release that answers an adversarial code review ([`SECURITY.md`](SECURITY.md)). Version 1.2.0 added the **KP26 Wizard**, an optional guide that sets up, checks, drafts and helps publish a project, and the Otla module for community problems ([`docs/WIZARD.md`](docs/WIZARD.md), [`docs/OTLA.md`](docs/OTLA.md)); the method text itself is unchanged from 1.1.0. Version 1.1.0 applied the fixes from an outside technical review: added-file detection in freezes, path-bound Merkle roots, signed release attestations, numbers traced to named outputs, precise seed wording, and a section on how the method relates to TOP 2025, FAIR4RS, RO-Crate and SLSA.
 
 **KEYUR SHAILESHKUMAR PATEL**
 ORCID: https://orcid.org/0009-0008-5261-043X
@@ -14,14 +14,14 @@ ORCID: https://orcid.org/0009-0008-5261-043X
 (2) Independent researcher
 *Conducted independently; not an official Brunel University London project.*
 
-![method](https://img.shields.io/badge/release-v1.2.1-257de0)
+![method](https://img.shields.io/badge/release-v1.2.2-257de0)
 [![OSF](https://img.shields.io/badge/OSF-xte3m-00b894)](https://osf.io/xte3m/)
 [![DOI v1.0.0](https://img.shields.io/badge/DOI%20v1.0.0-10.5281%2Fzenodo.25094075-1682d4)](https://doi.org/10.5281/zenodo.25094075)
 [![DOI v1.2.1](https://img.shields.io/badge/DOI%20v1.2.1-10.5281%2Fzenodo.25186407-1682d4)](https://doi.org/10.5281/zenodo.25186407)
 ![used in](https://img.shields.io/badge/used%20in-9%20public%20repos-6c5ce7)
 ![wizard](https://img.shields.io/badge/%F0%9F%A7%99%20wizard-init%20%C2%B7%20advise%20%C2%B7%20build%20%C2%B7%20publish-f47230)
 ![otla](https://img.shields.io/badge/%F0%9F%AA%91%20otla-community%20problems-00b894)
-![tests](https://img.shields.io/badge/tests-165%20passing-brightgreen)
+![tests](https://img.shields.io/badge/tests-319%20passing-brightgreen)
 ![checklist](https://img.shields.io/badge/checklist-20%20items-f47230)
 ![python](https://img.shields.io/badge/python-3.10%2B-blue)
 ![dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)
@@ -41,8 +41,27 @@ ORCID: https://orcid.org/0009-0008-5261-043X
 | 🌍 [**ANY_PROJECT.md**](ANY_PROJECT.md) | Anyone starting a project | How to use the method for research, AI and ML, software, data pipelines, simulations and edge-first offline apps (PWAs), in three levels |
 | 🎲 [**SEED_STANDARD.md**](SEED_STANDARD.md) | Developers | The six seed rules (master seed, derived sub-seeds, the two-seed rule) |
 | ✅ [**CHECKLIST.md**](CHECKLIST.md) | Reviewers and authors | 20 checkable items, each needing a pointer to real evidence |
+| 🕉️ [**CHARTER.md**](CHARTER.md) | Everyone, first | What the method is for: eight principles quoted from the author's charter, what the code does about each, and what it cannot do |
+| 📚 [**State-of-the-art report**](docs/SOTA_REPORT_2026-12-14.md) | Reviewers, funders | Dated 14 December 2026, written by Claude (Anthropic): the published state of the art in checkable research, where the method stands against it, the evidence, and the gaps, with 62 references |
 | 📚 [**Wiki**](https://github.com/keyur140/kp26-method/wiki) | Quick readers | Short pages: the six habits, quick start, levels, offline apps, kp26kit reference, FAQ (source in [`wiki/`](wiki/)) |
 | 🏛️ [**osf/OSF_REGISTRATION.md**](osf/OSF_REGISTRATION.md) | The record | The registration text, registered as [osf.io/xte3m](https://osf.io/xte3m/) |
+
+## 👋 Hello, KP26 World
+
+New here? Run the smallest complete KP26 project first. It takes about a minute, needs only Python 3.10 or newer, and prints the same numbers on every machine:
+
+```bash
+git clone https://github.com/keyur140/kp26-method && cd kp26-method
+python examples/hello-kp26-world/hello.py
+```
+
+It freezes a plan, flips a seeded coin 1,000 times, proves its counting code on known answers first, writes a report in which every number is traced, and checks that your results are byte-identical to the published ones.
+
+Two more commands finish the picture. `build_app.py` turns the result into an installable offline app (PWA) that checks the SHA-256 of its own files in the browser and refuses a changed update. `break_it.py` then attacks the whole project 34 times on throw-away copies and records what the checks said: **28 attacks detected, 6 missed by the check that was asked**, each miss with what closes it ([the table](examples/hello-kp26-world/evaluation/EVALUATION.md)). Guide: [`examples/hello-kp26-world/`](examples/hello-kp26-world/).
+
+<p align="center"><img src="docs/img/hello-pwa.png" alt="The Hello, KP26 World app running offline on a phone-sized screen: the result, the six habits, a file check with 9 of 9 files matching, and the author's biography" width="300"/></p>
+
+This is a smoke test and a small evaluation of the checks. It is not evidence that the method is better than other ways of working; that needs outside users and a comparison.
 
 ## ⚡ The method in one minute
 
@@ -163,6 +182,10 @@ python -m kp26kit wizard otla "hungry stray dogs near the market"   # a communit
 python -m kp26kit wizard build "predict next month's price"         # an AI model drafts; tests decide; up to 3 fixes
 python -m kp26kit wizard lock                      # freeze plan and code (kp26kit core, no AI)
 python -m kp26kit wizard publish                   # check, prepare publish/, then the GitHub / OSF / Zenodo / ORCID steps
+python -m kp26kit wizard advise --board            # the same checks, seated as an advisory board, with each seat's questions
+python -m kp26kit wizard runs                      # the AI log: what changed between calls, and whether the log is intact
+python -m kp26kit wizard hook --install            # run the health check before every git commit (wizard check)
+python -m kp26kit wizard wisdom                    # one saying from the author's books, quoted with its source
 ```
 
 | Guarantee | How |
@@ -178,12 +201,12 @@ The AI is optional: with none configured, every command works in manual, templat
 
 ## 🔒 This repository follows its own method
 
-- **Frozen:** `freeze/FREEZE.json` fingerprints the method text (METHOD.md, SEED_STANDARD.md, CHECKLIST.md, ANY_PROJECT.md) and the toolkit code (`src/`, watched, so an added file is caught) at release 1.2.1, with a path-bound Merkle root (the four method documents are byte-identical to 1.1.0; the toolkit gained the Wizard in 1.2.0 and was hardened in 1.2.1). CI runs `python -m kp26kit status freeze/FREEZE.json`, so any change to the method text fails until it is released as a new, re-frozen version with a CHANGELOG entry.
+- **Frozen:** `freeze/FREEZE.json` fingerprints the method text (METHOD.md, SEED_STANDARD.md, CHECKLIST.md, ANY_PROJECT.md) and the toolkit code (`src/`, watched, so an added file is caught) at release 1.2.2, with a path-bound Merkle root (the four method documents are byte-identical to 1.1.0; the toolkit gained the Wizard in 1.2.0 and was hardened in 1.2.1). CI runs `python -m kp26kit status freeze/FREEZE.json`, so any change to the method text fails until it is released as a new, re-frozen version with a CHANGELOG entry.
 - **Fingerprinted:** `SHA256SUMS.txt` lists every tracked file. CI runs `python -m kp26kit verify . --strict`, and anyone can run `sha256sum -c SHA256SUMS.txt`.
-- **Hardened, and honest about it:** [`SECURITY.md`](SECURITY.md) states what is trusted, what is treated as hostile (project settings, lock files, manifests, AI-written code), the 17 rules the code must keep and the test for each, and what is still not protected. 107 adversarial tests run in CI.
+- **Hardened, and honest about it:** [`SECURITY.md`](SECURITY.md) states what is trusted, what is treated as hostile (project settings, lock files, manifests, AI-written code), the 20 rules the code must keep and the test for each, and what is still not protected. 107 adversarial tests run in CI.
 - **Reported:** [`ISSUES.md`](ISSUES.md) lists every known problem and limit of the method, the toolkit, the Wizard and the Otla module, including what is not tested against live services. Fixed issues stay in the list.
 - **Tested:** the test suite runs on every push and pull request; OpenSSF Scorecard checks the supply chain weekly.
-- **Anchored outside the repo:** the v1.0.0 root is in the OSF registration and the Zenodo archive; from v1.1.0 each release also carries a signed build attestation (Sigstore) for the package, the lock file and the checksum list. Check it with `gh attestation verify kp26-method-v1.2.1.zip --repo keyur140/kp26-method`.
+- **Anchored outside the repo:** the v1.0.0 root is in the OSF registration and the Zenodo archive; from v1.1.0 each release also carries a signed build attestation (Sigstore) for the package, the lock file and the checksum list. Check it with `gh attestation verify kp26-method-v1.2.2.zip --repo keyur140/kp26-method`.
 
 ## ⚖️ Licence
 

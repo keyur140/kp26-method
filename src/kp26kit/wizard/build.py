@@ -36,6 +36,7 @@ from pathlib import Path
 from string import Template
 from typing import Callable
 
+from .. import __version__
 from ..hashing import sha256_bytes, sha256_file
 from ..paths import safe_path
 from . import knowledge
@@ -43,6 +44,7 @@ from .config import destination, is_cloud
 from .guard import ProtectedPath, blocked, rule_audit, safe_write
 from .llm import LLMResult, complete
 from .privacy import CLOUD_WARNING, redact
+from .runlog import last_line_sha256
 
 PROMPTS = Path(__file__).resolve().parent / "prompts"
 MAX_FIXES = 3
@@ -115,17 +117,20 @@ def extract_blocks(text: str) -> dict[str, str]:
     return out
 
 
-def log_round(root: Path, entry: dict, res: LLMResult | None) -> None:
+def log_round(root: Path, entry: dict, res: LLMResult | None, cfg: dict | None = None) -> None:
     """Append one line to the Wizard's log and keep the full prompt and answer beside it. Written by the Wizard, never by the model."""
     (root / "logs" / "wizard").mkdir(parents=True, exist_ok=True)
     if res is not None and res.prompt_sha256:
         entry.update(provider=res.provider, model=res.model, prompt_sha256=res.prompt_sha256,
-                     response_sha256=res.response_sha256 or None, redactions=res.redactions or {})
+                     response_sha256=res.response_sha256 or None, redactions=res.redactions or {},
+                     system_sha256=sha256_bytes(res.sent_system.encode("utf-8")), kit=__version__,
+                     settings={k: (cfg or {}).get(k) for k in ("effort", "max_tokens", "local_seed") if (cfg or {}).get(k) is not None})
         (root / "logs" / "wizard" / f"{res.prompt_sha256[:16]}.prompt.txt").write_text(
             res.sent_system + "\n\n=====\n\n" + res.sent_prompt, encoding="utf-8", newline="\n")
         if res.ok:
             (root / "logs" / "wizard" / f"{res.prompt_sha256[:16]}.answer.txt").write_text(res.text, encoding="utf-8", newline="\n")
     entry.setdefault("when", _dt.datetime.now(_dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"))
+    entry["prev"] = last_line_sha256(root / LOG)      # links this line to the one before it (see runlog.py)
     with open(root / LOG, "a", encoding="utf-8", newline="\n") as fh:
         fh.write(json.dumps(entry, sort_keys=True) + "\n")
 
@@ -213,7 +218,7 @@ def audit(root: str | Path, rel: str, cfg: dict, transport=None, confirm=None, s
         result["banner"] = "[WIZARD: cloud call declined. Rule checks only.]"
         return result
     res = complete(cfg, system_prompt(), text, transport)
-    log_round(root, {"kind": "audit", "file": rel, "file_sha256": sha256_file(root / rel), "ok": res.ok}, res)
+    log_round(root, {"kind": "audit", "file": rel, "file_sha256": sha256_file(root / rel), "ok": res.ok}, res, cfg)
     if res.ok:
         result.update(review=res.text, mode="ai")
     else:
@@ -282,7 +287,7 @@ def build(root: str | Path, idea: str, cfg: dict, transport=None, confirm_cloud_
                  "ok": res.ok, "files": {}, "tests": "not run"}
         if not res.ok:
             entry["error"] = res.error
-            log_round(root, entry, res)
+            log_round(root, entry, res, cfg)
             out.banner = res.banner()
             out.message = (MANUAL_STEPS if round_no == 1 else
                            f"The model stopped answering in fix round {round_no - 1}. The last saved code is still failing its tests.")
@@ -294,7 +299,7 @@ def build(root: str | Path, idea: str, cfg: dict, transport=None, confirm_cloud_
         out.notes = notes[1].strip() if len(notes) == 2 else out.notes
         if MAIN not in blocks:
             entry["error"] = "no src/main.py block in the answer"
-            log_round(root, entry, res)
+            log_round(root, entry, res, cfg)
             error = "Your answer had no fenced block labelled src/main.py. Send the whole file in one ```python src/main.py block."
             continue
         wanted = {MAIN: blocks[MAIN]}
@@ -308,7 +313,7 @@ def build(root: str | Path, idea: str, cfg: dict, transport=None, confirm_cloud_
         stop = [(n, f) for n, f in findings if f.level == "BLOCK"]
         if stop:
             entry.update(error="blocked by rule audit", blocked=[f"{n}: {f}" for n, f in stop])
-            log_round(root, entry, res)
+            log_round(root, entry, res, cfg)
             error = "Your code was refused by the fixed safety rules and was not saved:\n" + "\n".join(f"{n}: {f}" for n, f in stop)
             say(f"round {round_no}: refused by the safety rules ({len(stop)} finding(s)); asking for a corrected version")
             continue
@@ -317,7 +322,7 @@ def build(root: str | Path, idea: str, cfg: dict, transport=None, confirm_cloud_
                 out.written[name] = entry["files"][name] = safe_write(root, name, code)
         except ProtectedPath as e:
             entry["error"] = str(e)
-            log_round(root, entry, res)
+            log_round(root, entry, res, cfg)
             out.message = str(e)
             return out
         if refused:
@@ -326,18 +331,18 @@ def build(root: str | Path, idea: str, cfg: dict, transport=None, confirm_cloud_
             test_lock = out.written[IDEA_TEST]
         say(f"round {round_no}: saved {', '.join(wanted)}")
         if confirm_run is None or not confirm_run("Run this AI-written code and its tests on this computer?"):
-            log_round(root, entry, res)
+            log_round(root, entry, res, cfg)
             out.message = ("AI-written code was saved but NOT run, so nothing is verified. Read src/main.py, then run: "
                            "python -m unittest discover -s tests")
             return out
         if test_lock and (root / IDEA_TEST).is_file() and sha256_file(root / IDEA_TEST) != test_lock:
             entry["error"] = "the locked test file changed"
-            log_round(root, entry, res)
+            log_round(root, entry, res, cfg)
             out.message = f"{IDEA_TEST} changed during the fix loop. Stopping: tests must stay locked."
             return out
         passed, output = run_tests(root)
         out.tests = entry["tests"] = "passed" if passed else "failed"
-        log_round(root, entry, res)
+        log_round(root, entry, res, cfg)
         if passed:
             out.ok = True
             out.message = ("The tests pass. That shows the code runs and meets its own checks, not that the idea is right.\n"

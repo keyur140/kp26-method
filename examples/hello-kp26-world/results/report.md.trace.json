@@ -1,0 +1,74 @@
+[
+ {
+  "fact": "n_flips",
+  "spec": ",",
+  "value": 1000,
+  "shown": "1,000",
+  "start": 54,
+  "end": 59
+ },
+ {
+  "fact": "flips_seed",
+  "spec": "",
+  "value": 604507713,
+  "shown": "604507713",
+  "start": 80,
+  "end": 89
+ },
+ {
+  "fact": "master_seed",
+  "spec": "",
+  "value": 20261214,
+  "shown": "20261214",
+  "start": 103,
+  "end": 111
+ },
+ {
+  "fact": "heads",
+  "spec": "",
+  "value": 492,
+  "shown": "492",
+  "start": 131,
+  "end": 134
+ },
+ {
+  "fact": "share",
+  "spec": ".1%",
+  "value": 0.492,
+  "shown": "49.2%",
+  "start": 153,
+  "end": 158
+ },
+ {
+  "fact": "low",
+  "spec": ".0%",
+  "value": 0.45,
+  "shown": "45%",
+  "start": 195,
+  "end": 198
+ },
+ {
+  "fact": "high",
+  "spec": ".0%",
+  "value": 0.55,
+  "shown": "55%",
+  "start": 203,
+  "end": 206
+ },
+ {
+  "fact": "rigged_share",
+  "spec": ".1%",
+  "value": 0.903,
+  "shown": "90.3%",
+  "start": 292,
+  "end": 297
+ },
+ {
+  "fact": "fair_share",
+  "spec": ".1%",
+  "value": 0.474,
+  "shown": "47.4%",
+  "start": 328,
+  "end": 333
+ }
+]

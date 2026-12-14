@@ -65,7 +65,7 @@ def start_otla(root: str | Path, problem: str, place: str = "", name: str = "", 
         result["banner"] = "[WIZARD: cloud call declined. The project was set up from templates only.]"
         return result
     res = complete(cfg, system_prompt(), text, transport)
-    log_round(root, {"kind": "otla", "ok": res.ok}, res)
+    log_round(root, {"kind": "otla", "ok": res.ok}, res, cfg)
     if not res.ok:
         result["banner"] = res.banner()
         return result

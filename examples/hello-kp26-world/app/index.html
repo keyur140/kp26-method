@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#257de0">
+<meta name="description" content="Hello, KP26 World: the smallest complete KP26 project, as an offline app that checks its own files.">
+<title>Hello, KP26 World</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <img src="icon.svg" alt="" width="72" height="72">
+  <h1>Hello, KP26 World</h1>
+  <p class="lead">The smallest complete KP26 project. It works with no network, and it can check its own files.</p>
+  <p id="net" class="pill" role="status">checking the connection</p>
+</header>
+
+<main>
+<section aria-labelledby="h-result">
+  <h2 id="h-result">The result</h2>
+  <p class="big"><span id="heads">…</span> heads in <span id="flips">…</span> flips (<span id="share">…</span>)</p>
+  <p id="verdict">Loading the counted facts.</p>
+  <dl>
+    <dt>Master seed</dt><dd id="master">…</dd>
+    <dt>Sub-seed "flips"</dt><dd id="seed">…</dd>
+    <dt>Proof first</dt><dd id="proof">…</dd>
+  </dl>
+  <p class="note">Every number above is read from <code>facts.json</code>, which the study script wrote. None is typed into this page.</p>
+</section>
+
+<section aria-labelledby="h-habits">
+  <h2 id="h-habits">The six habits it shows</h2>
+  <ol>
+    <li><b>Freeze the plan first.</b> The script refuses to run if the plan, the code or the report template changed.</li>
+    <li><b>One master seed.</b> Every random number comes from the freeze date, 20261214.</li>
+    <li><b>Fingerprint everything.</b> Each file has a SHA-256, and your run must match the published one.</li>
+    <li><b>Code writes every number.</b> The report is filled in from counted facts, and each number is traced.</li>
+    <li><b>Proof first.</b> The counting code must catch a rigged coin before the real flips count.</li>
+    <li><b>Report everything.</b> The result is reported whether or not it matches the plan.</li>
+  </ol>
+</section>
+
+<section aria-labelledby="h-check">
+  <h2 id="h-check">Check this app</h2>
+  <p>This button reads every file of the app from your device, computes its SHA-256 in your browser, and compares it with the release list.</p>
+  <p><button id="check" type="button">Check every file now</button>
+     <button id="update" type="button" hidden>A new version is ready: switch to it</button></p>
+  <p id="check-summary" role="status" aria-live="polite"></p>
+  <table id="check-table" hidden>
+    <thead><tr><th scope="col">File</th><th scope="col">SHA-256 (first 16)</th><th scope="col">Result</th></tr></thead>
+    <tbody></tbody>
+  </table>
+  <p class="note">Release <code id="version">…</code>. A new version is downloaded beside the old one and used only if every file matches. Nothing updates by itself.</p>
+</section>
+
+<section aria-labelledby="h-author">
+  <h2 id="h-author">About the author</h2>
+  <p><b>Keyur Shaileshkumar Patel</b> (KP26) is an MSc Artificial Intelligence student at Brunel University London and an independent researcher, with a BSc in Computer Science (Software Engineering) and a one-year placement as a full-stack developer.</p>
+  <p>Keyur grew up in Mansa, Gujarat, with a family rule: <i>Kadi koi nu kharab karvu nahi</i>, never do harm to anyone. That rule, and the Sanatan Dharma values of Satya (truth) and Ahimsa (non-harm), are the roots of the KP26 Method: work that anyone can check, with null results reported and never hidden.</p>
+  <p>Keyur founded KP26 Research Lab, an independent lab in London, designed the KP26 Method, and wrote three books published in 2026: <i>Sanatana Dharma: The Eternal Path</i>, <i>Wisdom for Living True</i> and <i>The Universal Ethical Charter for Artificial Intelligence</i>.</p>
+  <p>ORCID <a href="https://orcid.org/0009-0008-5261-043X">0009-0008-5261-043X</a> · <a href="https://github.com/keyur140">github.com/keyur140</a> · <a href="https://github.com/keyur140/kp26-method">the KP26 Method</a></p>
+  <p class="note">All studies are conducted independently and are not official Brunel University London projects. An AI assistant, Claude (by Anthropic), helped write and test this example under the author's direction.</p>
+</section>
+</main>
+
+<footer>
+  <p>Part of <a href="https://github.com/keyur140/kp26-method">kp26-method</a>. Code AGPL-3.0-only or commercial. This is a demonstration of habits, not a finding.</p>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>

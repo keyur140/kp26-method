@@ -1,5 +1,41 @@
 # Changelog
 
+## 1.2.2 (2026-12-14): Hello World with evidence, and the pieces that were still missing
+
+Six things asked for earlier and not yet built, plus an evaluation that attacks the method's own example. The four
+method documents are byte-identical to 1.1.0; the freeze is renewed because `src/` changed. No breaking change.
+
+**Hello, KP26 World** (`examples/hello-kp26-world/`)
+- The smallest complete KP26 project: one command runs all six habits on a seeded coin flip and checks that the
+  results are byte-identical to the published ones (same output on Python 3.10 to 3.13).
+- **An offline app (PWA)** built from the result by `build_app.py`: one page, no library, no outside address. The
+  service worker checks the SHA-256 of every file before it installs, never updates by itself, and the page can
+  recheck all nine files in the browser. Checked by hand in Chromium, online and offline (see ISSUES.md K8).
+- **Break it** (`break_it.py`): 34 controlled attacks and one control on throw-away copies, with what each check
+  said. 28 detected, 6 missed by the check that was asked; each miss says what closes it. The table is in
+  `evaluation/EVALUATION.md` and a test checks that it reproduces.
+- `AUTHOR.md`: a short biography of the author, each fact tied to a public record; the same text is in the app.
+
+**Wizard**
+- `wizard wisdom`: one saying a day from the author's books, word for word, chosen by a seed (109 sayings).
+- `wizard advise --board`: the advisory rules sorted into six seats, with a devil's advocate that only asks.
+- `wizard runs`: reads the build log, which is now chained (each line carries the fingerprint of the one before)
+  and records the system-prompt fingerprint, kit version and settings. It flags a model, prompt or setting that
+  changed between rounds and a saved prompt or answer that no longer matches its fingerprint.
+- `wizard check` and `wizard hook install|remove|status`: an optional pre-commit check that stops a commit when
+  the advisory rules fail. It refuses to overwrite a hook it did not write.
+- **Fixed (S16):** AI-written code could call the freeze through a renamed import (`k.freeze(...)`). Found by the
+  evaluation above. Any attribute call to `freeze`, `write_sums` or `refreeze` is now blocked.
+
+**Documents**
+- `CHARTER.md`: the eight principles of The Universal Ethical Charter for AI, quoted from the book, each with
+  what kp26kit does about it and what it cannot do. A test checks every quote against the book.
+- `docs/SOTA_REPORT_2026-12-14.md`: a dated report by Claude (Anthropic) that sets the method beside the published
+  state of the art, with 62 references, the evidence, and the gaps in order of importance.
+- `SECURITY.md`: rules 18 to 20 and three new known limits. `ISSUES.md`: K5 to K9, W7 to W11, S16.
+
+**Tests:** 47 new (319 in total): `tests/test_hello.py` (9) and `tests/test_v122.py` (38).
+
 ## 1.2.1 (2026-12-14): security and integrity hardening
 
 No new features. This release answers an adversarial source-code review of 1.2.0 (commit `42d5618`), finding by

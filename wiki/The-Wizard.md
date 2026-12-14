@@ -44,6 +44,10 @@ python -m kp26kit sums . && python -m kp26kit wizard publish
 | 🧊 | `wizard lock` | Freezes plan and code with the core. Refuses a second freeze. | Never |
 | 🌍 | `wizard publish` | Preflight, package, OSF text, Zenodo metadata, guides. Uploads only when asked. | Never |
 | ⚙️ | `wizard config` | Starter `wizard_config.json`, git-ignored, with no key inside. | No |
+| 🪑 | `wizard advise --board` | The same health check, seated as an advisory board of six seats, with each seat's questions. | Optional |
+| 📜 | `wizard runs` | The AI log: what changed between calls (model, instructions, settings) and whether the log is intact. | Never |
+| ✅ | `wizard check` / `wizard hook --install` | The health check as a yes or no, and a git pre-commit hook that runs it. | Never |
+| 🕉️ | `wizard wisdom` | One saying from the author's books, quoted word for word with its source. | Never |
 
 ## 🚨 The three traps
 
