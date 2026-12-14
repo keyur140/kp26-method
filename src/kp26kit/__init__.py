@@ -6,7 +6,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 """kp26kit: a small, dependency-free reference toolkit for the KP26 Method.
 
-Seven jobs, one module each:
+Seven jobs, one module each (plus `paths`, the one place that decides whether a file name stays inside a project):
   seeds     - master seed from the freeze date, SHA-256 sub-seeds, the two-seed rule
   hashing   - SHA-256 fingerprints, sha256sum-compatible checksum files, path-bound Merkle roots
   freeze    - freeze a study plan and report MATCHES_FREEZE or DEVIATION_FROM_FREEZE, incl. added files
@@ -20,6 +20,7 @@ Optional, and never imported by the seven modules above:
               a project. AI output can never write a lock or checksum file. See docs/WIZARD.md.
 """
 from .seeds import SeedCollision, assert_disjoint, master_seed_from_date, sub_seed
+from .paths import UnsafePath, safe_name, safe_path
 from .hashing import merkle_root, merkle_root_paths, sha256_bytes, sha256_file, verify_sums, write_sums
 from .freeze import MATCHES, DEVIATION, FreezeBroken, freeze, require_freeze, status
 from .numcheck import number_check
@@ -27,11 +28,11 @@ from .report import check_report, render
 from .guards import blind_terms, future_leak_check
 from .web import check_release, precache_manifest, release_digest, release_manifest, sri, write_precache_manifest
 
-__version__ = "1.2.0"
+__version__ = "1.2.1"
 __all__ = [
     "SeedCollision", "assert_disjoint", "master_seed_from_date", "sub_seed",
     "merkle_root", "merkle_root_paths", "sha256_bytes", "sha256_file", "verify_sums", "write_sums",
     "MATCHES", "DEVIATION", "FreezeBroken", "freeze", "require_freeze", "status",
     "number_check", "render", "check_report", "blind_terms", "future_leak_check", "check_release", "precache_manifest", "release_digest", "release_manifest", "sri",
-    "write_precache_manifest", "__version__",
+    "write_precache_manifest", "UnsafePath", "safe_name", "safe_path", "__version__",
 ]

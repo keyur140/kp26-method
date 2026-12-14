@@ -14,6 +14,11 @@ release_manifest()  The update list of an offline app: every file with its SHA-2
 precache_manifest() A list of {"url", "revision"} entries (the format Workbox's precacheAndRoute accepts):
                     revision is the file's SHA-256, so the service worker re-downloads a file only when its
                     bytes change, and the whole offline bundle can be checked with one Merkle root.
+
+Every file name goes through kp26kit.paths: a manifest is data from outside, so a name with "..", an absolute
+path or a link that leads out of the app folder is refused, never followed. check_release() also refuses a
+manifest that is not an object, lists no files, or holds a digest that is not 64 hexadecimal characters:
+"nothing to check" is not "safe to switch".
 """
 from __future__ import annotations
 
@@ -23,27 +28,30 @@ import json
 from pathlib import Path
 from typing import Iterable
 
-from .hashing import merkle_root, sha256_file
+from .hashing import CHUNK, merkle_root, sha256_file
+from .paths import UnsafePath, is_sha256, safe_name, safe_path
 
 
 def sri(path: str | Path, algorithm: str = "sha384") -> str:
     if algorithm not in ("sha256", "sha384", "sha512"):
         raise ValueError("SRI allows sha256, sha384 or sha512")
-    digest = hashlib.new(algorithm, Path(path).read_bytes()).digest()
-    return f"{algorithm}-{base64.b64encode(digest).decode('ascii')}"
+    h = hashlib.new(algorithm)
+    with open(path, "rb") as fh:
+        for block in iter(lambda: fh.read(CHUNK), b""):
+            h.update(block)
+    return f"{algorithm}-{base64.b64encode(h.digest()).decode('ascii')}"
 
 
 def precache_manifest(root: str | Path, files: Iterable[str], base_url: str = "/") -> dict:
     """Return {"entries": [{"url", "revision"}...], "merkle_root": ...} for the files of an offline bundle."""
-    root = Path(root)
     names = sorted(set(files))
-    entries = [{"url": base_url.rstrip("/") + "/" + n, "revision": sha256_file(root / n)} for n in names]
+    entries = [{"url": base_url.rstrip("/") + "/" + n, "revision": sha256_file(safe_path(root, n))} for n in names]
     return {"entries": entries, "merkle_root": merkle_root(e["revision"] for e in entries)}
 
 
 def write_precache_manifest(root: str | Path, files: Iterable[str], out: str, base_url: str = "/") -> dict:
     data = precache_manifest(root, files, base_url)
-    (Path(root) / out).write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8", newline="\n")
+    safe_path(root, out).write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8", newline="\n")
     return data
 
 
@@ -57,20 +65,54 @@ def release_digest(files: dict) -> str:
 
 def release_manifest(root: str | Path, files: Iterable[str], version: str) -> dict:
     """Return {"version": "<version>+<first 12 of digest>", "digest", "files": {path: sha256}}."""
-    root = Path(root)
-    fp = {n: sha256_file(root / n) for n in sorted(set(files))}
+    names = sorted(set(files))
+    if not names:
+        raise ValueError("a release needs at least one file")
+    fp = {n: sha256_file(safe_path(root, n)) for n in names}
     digest = release_digest(fp)
     return {"version": f"{version}+{digest[:12]}", "digest": digest, "files": fp}
 
 
-def check_release(root: str | Path, manifest: dict) -> list[str]:
-    """What an installed app checks before switching to an update. An empty list means it is safe to switch."""
-    root = Path(root)
+def manifest_problems(manifest: object) -> list[str]:
+    """Problems with the shape of a release manifest, before any file is opened. Empty means well formed."""
+    if not isinstance(manifest, dict):
+        return ["BAD MANIFEST (not a JSON object)"]
     problems = []
-    if release_digest(manifest.get("files", {})) != manifest.get("digest"):
+    files = manifest.get("files")
+    if not isinstance(files, dict) or not files:
+        return ["BAD MANIFEST (it lists no files; an empty update is never safe to switch to)"]
+    if not isinstance(manifest.get("version"), str) or not manifest["version"].strip():
+        problems.append("BAD MANIFEST (no version)")
+    if not is_sha256(manifest.get("digest")):
+        problems.append("BAD MANIFEST (digest is not 64 lower-case hexadecimal characters)")
+    for name, digest in files.items():
+        try:
+            safe_name(name)
+        except UnsafePath as e:
+            problems.append(f"UNSAFE PATH {e}")
+            continue
+        if not is_sha256(digest):
+            problems.append(f"BAD DIGEST {name}")
+    return problems
+
+
+def check_release(root: str | Path, manifest: dict) -> list[str]:
+    """What an installed app checks before switching to an update. An empty list means it is safe to switch.
+
+    The manifest is treated as hostile: it must be well formed, list at least one file, and name only files
+    inside `root`. Any problem keeps the old version. (A signature over "version\\ndigest" is the caller's check.)"""
+    problems = manifest_problems(manifest)
+    if problems:
+        return problems
+    files = manifest["files"]
+    if release_digest(files) != manifest["digest"]:
         problems.append("LIST DAMAGED (digest does not match the file list)")
-    for name, digest in sorted(manifest.get("files", {}).items()):
-        p = root / name
+    for name, digest in sorted(files.items()):
+        try:
+            p = safe_path(root, name)
+        except UnsafePath as e:
+            problems.append(f"UNSAFE PATH {e}")
+            continue
         if not p.is_file():
             problems.append(f"MISSING  {name}")
         elif sha256_file(p) != digest:

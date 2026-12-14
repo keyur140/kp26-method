@@ -24,6 +24,11 @@ What an upload does, and deliberately does not do:
   ORCID    no upload exists: ORCID does not let a personal script write to a record. The Wizard checks the iD
            and explains how Zenodo and OSF records reach it.
 
+What never goes into a package: secrets and local settings at any depth (.env files, wizard_config.json, private
+keys, credential files), the Wizard's drafts, and symbolic links (a link could pull in a file from outside the
+project). After the zip is built its contents are scanned again for keys and tokens; one hit stops everything.
+Upload requests never follow redirects, and a token is only ever sent to the service's own https address.
+
 Nothing here is decided by an AI model, and no AI output is uploaded unless the person froze it first.
 """
 from __future__ import annotations
@@ -39,16 +44,23 @@ from pathlib import Path
 from typing import Callable
 
 from ..freeze import MATCHES, status
-from ..hashing import sha256_file, tracked_files
+from ..hashing import real_files, sha256_file, tracked_files
+from ..paths import UnsafePath
 from .advise import LOCK, Finding, advise
+from .llm import no_redirect_opener
 from .orcid import normalise, orcid_problem
+from .privacy import find_secrets
 from .study import read_study
 
 SERVICES = ("github", "osf", "zenodo", "orcid")
 TOKEN_ENV = {"github": ("KP26_GITHUB_TOKEN", "GITHUB_TOKEN"), "osf": ("OSF_TOKEN",),
              "zenodo": ("ZENODO_TOKEN",), "zenodo-sandbox": ("ZENODO_SANDBOX_TOKEN",)}
-NEVER_PACKAGE = ("publish/*", "wizard_drafts/*", "wizard_config.json", ".env", "*.pyc", "*__pycache__*",
-                 ".pytest_cache/*", ".git/*")
+NEVER_PACKAGE = ("publish/*", "wizard_drafts/*", "*.pyc", "*__pycache__*", ".pytest_cache/*", "*/.pytest_cache/*", ".git/*")
+# File names that are left out wherever they sit in the project (matched on the last part of the path, lower-cased).
+NEVER_NAMES = ("wizard_config.json", ".env", ".env.*", "*.env", "*.pem", "*.key", "*.p12", "*.pfx", "*.jks", "*.keystore",
+               "id_rsa*", "id_dsa*", "id_ecdsa*", "id_ed25519*", ".netrc", ".npmrc", ".pypirc", ".htpasswd",
+               "credentials", "credentials.json", "client_secret*.json", "service-account*.json", "secrets.*", "*.kdbx")
+NEVER_PARTS = {".git", ".ssh", ".aws", ".gnupg", ".azure", ".kube", "__pycache__", "node_modules", ".venv", "venv"}
 OUT = "publish"
 
 HttpTransport = Callable[[str, str, dict, bytes | None, float], tuple[int, bytes]]
@@ -61,7 +73,7 @@ class PublishRefused(RuntimeError):
 def urllib_http(method: str, url: str, headers: dict, body: bytes | None, timeout: float) -> tuple[int, bytes]:
     req = urllib.request.Request(url, data=body, headers=headers, method=method)
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:  # noqa: S310 (fixed service addresses)
+        with no_redirect_opener().open(req, timeout=timeout) as resp:  # noqa: S310 (fixed service addresses, no redirects)
             return resp.status, resp.read()
     except urllib.error.HTTPError as e:
         return e.code, e.read()
@@ -89,22 +101,59 @@ def preflight(root: str | Path) -> tuple[list[str], list[Finding]]:
 
 
 # -------------------------------------------------------------------------------------------------- prepare
+def excluded(name: str) -> bool:
+    """True for a file that must never be packaged, wherever it sits in the project."""
+    parts = name.split("/")
+    last = parts[-1].lower()
+    return (any(fnmatch.fnmatch(name, pat) for pat in NEVER_PACKAGE) or bool(NEVER_PARTS & set(parts[:-1]))
+            or any(fnmatch.fnmatch(last, pat) for pat in NEVER_NAMES))
+
+
 def package_files(root: Path) -> list[str]:
-    names = tracked_files(root, NEVER_PACKAGE)
+    """Tracked files (or every file outside git), links included so that build_zip can refuse them, minus exclusions."""
+    names = tracked_files(root, include_links=True)
     if not names:                                       # e.g. an untracked folder inside someone else's git checkout
-        names = sorted(p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file())
-        names = [n for n in names if not any(fnmatch.fnmatch(n, pat) for pat in NEVER_PACKAGE)]
-    return names
+        names = sorted(p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file() or p.is_symlink())
+    return [n for n in names if not excluded(n)]
+
+
+def scan_zip(path: Path) -> list[str]:
+    """Look inside a finished package for keys and tokens. Returns "name: KIND" for every hit."""
+    hits = []
+    with zipfile.ZipFile(path) as z:
+        for info in z.infolist():
+            if info.file_size > 5_000_000:
+                continue
+            text = z.read(info).decode("utf-8", "ignore")
+            hits += [f"{info.filename}: {kind}" for kind in sorted({k for k, _ in find_secrets(text)})]
+    return hits
 
 
 def build_zip(root: Path, out: Path, top: str) -> str:
-    """Fixed timestamps, order and permissions: the same files always give the same zip bytes and SHA-256."""
-    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
-        for name in package_files(root):
-            info = zipfile.ZipInfo(f"{top}/{name}", date_time=(2026, 1, 1, 0, 0, 0))
-            info.external_attr = 0o644 << 16
-            info.compress_type = zipfile.ZIP_DEFLATED
-            z.writestr(info, (root / name).read_bytes(), compresslevel=9)
+    """Fixed timestamps, order and permissions: the same files always give the same zip bytes and SHA-256.
+
+    Refuses (PublishRefused, and no zip is left behind) if a file is a symbolic link, leads outside the project,
+    or if the finished package contains what looks like a key or token."""
+    try:
+        files = real_files(root, package_files(root))
+    except UnsafePath as e:
+        raise PublishRefused(f"Not packaged: {e}. A package holds real files inside the project only; "
+                             f"replace the link with the file itself or remove it.") from None
+    try:
+        with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
+            for name, path in files:
+                info = zipfile.ZipInfo(f"{top}/{name}", date_time=(2026, 1, 1, 0, 0, 0))
+                info.external_attr = 0o644 << 16
+                info.compress_type = zipfile.ZIP_DEFLATED
+                z.writestr(info, path.read_bytes(), compresslevel=9)
+        hits = scan_zip(out)
+    except BaseException:
+        out.unlink(missing_ok=True)
+        raise
+    if hits:
+        out.unlink(missing_ok=True)
+        raise PublishRefused("Not packaged: the package would contain what looks like a secret:\n- " + "\n- ".join(hits[:20])
+                             + "\nRemove it and revoke that key at the provider.")
     return sha256_file(out)
 
 
@@ -331,7 +380,9 @@ def upload_osf(root, env=None, transport: HttpTransport | None = None, confirm=N
                  json.dumps({"data": {"type": "nodes", "attributes": {"title": title, "category": "project", "public": False,
                                                                       "description": kit["study"].get("question") or ""}}}).encode("utf-8"),
                  ok=(201,), what="Creating the OSF project")
-    node_id = node["data"]["id"]
+    node_id = str(node["data"]["id"])
+    if not node_id.isalnum():
+        raise PublishRefused("OSF answered with an unexpected project id; nothing was uploaded.")
     uploaded = []
     for path in (kit["zip"], kit["sha256_file"]):
         p = Path(path)
@@ -354,7 +405,9 @@ def upload_zenodo(root, env=None, transport: HttpTransport | None = None, confir
     auth = {"Authorization": f"Bearer {token}", "User-Agent": "kp26kit-wizard"}
     dep = _call(transport, "POST", f"{site}/api/deposit/depositions", dict(auth, **{"Content-Type": "application/json"}), b"{}",
                 ok=(201,), what="Creating the Zenodo draft")
-    bucket, uploaded = dep["links"]["bucket"], []
+    bucket, uploaded = str(dep["links"]["bucket"]), []
+    if urllib.parse.urlsplit(bucket).scheme != "https" or urllib.parse.urlsplit(bucket).hostname != urllib.parse.urlsplit(site).hostname:
+        raise PublishRefused(f"Zenodo answered with an upload address outside {site}; the token was not sent there.")
     for path in (kit["zip"], kit["sha256_file"]):
         p = Path(path)
         _call(transport, "PUT", f"{bucket}/{urllib.parse.quote(p.name)}",

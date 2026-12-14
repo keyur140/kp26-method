@@ -5,7 +5,7 @@ Python 3.10+, standard library only. Licence: AGPL-3.0-only, or a commercial lic
 | Module | Function | What it does |
 |---|---|---|
 | `seeds` | `master_seed_from_date("2026-10-26")` | `20261026` |
-| | `sub_seed(master, *stream, bits=32)` | First 8 bytes of SHA-256 of `"master:stream..."`, modulo 2^bits |
+| | `sub_seed(master, *stream, bits=32)` | First 8 bytes of SHA-256 of `"master:stream..."`, modulo 2^bits. Stream names are text or whole numbers without `:` |
 | | `assert_disjoint(dev, registered, key=None)` | Raises `SeedCollision` if any development item is also registered |
 | `hashing` | `sha256_file(path)`, `sha256_bytes(data)` | Hex SHA-256 |
 | | `write_sums(root, out="SHA256SUMS.txt")` | Fingerprints every tracked file, sha256sum format |
@@ -22,6 +22,8 @@ Python 3.10+, standard library only. Licence: AGPL-3.0-only, or a commercial lic
 | | `blind_terms(text, forbidden)` | Names, codes, years and month names found in an AI prompt |
 | `web` | `release_manifest(root, files, version)` / `check_release(root, manifest)` | Offline-app update list and the check before switching |
 | | `sri(path)`, `precache_manifest(root, files)` | Subresource Integrity value; `{url, revision}` precache list |
+
+**Safe paths (v1.2.1):** `kp26kit.paths.safe_path(root, name)` is used by every function that opens a file named in a lock, checksum file or manifest. Names with `..`, absolute paths and links that leave the project raise `UnsafePath`. `status`, `verify` and `check-release` fail closed on damaged or unsupported files.
 
 **The Wizard (optional, v1.2.0):** `python -m kp26kit wizard init | otla | ask | advise | build | audit | lock | publish | config`. It lives in `kp26kit.wizard`, and the modules above never import it. See [[The Wizard]].
 

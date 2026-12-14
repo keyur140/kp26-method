@@ -10,6 +10,14 @@ Rule 1  The master seed is the date the design was frozen, written as YYYYMMDD (
 Rule 2  Every other seed is derived from it: SHA-256 of "<master>:<stream>:<stream>..." -> first 8 bytes,
         big-endian, modulo 2**bits (default 32 bits, so it is valid for NumPy, PyTorch and Python's random).
 Rule 3  Development data uses a separate seed, and its items must never equal registered items.
+
+Stream names are text or whole numbers and may not contain ":". The colon is the separator in rule 2, so
+("a:b",) and ("a", "b") would otherwise be the same message and give the same seed. kp26kit refuses such a name
+instead of changing the formula: every seed derived by an earlier version stays exactly the same.
+
+Honest limit: a sub-seed is a label turned into a number, not a proof of independence. With the default 32 bits,
+two different names give the same seed about once in 4 billion pairs, so among some 77,000 names a clash becomes
+likely. Use bits=64 where the library accepts it and you derive very many streams.
 """
 from __future__ import annotations
 
@@ -38,6 +46,11 @@ def sub_seed(master: int, *stream: object, bits: int = 32) -> int:
         raise TypeError("master seed must be an int")
     if not 1 <= bits <= 64:
         raise ValueError("bits must be between 1 and 64")
+    for part in stream:
+        if isinstance(part, bool) or not isinstance(part, (str, int)):
+            raise TypeError(f"a stream name must be text or a whole number, not {type(part).__name__}: {part!r}")
+        if isinstance(part, str) and (not part or ":" in part):
+            raise ValueError(f"a stream name may not be empty or contain ':' (the separator): {part!r}")
     message = ":".join([str(master), *(str(s) for s in stream)]).encode("utf-8")
     value = int.from_bytes(hashlib.sha256(message).digest()[:8], "big")
     return value % (2 ** bits)

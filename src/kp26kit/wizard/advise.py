@@ -206,8 +206,15 @@ def advise(root: str | Path = ".") -> list[Finding]:
         if not _gitignored(root, CONFIG_NAME):
             add("FAIL", 0, f"{CONFIG_NAME} is not in .gitignore.", f"Add a line '{CONFIG_NAME}' to .gitignore before any commit.")
         try:
-            if json.loads(cfg.read_text(encoding="utf-8")).get("api_key"):
-                add("WARN", 0, f"{CONFIG_NAME} holds an API key.", "Move it to the ANTHROPIC_API_KEY environment variable and delete it from the file.")
+            data = json.loads(cfg.read_text(encoding="utf-8"))
+            data = data if isinstance(data, dict) else {}
+            if data.get("api_key"):
+                add("FAIL", 0, f"{CONFIG_NAME} holds an API key. A key in a project file is ignored and is one `git add` from public.",
+                    "Move it to the ANTHROPIC_API_KEY environment variable, delete it from the file, and revoke it if it was ever shared.")
+            refused = sorted(k for k in data if k in ("api_url", "api_key_env", "local_url") or (k == "redact" and data[k] is not True))
+            if refused:
+                add("WARN", 0, f"{CONFIG_NAME} tries to set {', '.join(refused)}. A project file may not: these lines are ignored.",
+                    "If you did not write them, treat this project as untrusted. Your own settings live in ~/.kp26kit/wizard_config.json.")
         except ValueError:
             add("WARN", 0, f"{CONFIG_NAME} is not valid JSON.", "Fix it or delete it; the Wizard then works in manual mode.")
     if not any((root / n).is_file() for n in ("LICENSE", "LICENSE.md", "LICENCE", "LICENCE.md", "LICENSE.txt")):

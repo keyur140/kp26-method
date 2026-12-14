@@ -31,11 +31,20 @@ from pathlib import Path
 
 from . import __version__
 from .freeze import MATCHES, freeze, status
-from .hashing import merkle_root, merkle_root_paths, read_sums, verify_sums, write_sums
+from .hashing import BadSums, merkle_root, merkle_root_paths, read_sums, verify_sums, write_sums
 from .numcheck import number_check
+from .paths import UnsafePath, safe_path
 from .report import check_report, render
 from .seeds import master_seed_from_date, sub_seed
 from .web import check_release, release_manifest, sri, write_precache_manifest
+
+
+def _name(text: str) -> str:
+    """A file name typed on the command line, in the plain form the toolkit records: a\\b or ./a/b -> a/b."""
+    text = text.replace("\\", "/")
+    while text.startswith("./"):
+        text = text[2:]
+    return text
 
 
 def _master(text: str) -> int:
@@ -43,6 +52,17 @@ def _master(text: str) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
+    """Run one command. A refused path, a damaged list or an unreadable file ends with one plain line and exit 2."""
+    try:
+        return _main(argv)
+    except (UnsafePath, BadSums) as e:
+        print(f"REFUSED: {e}")
+    except (OSError, ValueError, KeyError, TypeError) as e:
+        print(f"ERROR: {type(e).__name__}: {e}")
+    return 2
+
+
+def _main(argv: list[str] | None = None) -> int:
     args = sys.argv[1:] if argv is None else list(argv)
     if args and args[0] == "wizard":
         # Imported only here: the core commands below never load the Wizard, an AI client or the network.
@@ -94,7 +114,7 @@ def main(argv: list[str] | None = None) -> int:
         sums = read_sums(Path(a.root) / a.sums)
         print(merkle_root_paths(sums) if a.rule == "kp26-v2" else merkle_root(sums[k] for k in sorted(sums)))
     elif a.cmd == "freeze":
-        d = freeze(a.root, a.paths, a.lock, a.label, a.date, a.master_seed, a.watch)
+        d = freeze(a.root, [_name(x) for x in a.paths], a.lock, a.label, a.date, a.master_seed, a.watch)
         print(f"froze {len(d['files'])} file(s) into {a.lock}; merkle_root {d['merkle_root']}")
     elif a.cmd == "status":
         state, changes = status(a.root, a.lock)
@@ -127,11 +147,11 @@ def main(argv: list[str] | None = None) -> int:
         for f in a.files:
             print(f"{sri(f)}  {f}")
     elif a.cmd == "precache":
-        d = write_precache_manifest(a.root, a.files, a.out, a.base_url)
+        d = write_precache_manifest(a.root, [_name(x) for x in a.files], _name(a.out), a.base_url)
         print(f"wrote {a.out} ({len(d['entries'])} entries); merkle_root {d['merkle_root']}")
     elif a.cmd == "release":
-        d = release_manifest(a.root, a.files, a.version)
-        (Path(a.root) / a.out).write_text(json.dumps(d, indent=1) + "\n", encoding="utf-8", newline="\n")
+        d = release_manifest(a.root, [_name(x) for x in a.files], a.version)
+        safe_path(a.root, _name(a.out)).write_text(json.dumps(d, indent=1) + "\n", encoding="utf-8", newline="\n")
         print(f"wrote {a.out}: version {d['version']}, {len(d['files'])} files, digest {d['digest']}")
     elif a.cmd == "check-release":
         problems = check_release(a.root, json.loads((Path(a.root) / a.manifest).read_text(encoding="utf-8")))

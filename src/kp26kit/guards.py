@@ -7,13 +7,16 @@
 """Guards that stop two common ways a result can look better than it is (the pattern used in MEWS).
 
 future_leak_check  Change every input value after a cut-off by a large factor and confirm that no feature
-                   at or before the cut-off changes. If one does, the pipeline can see the future.
+                   at or before the cut-off changes, appears or disappears. If one does, the pipeline can see
+                   the future. It is a targeted test, not a proof: it changes the numeric columns it is given,
+                   so a leak through a category, a date, a missing-value flag or an outside table is not seen.
 blind_terms        Find forbidden terms (names, codes, years, month names...) in a prompt for an AI model.
                    A model that has read about real history must reason from the facts it is given, not
                    "remember" the answer, so identifying terms are removed before it is asked.
 """
 from __future__ import annotations
 
+import copy
 import math
 import re
 from typing import Callable, Hashable, Iterable, Mapping, Sequence
@@ -31,18 +34,25 @@ def future_leak_check(build: Callable[[Sequence[Mapping]], Mapping[Hashable, flo
     An empty list means no leak was found.
     """
     keys = list(value_keys)
-    base = build(rows)
-    changed_rows = [dict(r, **{k: r[k] * factor for k in keys if isinstance(r.get(k), (int, float))})
-                    if r[time_key] > cutoff else dict(r) for r in rows]
+    # build() gets its own deep copies, so a function that changes its input cannot spoil the comparison.
+    base = build(copy.deepcopy(list(rows)))
+    changed_rows = [dict(r, **{k: r[k] * factor for k in keys
+                               if isinstance(r.get(k), (int, float)) and not isinstance(r.get(k), bool)})
+                    if r[time_key] > cutoff else dict(r) for r in copy.deepcopy(list(rows))]
     after = build(changed_rows)
     leaks = []
     for fk, v in base.items():
         if feature_time(fk) <= cutoff:
-            w = after.get(fk)
+            if fk not in after:
+                leaks.append(fk)                      # a past feature vanished when the future changed
+                continue
+            w = after[fk]
             same = (w == v) or (isinstance(v, float) and isinstance(w, float) and
                                 (math.isclose(v, w, rel_tol=1e-12, abs_tol=1e-12) or (math.isnan(v) and math.isnan(w))))
             if not same:
                 leaks.append(fk)
+    # a past feature that exists only once the future is changed is a leak too
+    leaks += [fk for fk in after if fk not in base and feature_time(fk) <= cutoff]
     return leaks
 
 

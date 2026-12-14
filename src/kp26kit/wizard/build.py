@@ -37,11 +37,12 @@ from string import Template
 from typing import Callable
 
 from ..hashing import sha256_bytes, sha256_file
+from ..paths import safe_path
 from . import knowledge
-from .config import is_cloud
+from .config import destination, is_cloud
 from .guard import ProtectedPath, blocked, rule_audit, safe_write
 from .llm import LLMResult, complete
-from .privacy import CLOUD_WARNING
+from .privacy import CLOUD_WARNING, redact
 
 PROMPTS = Path(__file__).resolve().parent / "prompts"
 MAX_FIXES = 3
@@ -66,12 +67,41 @@ def system_prompt() -> str:
     return (PROMPTS / "system.txt").read_text(encoding="utf-8")
 
 
-def confirm_cloud(cfg: dict, confirm: Callable[[str], bool] | None, say: Callable[[str], None]) -> bool:
-    """Show the data-leak warning before a cloud call. Returns False if the person says no."""
+PREVIEW_CHARS = 600
+
+
+def cloud_notice(cfg: dict, preview: str | None = None) -> list[str]:
+    """The lines shown before a prompt leaves this computer: where it goes, what was refused, what will be sent."""
+    lines = ["WARNING: " + CLOUD_WARNING, f"  Destination: {destination(cfg)}"
+             + ("   <-- NOT Anthropic's official address; your API key will be sent there" if cfg.get("custom_api_url")
+                and cfg.get("provider") == "claude" else "")]
+    for item in cfg.get("ignored") or []:
+        lines.append(f"  Ignored project setting: {item}")
+    if not cfg.get("redact", True):
+        lines.append("  REDACTION IS OFF (set in your own settings): e-mails, phone numbers, IDs and keys will be sent as typed.")
+    if preview is not None:
+        text, counts = redact(preview) if cfg.get("redact", True) else (preview, {})
+        removed = ", ".join(f"{k} x{n}" for k, n in sorted(counts.items())) or "nothing"
+        lines.append(f"  What will be sent ({len(text)} characters; removed: {removed}). It starts:")
+        lines += ["    | " + ln for ln in text[:PREVIEW_CHARS].splitlines()]
+        if len(text) > PREVIEW_CHARS:
+            lines.append("    | ... (the full text is saved in logs/wizard/ after the call)")
+    return lines
+
+
+def confirm_cloud(cfg: dict, confirm: Callable[[str], bool] | None, say: Callable[[str], None],
+                  preview: str | None = None) -> bool:
+    """Show the data-leak warning, the destination and a preview before a call that leaves this computer.
+
+    Fails closed: with no way to ask (confirm is None) the answer is no, and nothing is sent."""
     if not is_cloud(cfg):
         return True
-    say("WARNING: " + CLOUD_WARNING)
-    return True if confirm is None else bool(confirm("Send this request to the cloud model?"))
+    for line in cloud_notice(cfg, preview):
+        say(line)
+    if confirm is None:
+        say("  No confirmation was possible, so nothing was sent.")
+        return False
+    return bool(confirm(f"Send this request to {destination(cfg)}?"))
 
 
 def extract_blocks(text: str) -> dict[str, str]:
@@ -100,15 +130,48 @@ def log_round(root: Path, entry: dict, res: LLMResult | None) -> None:
         fh.write(json.dumps(entry, sort_keys=True) + "\n")
 
 
-def run_tests(root: Path, timeout: int = 300) -> tuple[bool, str]:
-    """Run the project's tests in a separate Python process. Returns (passed, combined output)."""
-    cmd = [sys.executable, "-m", "unittest", "discover", "-s", "tests"]
-    # The child process must find the same kp26kit that is running now, installed or not.
-    env = dict(os.environ)
-    env["PYTHONPATH"] = os.pathsep.join([str(Path(__file__).resolve().parents[2])] + ([env["PYTHONPATH"]] if env.get("PYTHONPATH") else []))
-    env["PYTHONDONTWRITEBYTECODE"] = "1"
+# The only environment variables a test run of AI-written code inherits. Keys, tokens and cloud credentials in
+# the person's environment (ANTHROPIC_API_KEY, GITHUB_TOKEN, AWS_*, ...) are not passed on.
+ENV_KEEP = ("PATH", "SYSTEMROOT", "SYSTEMDRIVE", "WINDIR", "COMSPEC", "PATHEXT", "TEMP", "TMP", "TMPDIR", "LANG", "LC_ALL",
+            "LC_CTYPE", "TZ", "VIRTUAL_ENV")
+
+
+def clean_env(env: dict | None = None) -> dict:
+    """A small environment for running untrusted code: no secrets from the parent, and the same kp26kit on the path."""
+    src = os.environ if env is None else env
+    out = {k: src[k] for k in ENV_KEEP if k in src}
+    out["PYTHONPATH"] = str(Path(__file__).resolve().parents[2])   # the kp26kit that is running now, installed or not
+    out["PYTHONDONTWRITEBYTECODE"] = "1"
+    out["PYTHONNOUSERSITE"] = "1"
+    return out
+
+
+def _limits(seconds: int):
+    """On Linux and macOS: a hard CPU-time limit for the child, and no core dumps. Elsewhere: nothing."""
     try:
-        p = subprocess.run(cmd, cwd=root, capture_output=True, text=True, timeout=timeout, env=env)
+        import resource
+    except ImportError:
+        return None
+
+    def apply():
+        try:
+            resource.setrlimit(resource.RLIMIT_CPU, (seconds, seconds + 5))
+            resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
+        except (ValueError, OSError):
+            pass
+    return apply
+
+
+def run_tests(root: Path, timeout: int = 300) -> tuple[bool, str]:
+    """Run the project's tests in a separate Python process. Returns (passed, combined output).
+
+    The child gets a cleaned environment (no API keys or tokens from the parent), no terminal input, a time
+    limit and, on Linux and macOS, a CPU limit. This lowers the damage a bad draft can do; it is not a sandbox:
+    the code can still read the person's files and use the network. Run unread code in a container or a VM."""
+    cmd = [sys.executable, "-m", "unittest", "discover", "-s", "tests"]
+    try:
+        p = subprocess.run(cmd, cwd=root, capture_output=True, text=True, timeout=timeout, env=clean_env(),
+                           stdin=subprocess.DEVNULL, preexec_fn=_limits(timeout) if os.name == "posix" else None)
     except subprocess.TimeoutExpired:
         return False, f"TIMEOUT: the tests ran for more than {timeout} seconds"
     out = (p.stdout + "\n" + p.stderr).strip()
@@ -125,10 +188,11 @@ def ask(root: str | Path, question: str, cfg: dict, transport=None, confirm=None
     result = {"passages": found, "answer": "", "mode": "manual", "banner": ""}
     if cfg.get("provider", "none") == "none":
         return result
-    if not confirm_cloud(cfg, confirm, say):
+    text = prompt("ask", question=question, knowledge=knowledge.format_passages(found))
+    if not confirm_cloud(cfg, confirm, say, text):
         result["banner"] = "[WIZARD: cloud call declined. Showing the passages only.]"
         return result
-    res = complete(cfg, system_prompt(), prompt("ask", question=question, knowledge=knowledge.format_passages(found)), transport)
+    res = complete(cfg, system_prompt(), text, transport)
     if res.ok:
         result.update(answer=res.text, mode="ai")
     else:
@@ -139,15 +203,16 @@ def ask(root: str | Path, question: str, cfg: dict, transport=None, confirm=None
 def audit(root: str | Path, rel: str, cfg: dict, transport=None, confirm=None, say=print) -> dict:
     """Fixed rule checks always; an AI review on top when a model is configured and reachable."""
     root = Path(root)
-    code = (root / rel).read_text(encoding="utf-8")
+    code = safe_path(root, rel.replace("\\", "/")).read_text(encoding="utf-8")
     result = {"rules": rule_audit(code), "review": "", "mode": "manual", "banner": ""}
     if cfg.get("provider", "none") == "none":
         return result
-    if not confirm_cloud(cfg, confirm, say):
+    found = knowledge.search("seed collision path traversal hallucinated number freeze leak known answer", k=3, root=root)
+    text = prompt("audit", path=rel, code=code, knowledge=knowledge.format_passages(found))
+    if not confirm_cloud(cfg, confirm, say, text):
         result["banner"] = "[WIZARD: cloud call declined. Rule checks only.]"
         return result
-    found = knowledge.search("seed collision path traversal hallucinated number freeze leak known answer", k=3, root=root)
-    res = complete(cfg, system_prompt(), prompt("audit", path=rel, code=code, knowledge=knowledge.format_passages(found)), transport)
+    res = complete(cfg, system_prompt(), text, transport)
     log_round(root, {"kind": "audit", "file": rel, "file_sha256": sha256_file(root / rel), "ok": res.ok}, res)
     if res.ok:
         result.update(review=res.text, mode="ai")
@@ -189,12 +254,12 @@ def build(root: str | Path, idea: str, cfg: dict, transport=None, confirm_cloud_
     if cfg.get("provider", "none") == "none":
         out.banner, out.message = LLMResult(ok=False).banner(), MANUAL_STEPS
         return out
-    if not confirm_cloud(cfg, confirm_cloud_call, say):
-        out.banner, out.message = "[WIZARD: cloud call declined. Nothing was sent.]", MANUAL_STEPS
-        return out
-
     plan = (root / "PLAN.md").read_text(encoding="utf-8")
     passages = knowledge.format_passages(knowledge.search(idea + " " + plan[:600], k=3, root=root))
+    first = prompt("code", idea=idea, plan=plan, knowledge=passages, current=(root / MAIN).read_text(encoding="utf-8"))
+    if not confirm_cloud(cfg, confirm_cloud_call, say, first):
+        out.banner, out.message = "[WIZARD: cloud call declined. Nothing was sent.]", MANUAL_STEPS
+        return out
     fixed_tests = (root / FIXED_TEST).read_text(encoding="utf-8") if (root / FIXED_TEST).is_file() else ""
     backup = root / "wizard_drafts" / "main.before-wizard.py"
     if not backup.exists():

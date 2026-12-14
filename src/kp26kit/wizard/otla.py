@@ -59,12 +59,12 @@ def start_otla(root: str | Path, problem: str, place: str = "", name: str = "", 
     cfg = cfg or {"provider": "none"}
     if cfg.get("provider", "none") == "none":
         return result
-    if not confirm_cloud(cfg, confirm, say):
+    found = knowledge.search(problem + " community consent harm count", k=3, root=root)
+    text = prompt("otla", problem=problem, place=place or "(not given)", knowledge=knowledge.format_passages(found))
+    if not confirm_cloud(cfg, confirm, say, text):
         result["banner"] = "[WIZARD: cloud call declined. The project was set up from templates only.]"
         return result
-    found = knowledge.search(problem + " community consent harm count", k=3, root=root)
-    res = complete(cfg, system_prompt(), prompt("otla", problem=problem, place=place or "(not given)",
-                                                knowledge=knowledge.format_passages(found)), transport)
+    res = complete(cfg, system_prompt(), text, transport)
     log_round(root, {"kind": "otla", "ok": res.ok}, res)
     if not res.ok:
         result["banner"] = res.banner()

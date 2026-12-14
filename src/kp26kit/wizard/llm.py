@@ -14,6 +14,10 @@ ever invents an answer.
 Every result carries the SHA-256 of the exact prompt sent and of the answer received, so the Wizard's log can
 show later which text produced which code.
 
+Where the key goes: the address comes only from the user's own settings (see config.py), must be https, and
+HTTP redirects are refused, so an answer of "go to this other address" can never carry the API key or the
+prompt to another host.
+
 `transport` is the function that does the HTTP POST: transport(url, body_bytes, headers, timeout) ->
 (status, response_bytes). Tests pass a fake one; the default uses urllib.request.
 """
@@ -26,6 +30,7 @@ from dataclasses import dataclass
 from typing import Callable
 
 from ..hashing import sha256_bytes
+from .config import is_cloud
 from .privacy import redact
 
 WIZARD_ERROR = "[WIZARD ERROR: LLM unreachable. Falling back to local manual mode.]"
@@ -58,10 +63,21 @@ class LLMResult:
         return f"{WIZARD_ERROR}\n  reason: {self.error}"
 
 
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    """Never follow a redirect: the request carries a key and a prompt meant for one address only."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+def no_redirect_opener() -> urllib.request.OpenerDirector:
+    return urllib.request.build_opener(_NoRedirect)
+
+
 def urllib_transport(url: str, body: bytes, headers: dict, timeout: float) -> tuple[int, bytes]:
     req = urllib.request.Request(url, data=body, headers=headers, method="POST")
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:  # noqa: S310 (URL comes from the user's config)
+        with no_redirect_opener().open(req, timeout=timeout) as resp:  # noqa: S310 (address from the user's own config)
             return resp.status, resp.read()
     except urllib.error.HTTPError as e:
         return e.code, e.read()
@@ -70,6 +86,10 @@ def urllib_transport(url: str, body: bytes, headers: dict, timeout: float) -> tu
 def _http_reason(status: int, body: bytes) -> str:
     known = {400: "the request was rejected (check the model name in wizard_config.json)",
              401: "the API key was not accepted", 403: "the API key is not allowed to do this",
+             301: "the service tried to redirect the request; redirects are refused",
+             302: "the service tried to redirect the request; redirects are refused",
+             307: "the service tried to redirect the request; redirects are refused",
+             308: "the service tried to redirect the request; redirects are refused",
              404: "model or address not found", 413: "the prompt is too large",
              429: "rate limit reached; wait and try again", 500: "the AI service had an internal error",
              529: "the AI service is overloaded; try again later"}
@@ -86,6 +106,8 @@ def _http_reason(status: int, body: bytes) -> str:
 def _claude(cfg: dict, system: str, prompt: str, transport: Transport) -> tuple[bool, str]:
     if not cfg.get("api_key"):
         return False, f"no API key: set the {cfg['api_key_env']} environment variable"
+    if not str(cfg.get("api_url", "")).lower().startswith("https://"):
+        return False, "api_url is not an https:// address; the key was not sent"
     payload = {"model": cfg["model"], "max_tokens": int(cfg["max_tokens"]), "system": system,
                "messages": [{"role": "user", "content": prompt}]}
     headers = {"content-type": "application/json", "x-api-key": cfg["api_key"],
@@ -120,14 +142,18 @@ def _ollama(cfg: dict, system: str, prompt: str, transport: Transport) -> tuple[
 
 
 def complete(cfg: dict, system: str, prompt: str, transport: Transport | None = None) -> LLMResult:
-    """Send one prompt. Cloud prompts are redacted first (unless cfg["redact"] is false)."""
+    """Send one prompt. Prompts that leave this computer are redacted first, unless the user's own settings
+    switched redaction off (a project's file cannot)."""
     provider = cfg.get("provider", "none")
     model = cfg.get("model") if provider == "claude" else cfg.get("local_model") if provider == "ollama" else ""
     res = LLMResult(ok=False, provider=provider, model=model or "")
     if provider == "none":
         res.error = "no AI model is configured (provider is \"none\")"
         return res
-    if provider == "claude" and cfg.get("redact", True):
+    if provider not in ("claude", "ollama"):
+        res.error = f"unknown provider {provider!r}"
+        return res
+    if is_cloud(cfg) and cfg.get("redact", True):
         prompt, counts = redact(prompt)
         res.redactions = counts
     res.sent_system, res.sent_prompt = system, prompt

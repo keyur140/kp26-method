@@ -36,3 +36,14 @@ freezing it.
 Every AI round is written to logs/WIZARD_LOG.jsonl with the SHA-256 of the prompt, the answer and each saved
 file. The full prompt and answer are kept in logs/wizard/. Keep the log in the repository and say in the report
 that an AI model drafted code.
+
+## Security: who may decide what
+
+A project's `wizard_config.json` may choose the provider and the model. It may not choose where your API key is
+sent, which environment variable the key is read from, or switch redaction off: those are read only from your own
+file, `~/.kp26kit/wizard_config.json`. Before every cloud call the Wizard shows the address and the start of the
+redacted text and asks; with no way to ask, nothing is sent. File names in lock files, checksum files and release
+manifests must stay inside the project: `..`, absolute paths and links that lead out are refused. Packages hold
+real files only, never symbolic links, and are scanned for keys. AI-written code is screened and its tests run
+without your keys in the environment, but that is not a sandbox: read the code, and run unread code in a
+container. The full rules and their tests are in SECURITY.md.
