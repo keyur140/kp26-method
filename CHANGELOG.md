@@ -28,6 +28,8 @@ CHECKLIST.md) are byte-identical to 1.1.0; the freeze is renewed because the too
   text of the author's three books (see NOTICE.md).
 - New documents `docs/WIZARD.md` and `docs/OTLA.md` with illustrations (`docs/img/`), wiki pages for the Wizard and the Otla, and 136 new tests that never touch the network.
 
+- **`ISSUES.md`:** the public list of known problems and limits (habit 6), for the method, the core, the Wizard and the Otla module.
+
 Not done in this version: the publishing calls are tested against stand-ins, not the live services.
 
 ## 1.1.0 (2026-12-11)

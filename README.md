@@ -179,6 +179,7 @@ The AI is optional: with none configured, every command works in manual, templat
 
 - **Frozen:** `freeze/FREEZE.json` fingerprints the method text (METHOD.md, SEED_STANDARD.md, CHECKLIST.md, ANY_PROJECT.md) and the toolkit code (`src/`, watched, so an added file is caught) at release 1.2.0, with a path-bound Merkle root (the four method documents are byte-identical to 1.1.0; the toolkit gained the Wizard). CI runs `python -m kp26kit status freeze/FREEZE.json`, so any change to the method text fails until it is released as a new, re-frozen version with a CHANGELOG entry.
 - **Fingerprinted:** `SHA256SUMS.txt` lists every tracked file. CI runs `python -m kp26kit verify . --strict`, and anyone can run `sha256sum -c SHA256SUMS.txt`.
+- **Reported:** [`ISSUES.md`](ISSUES.md) lists every known problem and limit of the method, the toolkit, the Wizard and the Otla module, including what is not tested against live services. Fixed issues stay in the list.
 - **Tested:** the test suite runs on every push and pull request; OpenSSF Scorecard checks the supply chain weekly.
 - **Anchored outside the repo:** the v1.0.0 root is in the OSF registration and the Zenodo archive; from v1.1.0 each release also carries a signed build attestation (Sigstore) for the package, the lock file and the checksum list. Check it with `gh attestation verify kp26-method-v1.2.0.zip --repo keyur140/kp26-method`.
 

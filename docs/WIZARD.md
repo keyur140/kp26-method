@@ -259,3 +259,5 @@ stand-ins, not against the live services. Try Zenodo's sandbox first, and tell u
 - The self-healing loop can produce code that passes its tests and is still wrong.
 - The publishing calls have not been exercised against the live services from this repository.
 - No one outside the lab has yet used the Wizard end to end. Reports of what breaks are welcome in the issues.
+
+The full, numbered list is in [`ISSUES.md`](../ISSUES.md).
