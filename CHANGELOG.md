@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- **Hello, KP26 World** (`examples/hello-kp26-world/`): the smallest complete KP26 project. One command runs all
+  six habits on a seeded coin flip and checks that the results are byte-identical to the published ones. Nine
+  tests (`tests/test_hello.py`) check that it reproduces its bytes and stops when a frozen file, the lock or a
+  fingerprint is changed. No change to `src/` or to the method documents.
+
 ## 1.2.1 (2026-12-14): security and integrity hardening
 
 No new features. This release answers an adversarial source-code review of 1.2.0 (commit `42d5618`), finding by

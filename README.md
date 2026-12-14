@@ -44,6 +44,17 @@ ORCID: https://orcid.org/0009-0008-5261-043X
 | 📚 [**Wiki**](https://github.com/keyur140/kp26-method/wiki) | Quick readers | Short pages: the six habits, quick start, levels, offline apps, kp26kit reference, FAQ (source in [`wiki/`](wiki/)) |
 | 🏛️ [**osf/OSF_REGISTRATION.md**](osf/OSF_REGISTRATION.md) | The record | The registration text, registered as [osf.io/xte3m](https://osf.io/xte3m/) |
 
+## 👋 Hello, KP26 World
+
+New here? Run the smallest complete KP26 project first. It takes about a minute, needs only Python 3.10 or newer, and prints the same numbers on every machine:
+
+```bash
+git clone https://github.com/keyur140/kp26-method && cd kp26-method
+python examples/hello-kp26-world/hello.py
+```
+
+It freezes a plan, flips a seeded coin 1,000 times, proves its counting code on known answers first, writes a report in which every number is traced, and checks that your results are byte-identical to the published ones. Then it invites you to break it. Guide: [`examples/hello-kp26-world/`](examples/hello-kp26-world/).
+
 ## ⚡ The method in one minute
 
 The KP26 Method is a way of doing AI and computational work so that **anyone can check every claim, not just trust it**. None of its habits is new on its own. What it adds is doing **all of them, every time, in code**, so the checks run automatically and cannot be skipped.

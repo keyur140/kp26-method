@@ -2,6 +2,7 @@
 
 - [[Home]]
 - [[The six habits]]
+- [[Hello KP26 World]]
 - [[Quick start]]
 - [[Levels]]
 - [[Edge-first apps]]

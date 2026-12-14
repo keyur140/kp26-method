@@ -1,0 +1,14 @@
+{
+  "files": {
+    "PLAN.md": "370acfa07fef6b3a72e7817eda68669d9e0c649d18fd259cf43905ab0423bfc9",
+    "hello.py": "0425f4fff1d09f8df5cc810e2a0a9aa4ff0989f65dffff4af9a0d3b504126555",
+    "report_template.md": "ccb347750249d15a84695aedf85c5a4adcbbf5a361decbe9fe21c25b20d4753b"
+  },
+  "frozen_on": "2026-12-14",
+  "kp26kit_lock": 2,
+  "label": "Hello KP26 World v1",
+  "master_seed": 20261214,
+  "merkle_root": "988f39f47a17feb38d11f7590b645c446f55f61d539c4dc2c581425048044c07",
+  "merkle_rule": "kp26-v2",
+  "watch": []
+}
