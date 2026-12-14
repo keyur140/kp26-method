@@ -1,0 +1,11 @@
+{
+ "fair_share": 0.474,
+ "flips_seed": 604507713,
+ "heads": 492,
+ "high": 0.55,
+ "low": 0.45,
+ "master_seed": 20261214,
+ "n_flips": 1000,
+ "rigged_share": 0.903,
+ "share": 0.492
+}

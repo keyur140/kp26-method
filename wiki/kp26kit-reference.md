@@ -25,7 +25,7 @@ Python 3.10+, standard library only. Licence: AGPL-3.0-only, or a commercial lic
 
 **Safe paths (v1.2.1):** `kp26kit.paths.safe_path(root, name)` is used by every function that opens a file named in a lock, checksum file or manifest. Names with `..`, absolute paths and links that leave the project raise `UnsafePath`. `status`, `verify` and `check-release` fail closed on damaged or unsupported files.
 
-**The Wizard (optional, v1.2.0):** `python -m kp26kit wizard init | otla | ask | advise | build | audit | lock | publish | config`. It lives in `kp26kit.wizard`, and the modules above never import it. See [[The Wizard]].
+**The Wizard (optional, v1.2.0):** `python -m kp26kit wizard init | otla | ask | advise | build | audit | lock | publish | config`, and from v1.2.2 `runs | check | hook | wisdom`. It lives in `kp26kit.wizard`, and the modules above never import it. See [[The Wizard]].
 
 **Command line:** `python -m kp26kit seed | sums | verify | merkle | freeze | status | numcheck | render | check-report | release | check-release | sri | precache`.
 Every checking command exits with code 1 when a check fails, so it can stop a CI job.

@@ -10,8 +10,8 @@ ORCID: https://orcid.org/0009-0008-5261-043X · Contact: kp26.research.lab@gmail
 
 | Part | Licence |
 |---|---|
-| Code: `src/kp26kit/`, `tests/`, `tools/`, `.github/` and `pyproject.toml` | GNU Affero General Public License v3.0 only (`AGPL-3.0-only`, full text in [`LICENSE`](LICENSE)), or a paid commercial licence ([`COMMERCIAL.md`](COMMERCIAL.md)) |
-| The method: `METHOD.md`, `ANY_PROJECT.md`, `SEED_STANDARD.md`, `CHECKLIST.md`, `README.md`, `ISSUES.md`, `docs/` (with the illustrations in `docs/img/`), `osf/`, all diagrams, and the Wizard's knowledge base in `src/kp26kit/wizard/knowledge/` (the cards and the three books below) | CC BY-NC-ND 4.0 ([`LICENSE-DOCS.md`](LICENSE-DOCS.md)), or a paid commercial licence ([`COMMERCIAL.md`](COMMERCIAL.md)) |
+| Code: `src/kp26kit/`, `tests/`, `tools/`, the scripts and the app in `examples/`, `.github/` and `pyproject.toml` | GNU Affero General Public License v3.0 only (`AGPL-3.0-only`, full text in [`LICENSE`](LICENSE)), or a paid commercial licence ([`COMMERCIAL.md`](COMMERCIAL.md)) |
+| The method: `METHOD.md`, `ANY_PROJECT.md`, `SEED_STANDARD.md`, `CHECKLIST.md`, `README.md`, `CHARTER.md`, `ISSUES.md`, the documents in `examples/`, `docs/` (with the illustrations in `docs/img/`), `osf/`, all diagrams, and the Wizard's knowledge base in `src/kp26kit/wizard/knowledge/` (the cards and the three books below) | CC BY-NC-ND 4.0 ([`LICENSE-DOCS.md`](LICENSE-DOCS.md)), or a paid commercial licence ([`COMMERCIAL.md`](COMMERCIAL.md)) |
 
 ## Using the method itself
 

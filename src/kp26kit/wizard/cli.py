@@ -17,6 +17,12 @@
   lock      [--date YYYY-MM-DD]            freeze plan and code (kp26kit core; no AI)
   publish   [--service S] [--upload S] [--sandbox]   check, prepare publish/, show the steps; upload only when asked
   config    [--provider none|claude|ollama]          write a starter wizard_config.json (git-ignored, no key inside)
+  runs                                     read the AI log: what changed between calls, and is the log intact
+  check                                    the health check as a yes or no (exit code 1 if anything must be fixed)
+  hook      [--install | --remove]         a git pre-commit hook that runs `check`; never replaces another hook
+  wisdom    [--seed N] [--about WORD]      one saying from the author's books, quoted with its source
+
+`advise --board` shows the same findings seated as an advisory board, with the questions each seat asks.
 
 Every command takes --root DIR (default: the current folder). `python -m kp26kit wizard "some idea"` is short for build.
 With no AI configured, or when the AI cannot be reached, each command says so and works in manual mode.
@@ -28,17 +34,20 @@ import sys
 from pathlib import Path
 
 from . import knowledge
-from .advise import advise, format_findings
+from . import hook as hook_mod
+from . import wisdom as wisdom_mod
+from .advise import advise, format_board, format_findings
 from .build import ask, audit, build, confirm_cloud, prompt, system_prompt
 from .config import ConfigError, load_config, write_config_template
 from .llm import complete
 from .lock import LockRefused, lock
 from .otla import start_otla
+from .runlog import format_runs, runs
 from .publish import (SERVICES, PublishRefused, check_orcid, guide, preflight, prepare, upload_github, upload_osf,
                       upload_zenodo)
 from .scaffold import DOMAINS, init_project
 
-COMMANDS = ("init", "otla", "ask", "advise", "build", "audit", "lock", "publish", "config")
+COMMANDS = ("init", "otla", "ask", "advise", "build", "audit", "lock", "publish", "config", "wisdom", "runs", "check", "hook")
 
 
 def _interactive() -> bool:
@@ -84,6 +93,7 @@ def _parser() -> argparse.ArgumentParser:
     s.add_argument("--name", default=""); s.add_argument("--author", default=""); s.add_argument("--orcid", default="")
     s = add("ask"); s.add_argument("question"); s.add_argument("-k", type=int, default=3)
     s = add("advise"); s.add_argument("--ai", action="store_true"); s.add_argument("--strict", action="store_true")
+    s.add_argument("--board", action="store_true", help="group the findings by advisory seat, with each seat's questions")
     s = add("build"); s.add_argument("idea"); s.add_argument("--run", action="store_true",
                                                              help="run the AI-written code and tests without asking again")
     s = add("audit"); s.add_argument("file")
@@ -91,6 +101,12 @@ def _parser() -> argparse.ArgumentParser:
     s = add("publish"); s.add_argument("--service", choices=SERVICES + ("all",)); s.add_argument("--upload", choices=SERVICES)
     s.add_argument("--sandbox", action="store_true"); s.add_argument("--repo-name")
     s = add("config"); s.add_argument("--provider", default="none")
+    s = add("wisdom"); s.add_argument("--seed", type=int, help="a whole number; default: today's date as YYYYMMDD")
+    s.add_argument("--about", default="", help="only sayings that contain this word")
+    add("runs")
+    add("check")
+    s = add("hook"); g = s.add_mutually_exclusive_group()
+    g.add_argument("--install", action="store_true"); g.add_argument("--remove", action="store_true")
     return ap
 
 
@@ -153,7 +169,7 @@ def main(argv: list[str] | None = None, transport=None, http=None, env=None) -> 
 
     if a.cmd == "advise":
         findings = advise(root)
-        print(format_findings(findings))
+        print(format_board(findings) if a.board else format_findings(findings))
         if a.ai:
             if cfg.get("provider", "none") == "none":
                 print("\n[WIZARD: no AI model is configured. The list above is the complete advice.]")
@@ -249,6 +265,40 @@ def main(argv: list[str] | None = None, transport=None, http=None, env=None) -> 
         for cmd in r.get("git", []):
             print("  " + " ".join(f'"{c}"' if " " in c else c for c in cmd))
         print("Next: " + r["next"])
+        return 0
+
+    if a.cmd == "wisdom":
+        seed = a.seed if a.seed is not None else wisdom_mod.today_seed()
+        saying = wisdom_mod.pick(seed, a.about)
+        if saying is None:
+            print(f"No saying in the books contains {a.about!r}." if a.about else "The books are not installed with this copy of kp26kit.")
+            return 1
+        print(f"{saying}\n\n(seed {seed}; another one: python -m kp26kit wizard wisdom --seed {seed + 1})")
+        return 0
+
+    if a.cmd == "runs":
+        r = runs(root)
+        print(format_runs(r))
+        return 1 if r["problems"] else 0
+
+    if a.cmd == "check":
+        ok, text = hook_mod.check(root)
+        print(text)
+        return 0 if ok else 1
+
+    if a.cmd == "hook":
+        try:
+            if a.install:
+                p = hook_mod.install(root)
+                print(f"Installed {p}. Before every commit git now runs: python -m kp26kit wizard check")
+                print("It only reads the project. To skip it once: git commit --no-verify. To remove it: wizard hook --remove")
+            elif a.remove:
+                print("Removed the kp26kit pre-commit check." if hook_mod.remove(root) else "There was no pre-commit hook to remove.")
+            else:
+                print(f"kp26kit pre-commit check: {hook_mod.status(root)}. Use --install or --remove.")
+        except hook_mod.HookRefused as e:
+            print(f"Not done: {e}")
+            return 1
         return 0
 
     if a.cmd == "config":

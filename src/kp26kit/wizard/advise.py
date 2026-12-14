@@ -232,6 +232,56 @@ def advise(root: str | Path = ".") -> list[Finding]:
     return sorted(out, key=lambda f: (order[f.level], f.habit or 9))
 
 
+# The advisory board: the same findings, seated by who would raise them. No seat can add a finding of its own;
+# each one only groups what advise() checked and adds the questions a reviewer in that seat always asks.
+SEATS = (
+    ("Hypothesis seat", (1,), "Is the plan clear enough to be proved wrong?",
+     ("What exact result would make you say you were wrong?",
+      "Could someone else run this plan without asking you anything?")),
+    ("Methods seat", (2, 5), "Would the method find the answer if it were there, and nothing if it were not?",
+     ("Which known-answer case did the code get right before the real run?",
+      "Is any practice item also in the real data?")),
+    ("Integrity seat", (3, 4), "Is every file and every number what it claims to be?",
+     ("Which number in the report could not be recomputed from the saved outputs?",
+      "Where, outside this folder, is the fingerprint of the frozen plan written down?")),
+    ("Publishing seat", (6,), "Is everything reported, including what failed?",
+     ("Which result are you least keen to show, and is it in the report?",
+      "Is every change since the freeze written in DEVIATIONS.md?")),
+    ("Safety and ethics seat", (0,), "Could this hurt someone, leak something, or be unusable by others?",
+     ("Who could be harmed by this project or its results, and what have you done about it?",
+      "Is any personal data, key or token in a file that will be published?")),
+)
+DEVILS_ADVOCATE = ("Devil's advocate seat", "What is the strongest reason to doubt this result?",
+                   ("What other explanation fits the same numbers?",
+                    "If the result had come out the other way, would you have reported it the same way?",
+                    "What did you look at before the plan was frozen?"))
+
+
+def board(findings) -> list[dict]:
+    """Seat the findings. Every finding sits in exactly one seat; the devil's advocate only asks questions."""
+    out = []
+    for name, habits, asks, questions in SEATS:
+        mine = [f for f in findings if f.habit in habits]
+        worst = next((lv for lv in LEVELS if any(f.level == lv for f in mine)), "OK")
+        out.append({"seat": name, "asks": asks, "verdict": worst, "findings": mine, "questions": list(questions)})
+    name, asks, questions = DEVILS_ADVOCATE
+    out.append({"seat": name, "asks": asks, "verdict": "ASKS", "findings": [], "questions": list(questions)})
+    return out
+
+
+def format_board(findings) -> str:
+    lines = ["THE ADVISORY BOARD (the same checks as `wizard advise`, grouped by who would raise them)"]
+    for seat in board(findings):
+        lines.append(f"\n== {seat['seat']} [{seat['verdict']}]: {seat['asks']}")
+        lines += [f"  {line}" for f in seat["findings"] for line in str(f).split("\n")]
+        if not seat["findings"] and seat["verdict"] != "ASKS":
+            lines.append("  (nothing to report from the automatic checks)")
+        lines += [f"  ? {q}" for q in seat["questions"]]
+    lines.append(f"\n{summary(findings)}. Nothing was changed.")
+    lines.append("Lines with ? are questions for you. No program can answer them, and no check here has.")
+    return "\n".join(lines)
+
+
 def summary(findings) -> str:
     counts = {lv: sum(f.level == lv for f in findings) for lv in LEVELS}
     return f"{counts['FAIL']} to fix, {counts['WARN']} to improve, {counts['OK']} in order, {counts['INFO']} note(s)"

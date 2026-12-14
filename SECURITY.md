@@ -50,8 +50,11 @@ review of these fixes is wanted and is listed as open in `ISSUES.md` (S9).
 | 15 | Seed stream names cannot be ambiguous (no `:` inside a name). Seeds from earlier versions do not change. | `seeds.py` |
 | 16 | Scientific notation is read as one number. | `numcheck.py` |
 | 17 | A report trace must be well formed: whole-number spans inside the text, no overlaps. | `report.py` |
+| 18 | AI-written code that calls the freeze or checksum writer is blocked, also when the call goes through a module or an alias (`k.freeze(...)`). Found by the break-it evaluation; fixed in 1.2.2. | `wizard/guard.py` |
+| 19 | The pre-commit hook is written only on request, only inside a real `.git` folder, never through a link, and never over a hook kp26kit did not write. The Python path written into it may not contain shell characters. | `wizard/hook.py` |
+| 20 | Each line of the AI log holds the SHA-256 of the line before it; `wizard runs` reports a broken chain and a saved prompt or answer whose fingerprint changed. | `wizard/runlog.py` |
 
-## Known limits (not fixed by 1.2.1)
+## Known limits (not fixed by 1.2.2)
 
 - **Running AI-written code is not isolated.** The clean environment removes keys from the child process; the code
   can still read your files and use the network. Run unread code in a container or a virtual machine with no network.
@@ -63,4 +66,8 @@ review of these fixes is wanted and is listed as open in `ISSUES.md` (S9).
   with text there (prompt injection). The write guard, the code screen and your reading of the code are the defence.
 - **A lock, a manifest and a trace cannot vouch for themselves.** Whoever can change the files can rewrite them.
   The Merkle root or digest must be compared with a record outside the project, and manifests should be signed.
+- **The master seed in a lock file is not covered by the Merkle root.** Changing it leaves `status` at MATCHES_FREEZE.
+  It is caught by the fingerprint of the lock file in `SHA256SUMS.txt` and by a rerun (ISSUES.md K5).
+- **A git hook can be skipped** with `git commit --no-verify`. The commit check is a reminder, not a lock.
+- **The Hello World app is not signed.** Its release list can be rebuilt by whoever can change the files.
 - **A build attestation proves where a package was built**, not that the code is correct or a study valid.

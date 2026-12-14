@@ -148,7 +148,10 @@ def _tree_audit(code: str) -> list[RuleFinding]:
                     add("BLOCK", node, "truth-engine", "imports the freeze or checksum writer; only the person runs those")
         elif isinstance(node, ast.Call):
             f = node.func
-            if isinstance(f, ast.Name) and f.id in _DYNAMIC:
+            if isinstance(f, ast.Attribute) and f.attr in _TRUTH:
+                # kp26kit.freeze(...), k.write_sums(...): the writer reached through a module or an alias
+                add("BLOCK", node, "truth-engine", f"calls .{f.attr}(): the freeze or checksum writer; only the person runs those")
+            elif isinstance(f, ast.Name) and f.id in _DYNAMIC:
                 add("BLOCK", node, "dynamic-code", f"calls {f.id}(): runs text as code")
             elif isinstance(f, ast.Name) and f.id in ("getattr", "setattr", "delattr"):
                 if len(node.args) < 2 or not isinstance(node.args[1], ast.Constant):

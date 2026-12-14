@@ -73,14 +73,28 @@ python -m kp26kit wizard publish                # checks, then prepares publish/
 | `wizard init [DIR] --name N --domain D` | Lays out the project: PLAN.md, study.yaml, working `src/main.py`, fixed proof-first tests, report template, the three logs, CITATION.cff, .zenodo.json, .gitignore, `env/ENVIRONMENT.json`. Never overwrites a file. Domains: `ai`, `forecasting`, `education`, `community`, `software`, `other`. | No |
 | `wizard otla "PROBLEM" [DIR]` | A community count-and-cost project. See [`OTLA.md`](OTLA.md). | Optional (ideas page) |
 | `wizard ask "QUESTION"` | Searches the knowledge base and shows the best passages with their sources. With a model, it answers from those passages. | Optional |
-| `wizard advise [--ai] [--strict]` | Read-only health check against the six habits: freeze status, checksums, seeds, report numbers, tests, logs, secrets, ORCID. Gives a next step for each finding. `--ai` adds a plain-language summary. | Optional |
+| `wizard advise [--ai] [--strict] [--board]` | Read-only health check against the six habits: freeze status, checksums, seeds, report numbers, tests, logs, secrets, ORCID. Gives a next step for each finding. `--ai` adds a plain-language summary. `--board` groups the same findings into six advisory seats and adds the questions each seat always asks. | Optional |
 | `wizard build "IDEA" [--run]` | The model drafts `src/main.py` and one test file; fixed rules screen it; tests run; failures go back for up to three fixes. | Yes |
 | `wizard audit FILE` | Fixed safety rules on a code file, plus a model review if configured. | Optional |
 | `wizard lock [--date D]` | Freezes plan and code with `kp26kit.freeze`. Refuses a second freeze. | Never |
 | `wizard publish [--service S] [--upload S] [--sandbox]` | Preflight, then `publish/` (zip, SHA-256, OSF text, Zenodo metadata, steps). Uploads only when asked. | Never |
 | `wizard config [--provider P]` | Writes a starter `wizard_config.json` (no key inside) and git-ignores it. | No |
+| `wizard runs` | Reads the AI log (`logs/WIZARD_LOG.jsonl`) and reports what changed between calls (model, provider, instructions, settings, kp26kit version) and whether the log is intact (chained lines, saved prompts and answers). Reads only. | Never |
+| `wizard check` | The health check as a yes or no: exit code 1 if anything is a FAIL. Reads only. | Never |
+| `wizard hook [--install] [--remove]` | Installs or removes a git pre-commit hook that runs `wizard check`. Never replaces a hook it did not write. | Never |
+| `wizard wisdom [--seed N] [--about WORD]` | One saying from the author's books, quoted word for word with its source. The default is the saying of the day (the date is the seed). | Never |
 
 `python -m kp26kit wizard "an idea in plain words"` is short for `wizard build`.
+
+## 🪑 The advisory board, the run log and the commit check (new in 1.2.2)
+
+**The board.** `wizard advise --board` seats the findings of the health check: Hypothesis, Methods, Integrity, Publishing, Safety and ethics, and a Devil's advocate who only asks questions. A seat cannot add a finding. Each one shows what the automatic checks found in its area and then the questions a reviewer in that seat always asks, marked `?`. Those questions are for you: no program can answer them, and none here pretends to.
+
+**The run log.** Every AI call is written to `logs/WIZARD_LOG.jsonl` by the Wizard, never by the model: provider, model, the SHA-256 of the instructions and of the whole prompt, settings, kp26kit version, and the SHA-256 of the answer. From 1.2.2 each line also holds `prev`, the SHA-256 of the line before it. `wizard runs` reads the log and reports two things. *Changes*: the model, instructions or settings differ from the previous call, which is how "silent model drift" becomes visible. *Problems*: a broken chain, or a saved prompt or answer that no longer has the fingerprint the log recorded. The log is only as safe as its own fingerprint, so keep it in git and in `SHA256SUMS.txt`.
+
+**The commit check.** `wizard hook --install` writes one small file, `.git/hooks/pre-commit`, that runs `wizard check` before every commit and stops the commit if the health check has a FAIL: a broken freeze, a file that no longer matches its fingerprint, a hand-edited number, a secret, no tests. It is the only thing the Wizard ever writes inside `.git`, it happens only when you ask, and it refuses to replace a hook it did not write. Git lets anyone skip a hook with `git commit --no-verify`, so this is a reminder for an honest person, not a lock.
+
+**Wisdom.** `wizard wisdom` prints one saying from *Wisdom for Living True* or *Sanatana Dharma: The Eternal Path*, with the attribution the book gives. Nothing is generated or paraphrased; a test checks every saying against the book text. It is there for the moment a result fails and you need a steady mind more than a stack trace.
 
 ## 🤖 Choosing an AI model (or none)
 
