@@ -5,3 +5,14 @@ KP26 Research Lab. https://doi.org/10.5281/zenodo.25094075. OSF registration: ht
 
 Each GitHub release is also archived on Zenodo with its own DOI (see the badge in the README).
 Machine-readable: [CITATION.cff](https://github.com/keyur140/kp26-method/blob/main/CITATION.cff).
+
+## DOI of each release
+
+| Version | Zenodo DOI |
+|---|---|
+| v1.2.1 | [10.5281/zenodo.25186407](https://doi.org/10.5281/zenodo.25186407) |
+| v1.2.0 | [10.5281/zenodo.25177589](https://doi.org/10.5281/zenodo.25177589) |
+| v1.1.0 | [10.5281/zenodo.25102987](https://doi.org/10.5281/zenodo.25102987) |
+| v1.0.0 | [10.5281/zenodo.25094075](https://doi.org/10.5281/zenodo.25094075) |
+
+OSF registration of v1.0.0: [10.17605/OSF.IO/XTE3M](https://doi.org/10.17605/OSF.IO/XTE3M).
