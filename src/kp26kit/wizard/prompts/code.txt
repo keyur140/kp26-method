@@ -1,0 +1,32 @@
+Write the analysis code for this project.
+
+THE IDEA
+$idea
+
+THE PLAN (PLAN.md)
+$plan
+
+REFERENCE PASSAGES FROM THE KNOWLEDGE BASE
+$knowledge
+
+THE CONTRACT (fixed tests check it; do not change these names)
+src/main.py must define:
+  run(confirmatory: bool = False) -> dict    computes everything and returns the facts (name -> number). A confirmatory run writes results/facts.json and results/seeds.json; a development run writes results/dev/facts.json and results/dev/seeds.json and labels them EXPLORATORY
+  known_answer_check() -> bool               builds data with a planted, known answer and returns True only if the code finds it
+  null_check() -> bool                       builds data with nothing in it and returns True only if the code finds nothing
+Rules for main.py:
+  - Read settings with kp26kit.wizard.study.read_study(ROOT / "study.yaml").
+  - If confirmatory is True, call kp26kit.require_freeze(ROOT, "freeze/FREEZE.json") first and use study["master_seed"]; otherwise use study["dev_seed"].
+  - Derive every seed with kp26kit.sub_seed(master, "stream name"). Never call random.seed with a typed number.
+  - Real data is read from data/raw/. If it is missing, a development run may simulate data; a confirmatory run must stop with a clear message.
+  - Running the same seed twice must give exactly the same facts.
+
+THE CURRENT src/main.py (a working template that already meets the contract; adapt it)
+```python
+$current
+```
+
+Answer with exactly two fenced blocks and a short note:
+1. ```python src/main.py   the full new file
+2. ```python tests/test_wizard_idea.py   extra unittest.TestCase tests for this idea (import main the same way tests/test_known_answer.py does)
+Then "NOTES:" with what you assumed, what the person must still decide, and what could go wrong.

@@ -23,6 +23,8 @@ flowchart LR
 | Use it in your own project today | [[Quick start]] and [[Levels]] |
 | Use it for an offline app (PWA) | [[Edge-first apps]] |
 | Look up a `kp26kit` function or command | [[kp26kit reference]] |
+| 🧙 Let a guide set up, check and help publish a project | [[The Wizard]] |
+| 🪑 Turn a problem from your own street into a checked project | [[The Otla]] |
 | See it in real projects | [[Projects using the method]] |
 | Know what you may do with it | [[Licence and commercial use]] |
 | Cite it | [[How to cite]] |

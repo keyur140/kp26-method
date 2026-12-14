@@ -1,0 +1,44 @@
+"""Fixed proof-first tests (KP26 habit 5). The Wizard's AI may not edit this file.
+
+Run with:  python -m unittest discover -s tests      (or: python -m pytest -q)
+"""
+import json
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+
+import main  # noqa: E402
+
+
+class ProofFirst(unittest.TestCase):
+    def test_known_answer_is_found(self):
+        self.assertIs(main.known_answer_check(), True)
+
+    def test_nothing_is_found_when_nothing_is_there(self):
+        self.assertIs(main.null_check(), True)
+
+    def test_same_seed_gives_the_same_facts(self):
+        first = main.run(confirmatory=False)
+        second = main.run(confirmatory=False)
+        self.assertEqual(first, second)
+        saved = json.loads((ROOT / "results" / "dev" / "facts.json").read_text(encoding="utf-8"))
+        self.assertEqual(saved, json.loads(json.dumps(first)))
+
+    def test_facts_are_named_numbers(self):
+        facts = main.run(confirmatory=False)
+        self.assertTrue(facts)
+        for name, value in facts.items():
+            self.assertIsInstance(name, str)
+            self.assertIsInstance(value, (int, float))
+
+    def test_development_run_is_labelled_exploratory(self):
+        main.run(confirmatory=False)
+        seeds = json.loads((ROOT / "results" / "dev" / "seeds.json").read_text(encoding="utf-8"))
+        self.assertEqual(seeds["label"], "EXPLORATORY")
+
+
+if __name__ == "__main__":
+    unittest.main()

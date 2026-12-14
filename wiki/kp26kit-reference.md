@@ -23,5 +23,7 @@ Python 3.10+, standard library only. Licence: AGPL-3.0-only, or a commercial lic
 | `web` | `release_manifest(root, files, version)` / `check_release(root, manifest)` | Offline-app update list and the check before switching |
 | | `sri(path)`, `precache_manifest(root, files)` | Subresource Integrity value; `{url, revision}` precache list |
 
+**The Wizard (optional, v1.2.0):** `python -m kp26kit wizard init | otla | ask | advise | build | audit | lock | publish | config`. It lives in `kp26kit.wizard`, and the modules above never import it. See [[The Wizard]].
+
 **Command line:** `python -m kp26kit seed | sums | verify | merkle | freeze | status | numcheck | render | check-report | release | check-release | sri | precache`.
 Every checking command exits with code 1 when a check fails, so it can stop a CI job.

@@ -1,0 +1,18 @@
+The tests failed. Fix src/main.py only. The tests are locked and you may not change them or weaken what they check.
+
+THE IDEA
+$idea
+
+THE FAILING OUTPUT (end of the test run)
+$error
+
+THE CURRENT src/main.py
+```python
+$current
+```
+
+THE LOCKED TESTS
+$tests
+
+Answer with one fenced block: ```python src/main.py   the full corrected file. Then "NOTES:" with what was wrong.
+If the failure shows the idea itself cannot work as planned, say so in NOTES instead of forcing the tests to pass.

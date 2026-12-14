@@ -1,0 +1,17 @@
+A person brought this problem from their community. It was written in their own words:
+
+$problem
+
+Place: $place
+
+REFERENCE PASSAGES
+$knowledge
+
+Help turn it into a small, checkable project. Answer under these headings, briefly:
+1. THE PROBLEM IN ONE SENTENCE (keep their meaning; do not make it bigger than they said)
+2. WHO IS AFFECTED, AND WHO MUST BE ASKED FIRST
+3. WHAT TO COUNT OR MEASURE (things a volunteer can count with a phone or paper; say how to count the same way each time)
+4. IDEAS TO EXPLORE (label each one IDEA; say what would show it works and what would show it does not)
+5. WHO COULD BE HARMED, AND HOW TO AVOID IT
+6. A FIRST SMALL PILOT (two to four weeks, almost no money)
+Do not state any statistic, cost, price or population number. Where a number is needed, name it as something to measure.

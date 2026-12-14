@@ -6,7 +6,7 @@
 
 **The shared blueprint of KP26 Research Lab: how every KP26 project makes its claims checkable by anyone, plus `kp26kit`, a small toolkit that does the checks in code.**
 
-The KP26 Method is the author's own method: designed by KEYUR SHAILESHKUMAR PATEL and developed through the KP26 Research Lab projects in 2026. Version 1.0.0 is registered on OSF as a method ([osf.io/xte3m](https://osf.io/xte3m/), submitted 2026-12-11). Version 1.1.0 applies the fixes from an outside technical review: added-file detection in freezes, path-bound Merkle roots, signed release attestations, numbers traced to named outputs, precise seed wording, and a section on how the method relates to TOP 2025, FAIR4RS, RO-Crate and SLSA.
+The KP26 Method is the author's own method: designed by KEYUR SHAILESHKUMAR PATEL and developed through the KP26 Research Lab projects in 2026. Version 1.0.0 is registered on OSF as a method ([osf.io/xte3m](https://osf.io/xte3m/), submitted 2026-12-11). Version 1.2.0 adds the **KP26 Wizard**, an optional guide that sets up, checks, drafts and helps publish a project, and the Otla module for community problems ([`docs/WIZARD.md`](docs/WIZARD.md), [`docs/OTLA.md`](docs/OTLA.md)); the method text itself is unchanged from 1.1.0. Version 1.1.0 applied the fixes from an outside technical review: added-file detection in freezes, path-bound Merkle roots, signed release attestations, numbers traced to named outputs, precise seed wording, and a section on how the method relates to TOP 2025, FAIR4RS, RO-Crate and SLSA.
 
 **KEYUR SHAILESHKUMAR PATEL**
 ORCID: https://orcid.org/0009-0008-5261-043X
@@ -14,10 +14,13 @@ ORCID: https://orcid.org/0009-0008-5261-043X
 (2) Independent researcher
 *Conducted independently; not an official Brunel University London project.*
 
-![method](https://img.shields.io/badge/method-v1.1.0-257de0)
+![method](https://img.shields.io/badge/release-v1.2.0-257de0)
 [![OSF](https://img.shields.io/badge/OSF-xte3m-00b894)](https://osf.io/xte3m/)
 [![DOI v1.0.0](https://img.shields.io/badge/DOI%20v1.0.0-10.5281%2Fzenodo.25094075-1682d4)](https://doi.org/10.5281/zenodo.25094075)
 ![used in](https://img.shields.io/badge/used%20in-9%20public%20repos-6c5ce7)
+![wizard](https://img.shields.io/badge/%F0%9F%A7%99%20wizard-init%20%C2%B7%20advise%20%C2%B7%20build%20%C2%B7%20publish-f47230)
+![otla](https://img.shields.io/badge/%F0%9F%AA%91%20otla-community%20problems-00b894)
+![tests](https://img.shields.io/badge/tests-165%20passing-brightgreen)
 ![checklist](https://img.shields.io/badge/checklist-20%20items-f47230)
 ![python](https://img.shields.io/badge/python-3.10%2B-blue)
 ![dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)
@@ -126,21 +129,66 @@ python -m kp26kit release app/version.json 0.2.0 index.html app.js --root app   
 python -m kp26kit check-release version.json --root staged/   # SAFE TO SWITCH or KEEP THE OLD VERSION
 ```
 
-Run the tests: `pip install -e ".[test]" && python -m pytest -q`. They include known-answer vectors (FIPS SHA-256 `abc`, SRI hashes), hand-built path-bound Merkle roots (RFC 6962 layout), added-file detection, traced reports, determinism, byte-reproducible lock files, and "test the tests" checks that a changed plan, an edited lock file and a typed-in number really are caught.
+Run the tests: `pip install -e ".[test]" && python -m pytest -q`. The Wizard's tests use stand-ins for every AI and publishing call, so no test touches the network. The core tests include known-answer vectors (FIPS SHA-256 `abc`, SRI hashes), hand-built path-bound Merkle roots (RFC 6962 layout), added-file detection, traced reports, determinism, byte-reproducible lock files, and "test the tests" checks that a changed plan, an edited lock file and a typed-in number really are caught.
+
+## 🧙 The Wizard: from an idea to a checked, published project
+
+An optional layer on top of `kp26kit`, also with **no dependencies**. An AI model may draft; only the core above may verify.
+
+<p align="center"><img src="docs/img/wizard.svg" alt="A person gives an idea to the Wizard; an optional AI model drafts; a write guard keeps drafts away from locks and hashes; the kp26kit core verifies; publishing waits for the person's click" width="100%"/></p>
+
+```mermaid
+flowchart LR
+    I["💡 Idea<br/>or a problem from the otla"]:::b --> INIT["🧙 wizard init / otla<br/>plan · code · tests · logs"]:::c
+    INIT --> ADV["🩺 wizard advise<br/>read-only next steps"]:::c
+    ADV --> BUILD["🤖 wizard build<br/>AI drafts · tests decide<br/>up to 3 fixes"]:::d
+    BUILD --> GUARD{"🛡️ write guard<br/>+ fixed rules"}:::c
+    GUARD -- "allowed" --> LOCK["🧊 wizard lock<br/>kp26kit core, no AI"]:::a
+    GUARD -- "touches a lock or hash" --> NO["⛔ refused,<br/>never saved"]:::e
+    LOCK --> RUN["▶️ confirmatory run<br/>refuses if anything changed"]:::a
+    RUN --> PUB["🌍 wizard publish<br/>GitHub · OSF · Zenodo · ORCID"]:::b
+    classDef a fill:#257de0,color:#fff,stroke:#257de0
+    classDef b fill:#6c5ce7,color:#fff,stroke:#6c5ce7
+    classDef c fill:#f47230,color:#fff,stroke:#f47230
+    classDef d fill:#636e72,color:#fff,stroke:#636e72
+    classDef e fill:#d63031,color:#fff,stroke:#d63031
+```
+
+```bash
+python -m kp26kit wizard init my-study --name "My study" --domain forecasting   # plan, code, tests, logs, citation
+python -m kp26kit wizard advise                    # read-only: what is missing and what to do next
+python -m kp26kit wizard ask "how do I derive seeds"   # answers from the method, the cards and the author's three books
+python -m kp26kit wizard otla "hungry stray dogs near the market"   # a community count-and-cost project
+python -m kp26kit wizard build "predict next month's price"         # an AI model drafts; tests decide; up to 3 fixes
+python -m kp26kit wizard lock                      # freeze plan and code (kp26kit core, no AI)
+python -m kp26kit wizard publish                   # check, prepare publish/, then the GitHub / OSF / Zenodo / ORCID steps
+```
+
+| Guarantee | How |
+|---|---|
+| 🔒 The AI never writes a lock, a fingerprint or a checksum file | A write guard (only `src/`, `tests/`, `report/`) and fixed code rules; the core never imports the Wizard |
+| 🚨 No faked success | No model, no key, a rate limit or a failure prints `[WIZARD ERROR: LLM unreachable. Falling back to local manual mode.]` and the manual steps; unrun code is reported as not verified |
+| 🕵️ No silent data leak | A warning and a question before every cloud call; e-mails, phone numbers, ID numbers and keys are removed. A local model (Ollama) keeps everything on the machine |
+| ✋ Nothing permanent without you | Uploads need a token in an environment variable and the service name typed by you; they create only private repositories and projects, and draft deposits |
+
+<p align="center"><img src="docs/img/otla.svg" alt="Neighbours on the otla, the platform in front of a Gujarati house, talking through a problem: the dogs near the market are hungry" width="100%"/></p>
+
+The AI is optional: with none configured, every command works in manual, template-driven mode. The model is set in a git-ignored `wizard_config.json` (Claude over HTTPS with `urllib`, or a local Ollama address). Full guide: [`docs/WIZARD.md`](docs/WIZARD.md). The community problem-finding vision: [`docs/OTLA.md`](docs/OTLA.md).
 
 ## 🔒 This repository follows its own method
 
-- **Frozen:** `freeze/FREEZE.json` fingerprints the method text (METHOD.md, SEED_STANDARD.md, CHECKLIST.md, ANY_PROJECT.md) and the toolkit code (`src/`, watched, so an added file is caught) at version 1.1.0, with a path-bound Merkle root. CI runs `python -m kp26kit status freeze/FREEZE.json`, so any change to the method text fails until it is released as a new, re-frozen version with a CHANGELOG entry.
+- **Frozen:** `freeze/FREEZE.json` fingerprints the method text (METHOD.md, SEED_STANDARD.md, CHECKLIST.md, ANY_PROJECT.md) and the toolkit code (`src/`, watched, so an added file is caught) at release 1.2.0, with a path-bound Merkle root (the four method documents are byte-identical to 1.1.0; the toolkit gained the Wizard). CI runs `python -m kp26kit status freeze/FREEZE.json`, so any change to the method text fails until it is released as a new, re-frozen version with a CHANGELOG entry.
 - **Fingerprinted:** `SHA256SUMS.txt` lists every tracked file. CI runs `python -m kp26kit verify . --strict`, and anyone can run `sha256sum -c SHA256SUMS.txt`.
+- **Reported:** [`ISSUES.md`](ISSUES.md) lists every known problem and limit of the method, the toolkit, the Wizard and the Otla module, including what is not tested against live services. Fixed issues stay in the list.
 - **Tested:** the test suite runs on every push and pull request; OpenSSF Scorecard checks the supply chain weekly.
-- **Anchored outside the repo:** the v1.0.0 root is in the OSF registration and the Zenodo archive; from v1.1.0 each release also carries a signed build attestation (Sigstore) for the package, the lock file and the checksum list. Check it with `gh attestation verify kp26-method-v1.1.0.zip --repo keyur140/kp26-method`.
+- **Anchored outside the repo:** the v1.0.0 root is in the OSF registration and the Zenodo archive; from v1.1.0 each release also carries a signed build attestation (Sigstore) for the package, the lock file and the checksum list. Check it with `gh attestation verify kp26-method-v1.2.0.zip --repo keyur140/kp26-method`.
 
 ## ⚖️ Licence
 
 | Part | Licence |
 |---|---|
 | Code (`src/`, `tests/`, `tools/`, workflows) | **AGPL-3.0-only** ([`LICENSE`](LICENSE)), or a paid commercial licence ([`COMMERCIAL.md`](COMMERCIAL.md)) |
-| The method documents, diagrams and checklist | **CC BY-NC-ND 4.0** ([`LICENSE-DOCS.md`](LICENSE-DOCS.md)), or a paid commercial licence ([`COMMERCIAL.md`](COMMERCIAL.md)) |
+| The method documents, diagrams, checklist, `docs/`, the Wizard's knowledge cards and the author's three books in `src/kp26kit/wizard/knowledge/` | **CC BY-NC-ND 4.0** ([`LICENSE-DOCS.md`](LICENSE-DOCS.md)), or a paid commercial licence ([`COMMERCIAL.md`](COMMERCIAL.md)) |
 
 Both parts are **dual-licensed**: free under an open licence, or under a paid commercial licence from KP26 Research Lab. The documents may be shared unchanged and non-commercially, with credit. Applying the method's practices in your own work needs no licence; please cite it. See [`NOTICE.md`](NOTICE.md).
 

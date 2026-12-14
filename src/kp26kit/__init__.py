@@ -14,6 +14,10 @@ Seven jobs, one module each:
   report    - render reports from named facts, so every number is bound to the output it came from
   guards    - future-data leak check and name-blinding check for AI prompts
   web       - offline web apps: release manifests, update checks, SRI values, precache manifests
+
+Optional, and never imported by the seven modules above:
+  wizard    - a guide that sets up, checks, drafts (with an AI model, if one is configured) and helps publish
+              a project. AI output can never write a lock or checksum file. See docs/WIZARD.md.
 """
 from .seeds import SeedCollision, assert_disjoint, master_seed_from_date, sub_seed
 from .hashing import merkle_root, merkle_root_paths, sha256_bytes, sha256_file, verify_sums, write_sums
@@ -23,7 +27,7 @@ from .report import check_report, render
 from .guards import blind_terms, future_leak_check
 from .web import check_release, precache_manifest, release_digest, release_manifest, sri, write_precache_manifest
 
-__version__ = "1.1.0"
+__version__ = "1.2.0"
 __all__ = [
     "SeedCollision", "assert_disjoint", "master_seed_from_date", "sub_seed",
     "merkle_root", "merkle_root_paths", "sha256_bytes", "sha256_file", "verify_sums", "write_sums",

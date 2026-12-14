@@ -1,0 +1,7 @@
+QUESTION
+$question
+
+REFERENCE PASSAGES FROM THE KNOWLEDGE BASE
+$knowledge
+
+Answer the question from the passages. Name the passage numbers you used, like [1]. If the passages do not answer it, say so and say what you would need. Do not state numbers that are not in the passages.

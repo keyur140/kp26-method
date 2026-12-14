@@ -11,7 +11,7 @@ ORCID: https://orcid.org/0009-0008-5261-043X · Contact: kp26.research.lab@gmail
 | Part | Licence |
 |---|---|
 | Code: `src/kp26kit/`, `tests/`, `tools/`, `.github/` and `pyproject.toml` | GNU Affero General Public License v3.0 only (`AGPL-3.0-only`, full text in [`LICENSE`](LICENSE)), or a paid commercial licence ([`COMMERCIAL.md`](COMMERCIAL.md)) |
-| The method: `METHOD.md`, `ANY_PROJECT.md`, `SEED_STANDARD.md`, `CHECKLIST.md`, `README.md`, `osf/` and all diagrams | CC BY-NC-ND 4.0 ([`LICENSE-DOCS.md`](LICENSE-DOCS.md)), or a paid commercial licence ([`COMMERCIAL.md`](COMMERCIAL.md)) |
+| The method: `METHOD.md`, `ANY_PROJECT.md`, `SEED_STANDARD.md`, `CHECKLIST.md`, `README.md`, `ISSUES.md`, `docs/` (with the illustrations in `docs/img/`), `osf/`, all diagrams, and the Wizard's knowledge base in `src/kp26kit/wizard/knowledge/` (the cards and the three books below) | CC BY-NC-ND 4.0 ([`LICENSE-DOCS.md`](LICENSE-DOCS.md)), or a paid commercial licence ([`COMMERCIAL.md`](COMMERCIAL.md)) |
 
 ## Using the method itself
 
@@ -27,3 +27,20 @@ Copyright covers the text and the code, not the general practices they describe.
 seed a run or fingerprint files in their own work; if you follow the KP26 Method, please cite it as
 "The KP26 Method, KEYUR SHAILESHKUMAR PATEL, KP26 Research Lab" with a link to this repository.
 The dated GitHub history, OSF registration and Zenodo DOI record when and by whom the method was published.
+
+## The author's books in the Wizard's knowledge base
+
+`src/kp26kit/wizard/knowledge/books/` holds the full plain text of three books by KEYUR SHAILESHKUMAR PATEL,
+placed here by the author on 2026-12-14 so that the Wizard can quote them:
+
+- *Wisdom for Living True: Timeless Gujarati Wisdom for an Honest, Courageous Everyday Life* (2026), ISBN 979-8162013723, 979-8162024279
+- *Sanatana Dharma: The Eternal Path* (2026), ISBN 979-8177873374, 979-8177758213
+- *The Universal Ethical Charter for Artificial Intelligence* (2026), ISBN 979-8162908388, 979-8162903994
+
+These copies are offered on the same terms as the method documents: CC BY-NC-ND 4.0 (share unchanged,
+non-commercially, with credit), or a commercial licence. Each text still carries its original copyright page;
+where that page says "all rights reserved", this notice is the author's later, wider permission for these copies
+only. The printed and e-book editions keep their own terms. As its own copyright page states, the charter text in
+*The Universal Ethical Charter for Artificial Intelligence* (the principle statements of Chapters 9 to 16, the
+contested register of Chapter 17 and the tests of Appendix B) is offered under CC BY-SA 4.0.
+Installing `kp26kit` installs these texts with it.

@@ -3,3 +3,7 @@ __pycache__/
 .pytest_cache/
 build/
 dist/
+# KP26 Wizard: local settings and secrets, never commit
+wizard_config.json
+.env
+wizard_drafts/
