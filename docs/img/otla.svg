@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 460" width="960" height="460" role="img" aria-labelledby="t d" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <title id="t">The otla: neighbours on the platform in front of a house, talking through a problem</title>
+  <desc id="d">An evening scene. Three neighbours sit with tea on the raised platform in front of a Gujarati house. One says the dogs near the market are hungry. A dog sits nearby under a tree. Below, four steps: listen, count, cost, report.</desc>
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3b2f8f"/><stop offset="0.45" stop-color="#b65fcf"/><stop offset="0.8" stop-color="#ff9a62"/><stop offset="1" stop-color="#ffd08a"/>
+    </linearGradient>
+    <clipPath id="clip"><rect x="4" y="4" width="952" height="452" rx="22"/></clipPath>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#ffffff"/></marker>
+  </defs>
+  <g clip-path="url(#clip)">
+    <rect x="0" y="0" width="960" height="460" fill="url(#sky)"/>
+    <circle cx="800" cy="232" r="46" fill="#ffe08a" opacity="0.95"/>
+    <g fill="#ffffff" opacity="0.9"><circle cx="90" cy="48" r="2"/><circle cx="210" cy="84" r="1.6"/><circle cx="330" cy="40" r="2"/><circle cx="560" cy="36" r="1.6"/><circle cx="700" cy="70" r="2"/><circle cx="880" cy="46" r="1.6"/><circle cx="450" cy="92" r="1.4"/></g>
+    <!-- ground -->
+    <path d="M0 300 Q480 272 960 300 V460 H0 Z" fill="#7a4a2a"/>
+    <path d="M0 316 Q480 290 960 316 V460 H0 Z" fill="#8f5a34"/>
+
+    <!-- house -->
+    <path d="M60 150 L250 78 L440 150 Z" fill="#c0392b" stroke="#2d2d4a" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M84 150 H416 V300 H84 Z" fill="#fff3dc" stroke="#2d2d4a" stroke-width="2.5"/>
+    <rect x="226" y="188" width="52" height="112" rx="4" fill="#257de0" stroke="#2d2d4a" stroke-width="2.5"/>
+    <circle cx="268" cy="246" r="3.5" fill="#ffd54a"/>
+    <rect x="118" y="186" width="56" height="48" rx="4" fill="#ffd54a" stroke="#2d2d4a" stroke-width="2.5"/><path d="M146 186 V234 M118 210 H174" stroke="#2d2d4a" stroke-width="2"/>
+    <rect x="330" y="186" width="56" height="48" rx="4" fill="#ffd54a" stroke="#2d2d4a" stroke-width="2.5"/><path d="M358 186 V234 M330 210 H386" stroke="#2d2d4a" stroke-width="2"/>
+    <path d="M212 176 Q252 150 292 176" fill="none" stroke="#00b894" stroke-width="5"/>
+    <g fill="#f47230"><circle cx="222" cy="172" r="4"/><circle cx="238" cy="164" r="4"/><circle cx="252" cy="161" r="4"/><circle cx="266" cy="164" r="4"/><circle cx="282" cy="172" r="4"/></g>
+
+    <!-- the otla (platform) -->
+    <path d="M52 300 H560 V334 H52 Z" fill="#d9a066" stroke="#2d2d4a" stroke-width="2.5"/>
+    <path d="M52 334 H560 V348 H52 Z" fill="#b97f4a" stroke="#2d2d4a" stroke-width="2"/>
+    <text x="306" y="323" text-anchor="middle" font-size="14" font-weight="700" fill="#4a2c12" letter-spacing="3">THE OTLA · ઓટલો</text>
+
+    <!-- people on the platform -->
+    <g transform="translate(446,256)">
+      <path d="M-26 44 Q-26 2 0 2 Q26 2 26 44 Z" fill="#00b894" stroke="#2d2d4a" stroke-width="2"/>
+      <circle cx="0" cy="-14" r="17" fill="#e8b48c" stroke="#2d2d4a" stroke-width="2"/>
+      <path d="M-17 -18 Q0 -40 17 -18 Q8 -26 0 -26 Q-8 -26 -17 -18 Z" fill="#e9e9ee" stroke="#2d2d4a" stroke-width="1.5"/>
+      <circle cx="-6" cy="-14" r="2" fill="#2d2d4a"/><circle cx="6" cy="-14" r="2" fill="#2d2d4a"/>
+      <path d="M-5 -5 Q0 -1 5 -5" fill="none" stroke="#2d2d4a" stroke-width="1.8" stroke-linecap="round"/>
+    </g>
+    <g transform="translate(516,258)">
+      <path d="M-25 42 Q-25 2 0 2 Q25 2 25 42 Z" fill="#f47230" stroke="#2d2d4a" stroke-width="2"/>
+      <circle cx="0" cy="-13" r="16" fill="#d9a17a" stroke="#2d2d4a" stroke-width="2"/>
+      <path d="M-16 -15 Q-14 -34 0 -32 Q14 -34 16 -15 Q6 -24 0 -23 Q-6 -24 -16 -15 Z" fill="#2d2d4a"/>
+      <path d="M-16 -15 Q-26 6 -18 26" fill="none" stroke="#6c5ce7" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="-6" cy="-13" r="2" fill="#2d2d4a"/><circle cx="6" cy="-13" r="2" fill="#2d2d4a"/>
+      <path d="M-5 -4 Q0 0 5 -4" fill="none" stroke="#2d2d4a" stroke-width="1.8" stroke-linecap="round"/>
+    </g>
+    <!-- tea -->
+    <g transform="translate(482,292)"><path d="M-8 -6 H8 L6 7 H-6 Z" fill="#ffffff" stroke="#2d2d4a" stroke-width="1.6"/><path d="M-3 -12 q3 -4 0 -8 M3 -12 q3 -4 0 -8" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round"/></g>
+
+    <!-- young person standing with a notebook -->
+    <g transform="translate(632,268)">
+      <path d="M-13 46 L-10 92 M13 46 L10 92" stroke="#2d2d4a" stroke-width="6" stroke-linecap="round"/>
+      <path d="M-22 48 Q-22 4 0 4 Q22 4 22 48 Z" fill="#257de0" stroke="#2d2d4a" stroke-width="2"/>
+      <circle cx="0" cy="-12" r="16" fill="#e8b48c" stroke="#2d2d4a" stroke-width="2"/>
+      <path d="M-16 -14 Q-12 -32 2 -30 Q16 -30 16 -12 Q8 -22 -16 -14 Z" fill="#2d2d4a"/>
+      <circle cx="-5" cy="-11" r="2" fill="#2d2d4a"/><circle cx="7" cy="-11" r="2" fill="#2d2d4a"/>
+      <path d="M-3 -3 Q1 1 6 -3" fill="none" stroke="#2d2d4a" stroke-width="1.8" stroke-linecap="round"/>
+      <rect x="14" y="14" width="24" height="30" rx="3" fill="#ffffff" stroke="#2d2d4a" stroke-width="2" transform="rotate(8 26 29)"/>
+      <path d="M20 24 H34 M20 30 H34 M20 36 H30" stroke="#257de0" stroke-width="1.8" transform="rotate(8 26 29)"/>
+    </g>
+
+    <!-- speech bubble -->
+    <g>
+      <path d="M470 110 H760 Q776 110 776 126 V176 Q776 192 760 192 H520 L498 216 L502 192 H470 Q454 192 454 176 V126 Q454 110 470 110 Z" fill="#ffffff" stroke="#2d2d4a" stroke-width="2.5" stroke-linejoin="round"/>
+      <text x="615" y="142" text-anchor="middle" font-size="16" font-weight="700" fill="#2d2d4a">"The dogs near the market</text>
+      <text x="615" y="166" text-anchor="middle" font-size="16" font-weight="700" fill="#2d2d4a">are hungry. What can we do?"</text>
+    </g>
+
+    <!-- tree -->
+    <path d="M858 352 V262" stroke="#5b3a1e" stroke-width="14" stroke-linecap="round"/>
+    <circle cx="858" cy="232" r="46" fill="#1e8f6e" stroke="#2d2d4a" stroke-width="2.5"/><circle cx="822" cy="256" r="28" fill="#27a57f" stroke="#2d2d4a" stroke-width="2"/><circle cx="894" cy="258" r="28" fill="#27a57f" stroke="#2d2d4a" stroke-width="2"/>
+
+    <!-- dog -->
+    <g transform="translate(752,338)">
+      <path d="M-30 22 Q-34 -6 -6 -8 H16 Q30 -8 30 8 V22 Z" fill="#c98b4e" stroke="#2d2d4a" stroke-width="2"/>
+      <path d="M-24 22 V34 M-10 22 V34 M12 22 V34 M24 22 V34" stroke="#2d2d4a" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="30" cy="-14" r="15" fill="#c98b4e" stroke="#2d2d4a" stroke-width="2"/>
+      <path d="M20 -24 L16 -40 L30 -28 Z M40 -24 L46 -40 L32 -28 Z" fill="#8f5a2a" stroke="#2d2d4a" stroke-width="1.8" stroke-linejoin="round"/>
+      <circle cx="25" cy="-16" r="2.2" fill="#2d2d4a"/><circle cx="36" cy="-16" r="2.2" fill="#2d2d4a"/>
+      <ellipse cx="31" cy="-8" rx="3.5" ry="2.5" fill="#2d2d4a"/>
+      <path d="M-30 4 Q-46 -6 -42 -22" fill="none" stroke="#2d2d4a" stroke-width="5" stroke-linecap="round"/>
+      <path d="M-30 4 Q-46 -6 -42 -22" fill="none" stroke="#c98b4e" stroke-width="2.5" stroke-linecap="round"/>
+    </g>
+
+    <!-- steps strip -->
+    <rect x="40" y="378" width="880" height="62" rx="16" fill="#2d2d4a" opacity="0.88"/>
+    <g font-size="15" font-weight="700" fill="#ffffff" text-anchor="middle">
+      <circle cx="96" cy="409" r="17" fill="#6c5ce7"/><text x="96" y="414">1</text><text x="172" y="404">Listen</text><text x="172" y="424" font-size="11.5" font-weight="400" fill="#d9def0">their own words</text>
+      <circle cx="318" cy="409" r="17" fill="#f47230"/><text x="318" y="414">2</text><text x="394" y="404">Count</text><text x="394" y="424" font-size="11.5" font-weight="400" fill="#d9def0">same way each time</text>
+      <circle cx="540" cy="409" r="17" fill="#00b894"/><text x="540" y="414">3</text><text x="612" y="404">Cost</text><text x="612" y="424" font-size="11.5" font-weight="400" fill="#d9def0">code multiplies</text>
+      <circle cx="750" cy="409" r="17" fill="#257de0"/><text x="750" y="414">4</text><text x="828" y="404">Report</text><text x="828" y="424" font-size="11.5" font-weight="400" fill="#d9def0">also what failed</text>
+    </g>
+    <path d="M244 409 H288 M468 409 H510 M682 409 H720" stroke="#ffffff" stroke-width="2.5" marker-end="url(#ar)"/>
+  </g>
+  <rect x="4" y="4" width="952" height="452" rx="22" fill="none" stroke="#2d2d4a" stroke-width="2"/>
+</svg>

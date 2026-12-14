@@ -1,13 +1,33 @@
+<p align="center">
+  <img src="https://capsule-render.vercel.app/api?type=waving&color=0:257DE0,50:6C5CE7,100:F47230&height=150&section=header&text=The%20KP26%20Wizard&fontColor=ffffff&fontSize=44&desc=An%20AI%20may%20draft.%20Only%20the%20core%20may%20verify.&descSize=15&descAlignY=74" alt="" width="100%"/>
+</p>
+
 # The KP26 Wizard
 
 *Licence: CC BY-NC-ND 4.0, or a commercial licence. Author: KEYUR SHAILESHKUMAR PATEL, KP26 Research Lab (independent), ORCID 0009-0008-5261-043X.
 Conducted independently; not an official Brunel University London project.*
+
+![dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)
+![python](https://img.shields.io/badge/python-3.10%2B-blue)
+![AI](https://img.shields.io/badge/AI-optional%3A%20none%20%C2%B7%20Claude%20%C2%B7%20Ollama-6c5ce7)
+![freeze](https://img.shields.io/badge/freeze%20%26%20hashes-never%20written%20by%20AI-257de0)
+![uploads](https://img.shields.io/badge/uploads-private%20or%20draft%20only-f47230)
+![tests](https://img.shields.io/badge/wizard%20tests-136%2C%20no%20network-brightgreen)
+
+| 🧭 Jump to | |
+|---|---|
+| [Quick start](#-quick-start-no-ai-needed) | [Commands](#-commands) |
+| [Choosing an AI model](#-choosing-an-ai-model-or-none) | [The three traps](#-the-three-traps-and-how-the-code-avoids-them) |
+| [The self-healing loop](#-the-self-healing-loop) | [The knowledge base](#-the-knowledge-base) |
+| [Publishing](#-publishing) | [Honest limits](#-honest-limits) |
 
 The Wizard is an optional layer on top of `kp26kit`. It sets a project up, tells you what is missing, can let
 an AI model draft code for you, and walks you through publishing on GitHub, OSF, Zenodo and ORCID. It uses only
 Python's standard library, so `kp26kit` still has **zero dependencies**.
 
 **One rule shapes all of it: an AI model may draft; only the kp26kit core may verify.**
+
+<p align="center"><img src="img/wizard.svg" alt="A person gives an idea to the Wizard; an optional AI model drafts; a write guard keeps drafts away from locks and hashes; the kp26kit core verifies; publishing waits for the person's click" width="100%"/></p>
 
 ```mermaid
 flowchart LR
@@ -30,7 +50,7 @@ flowchart LR
     classDef d fill:#636e72,color:#fff,stroke:#636e72
 ```
 
-## Quick start (no AI needed)
+## ⚡ Quick start (no AI needed)
 
 ```bash
 pip install "git+https://github.com/keyur140/kp26-method"
@@ -46,7 +66,7 @@ python -m kp26kit sums .
 python -m kp26kit wizard publish                # checks, then prepares publish/ and the steps
 ```
 
-## Commands
+## 🧰 Commands
 
 | Command | What it does | Uses AI? |
 |---|---|---|
@@ -62,7 +82,7 @@ python -m kp26kit wizard publish                # checks, then prepares publish/
 
 `python -m kp26kit wizard "an idea in plain words"` is short for `wizard build`.
 
-## Choosing an AI model (or none)
+## 🤖 Choosing an AI model (or none)
 
 ```bash
 python -m kp26kit wizard config --provider claude      # or: ollama, none
@@ -97,9 +117,9 @@ The Claude connection is tested here against a stand-in, not the live service.
 The config file is added to `.gitignore`. A key written in the file still works, but `advise` warns about it and
 `publish` refuses while any file in the project contains something that looks like a key.
 
-## The three traps, and how the code avoids them
+## 🚨 The three traps, and how the code avoids them
 
-### Trap 1: blind trust (the AI must not touch the truth engine)
+### 🔒 Trap 1: blind trust (the AI must not touch the truth engine)
 
 - AI output is saved only through `guard.safe_write()`, and only under `src/`, `tests/`, `report/` or `notebooks/`.
   It refuses `freeze/`, `FREEZE.json`, `LOCK.json`, `SHA256SUMS*`, `.git/`, `.github/`, `publish/`,
@@ -113,7 +133,7 @@ The config file is added to `.gitignore`. A key written in the file still works,
 - You are asked before any AI-written code runs. `build` refuses to touch a frozen project.
 - The core modules never import the Wizard or the network. A test checks this.
 
-### Trap 2: silent failure (never fake a success)
+### 📣 Trap 2: silent failure (never fake a success)
 
 If the model is not configured, has no key, cannot be reached, is rate-limited (429) or overloaded (529),
 declines, is cut off or answers with nothing, you see:
@@ -128,7 +148,7 @@ followed by the manual steps. `build` ends with a line such as
 **and** its tests ran **and** passed. Code that was saved but not run is reported as not verified. Zero tests
 is not a pass.
 
-### Trap 3: the data leak
+### 🕵️ Trap 3: the data leak
 
 - Before a cloud call the Wizard prints a warning and asks. With no terminal to ask in, the answer is no.
 - Cloud prompts are screened: e-mail addresses, phone numbers, long ID numbers, card numbers, IP addresses and
@@ -138,7 +158,7 @@ is not a pass.
   sensitive data. For private material, use `ollama`.
 - `advise` sends the model only the list of findings, never project files.
 
-## The self-healing loop
+## 🔄 The self-healing loop
 
 ```mermaid
 flowchart TB
@@ -152,6 +172,18 @@ flowchart TB
     T -- "pass" --> OK["verified = yes<br/>now read it, audit it, lock it"]
     T -- "fail (up to 3 fixes)" --> M
     T -- "still failing" --> F["verified = NO; original kept in wizard_drafts/"]
+    classDef a fill:#257de0,color:#fff,stroke:#257de0
+    classDef b fill:#6c5ce7,color:#fff,stroke:#6c5ce7
+    classDef c fill:#f47230,color:#fff,stroke:#f47230
+    classDef d fill:#636e72,color:#fff,stroke:#636e72
+    classDef e fill:#d63031,color:#fff,stroke:#d63031
+    classDef g fill:#00b894,color:#fff,stroke:#00b894
+    class I b
+    class M d
+    class R,Q,T c
+    class S a
+    class OK g
+    class X,N,F e
 ```
 
 Every round is appended to `logs/WIZARD_LOG.jsonl`: the round, provider and model, the SHA-256 of the exact
@@ -162,7 +194,7 @@ drafted code.
 **Passing tests means the code runs and meets its own checks. It does not mean the idea is right.** Read the
 code before you freeze it.
 
-## The knowledge base
+## 📚 The knowledge base
 
 `wizard ask` searches Markdown and text files with BM25 keyword ranking, offline and deterministically:
 
@@ -177,7 +209,7 @@ The same passages are put into AI prompts so that the model answers from the lab
 Keyword search finds passages that share words with the question; it does not understand meaning, so try the
 words the text would use.
 
-## Publishing
+## 🌍 Publishing
 
 `wizard publish` never uploads by itself. It runs a preflight (frozen and matching, checksums verified, nothing
 left to fix in `advise`), then writes `publish/`:
@@ -194,6 +226,23 @@ left to fix in `advise`), then writes `publish/`:
 | Zenodo (`ZENODO_TOKEN`, or `--sandbox` with `ZENODO_SANDBOX_TOKEN`) | Creates a **draft** deposit with files and metadata | Pressing Publish: a DOI is permanent |
 | ORCID | Checks the iD's check character and where it is written in the project | Linking DataCite in ORCID so DOIs arrive by themselves |
 
+```mermaid
+flowchart LR
+    PF["🩺 preflight<br/>frozen · verified · no secrets"]:::c --> KIT["📦 publish/<br/>zip + SHA-256 · OSF text<br/>Zenodo metadata · steps"]:::a
+    KIT --> GH["🐙 GitHub<br/>private repo"]:::b
+    KIT --> OSF["📜 OSF<br/>private project"]:::b
+    KIT --> ZEN["🏛️ Zenodo<br/>draft deposit"]:::b
+    KIT --> ORC["🆔 ORCID<br/>iD checked"]:::b
+    GH --> YOU["✋ your click:<br/>make public · register · Publish"]:::g
+    OSF --> YOU
+    ZEN --> YOU
+    ORC --> YOU
+    classDef a fill:#257de0,color:#fff,stroke:#257de0
+    classDef b fill:#6c5ce7,color:#fff,stroke:#6c5ce7
+    classDef c fill:#f47230,color:#fff,stroke:#f47230
+    classDef g fill:#00b894,color:#fff,stroke:#00b894
+```
+
 An upload needs three things: a passing preflight, a token in an environment variable (never read from a file),
 and you typing the service's name when asked. `python -m kp26kit wizard publish --service zenodo` prints the
 connection steps for one service.
@@ -201,7 +250,7 @@ connection steps for one service.
 The API calls follow each service's published REST interface as of December 2026 and are tested here against
 stand-ins, not against the live services. Try Zenodo's sandbox first, and tell us if a service has changed.
 
-## Honest limits
+## ⚖️ Honest limits
 
 - The Wizard makes the method easier to follow. It does not make a study correct, important or ethical.
 - The fixed rules and the write guard are screens for plain mistakes, not a sandbox. Run AI-written code only

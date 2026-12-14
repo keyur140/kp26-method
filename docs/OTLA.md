@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="https://capsule-render.vercel.app/api?type=waving&color=0:257DE0,50:6C5CE7,100:F47230&height=150&section=header&text=The%20Otla&fontColor=ffffff&fontSize=44&desc=Problems%20found%20by%20ordinary%20people%2C%20turned%20into%20checked%20projects&descSize=15&descAlignY=74" alt="" width="100%"/>
+</p>
+
 # The Otla: problems found by ordinary people
 
 *Licence: CC BY-NC-ND 4.0, or a commercial licence. Author: KEYUR SHAILESHKUMAR PATEL, KP26 Research Lab (independent), ORCID 0009-0008-5261-043X.
@@ -7,7 +11,14 @@ Conducted independently; not an official Brunel University London project.*
 > human problem, like feeding stray dogs or counting a local resource, and turns it into a small, verified,
 > open project that the people who raised it can actually carry out.
 
-## What an otla is
+![otla](https://img.shields.io/badge/%F0%9F%AA%91%20otla-the%20village%20platform-00b894)
+![people first](https://img.shields.io/badge/people-asked%20first-6c5ce7)
+![numbers](https://img.shields.io/badge/numbers-counted%2C%20not%20guessed-257de0)
+![privacy](https://img.shields.io/badge/no%20names%20%C2%B7%20no%20faces%20%C2%B7%20no%20addresses-f47230)
+
+<p align="center"><img src="img/otla.svg" alt="Neighbours on the otla, the platform in front of a Gujarati house, talking through a problem: the dogs near the market are hungry" width="100%"/></p>
+
+## 🪑 What an otla is
 
 In Gujarat, the *otla* (ઓટલો) is the raised platform in front of the house. In the evening the elders sit
 there, neighbours stop by, tea is poured, and the street's problems get talked through: whose well is dry, why
@@ -18,7 +29,7 @@ Most research starts from a literature gap. The Otla department of KP26 Research
 **a problem somebody noticed on their own street, in their own words.** The method's job is to make sure that
 what comes out is honest and checkable, so that good intentions do not turn into confident guesses.
 
-## What this is, and what it is not
+## 🎯 What this is, and what it is not
 
 | It is | It is not |
 |---|---|
@@ -30,12 +41,30 @@ what comes out is honest and checkable, so that good intentions do not turn into
 **Automated research easily becomes automated garbage.** If a model invents a solution and it is published
 without checking, the people it was meant to help are the ones harmed. So the split of work is fixed:
 
-- A person brings the problem and talks to the people affected.
-- An AI model, if one is configured, may brainstorm *ideas*, each labelled as an idea, with no numbers.
-- The kp26kit core freezes the plan, derives the seeds, fingerprints the files and checks every number.
-- The people who live there decide what happens next.
+| Who | Does what |
+|---|---|
+| 🧑 A person | Brings the problem and talks to the people affected |
+| 🤖 An AI model (optional) | Brainstorms *ideas*, each labelled as an idea, with no numbers |
+| 🔒 The kp26kit core | Freezes the plan, derives the seeds, fingerprints the files, checks every number |
+| 🏘️ The community | Decides what happens next |
 
-## How it works
+## 🛠️ How it works
+
+```mermaid
+flowchart LR
+    L["👂 Listen<br/>the problem in<br/>their own words"]:::b --> A["🙋 Ask<br/>the people<br/>affected"]:::b
+    A --> C["🔢 Count<br/>same route, same time,<br/>two counters, three walks"]:::c
+    C --> M["💰 Cost<br/>checked prices,<br/>code multiplies"]:::c
+    M --> H["🛡️ Harm check<br/>who could be hurt?"]:::e
+    H --> F["🧊 Freeze<br/>plan before<br/>the real count"]:::a
+    F --> P["🌱 Pilot<br/>small, short,<br/>written pass rule"]:::g
+    P --> R["📢 Report<br/>everything, also<br/>what failed"]:::a
+    classDef a fill:#257de0,color:#fff,stroke:#257de0
+    classDef b fill:#6c5ce7,color:#fff,stroke:#6c5ce7
+    classDef c fill:#f47230,color:#fff,stroke:#f47230
+    classDef e fill:#d63031,color:#fff,stroke:#d63031
+    classDef g fill:#00b894,color:#fff,stroke:#00b894
+```
 
 ```
 python -m kp26kit wizard otla "I see hungry stray dogs near the market and want to help" dogs --place "my town"
@@ -60,7 +89,7 @@ With an AI model configured, the Wizard also writes `report/OTLA_IDEAS.md`. Its 
 *"UNVERIFIED brainstorming by an AI model"*, and the model is instructed to state no statistic, cost, price
 or population number. With no model, nothing is lost: the project is the same, and the page is simply absent.
 
-## A worked example: the stray dogs
+## 🐕 A worked example: the stray dogs
 
 Someone types: *"I see about twenty stray dogs suffering in my town. I want to count them, track their health
 and build feeding points."*
@@ -83,7 +112,7 @@ and build feeding points."*
 A teenager in a small town, a teacher tracking attendance, a farmer comparing two seed lots: the same seven
 steps apply.
 
-## Rules the Otla module will not bend
+## 📏 Rules the Otla module will not bend
 
 1. **The people affected are asked first**, and can say no.
 2. **No personal data**: no names, faces, phone numbers, house numbers or exact home locations. Children's data
@@ -94,7 +123,7 @@ steps apply.
 6. **Everything is reported**, including "we tried and it did not work".
 7. **The community decides.** A verified cost is information for the people who live there, not an instruction.
 
-## Where this is going (not built yet)
+## 🔭 Where this is going (not built yet)
 
 - A phone-friendly form for `counts.csv`, working offline, in Gujarati and Hindi as well as English.
 - A shared, open list of Otla projects, so that one town's method can be reused by another.

@@ -7,6 +7,7 @@
 - [[Edge-first apps]]
 - [[kp26kit reference]]
 - [[The Wizard]]
+- [[The Otla]]
 - [[Projects using the method]]
 - [[Licence and commercial use]]
 - [[How to cite]]

@@ -26,7 +26,7 @@ CHECKLIST.md) are byte-identical to 1.1.0; the freeze is renewed because the too
   count-and-cost project, with the people affected asked first.
 - **Knowledge base:** cards for the method, seeds, checklist, publishing, ethics, Otla and the Wizard, plus the full
   text of the author's three books (see NOTICE.md).
-- New documents `docs/WIZARD.md` and `docs/OTLA.md`, a wiki page, and 136 new tests that never touch the network.
+- New documents `docs/WIZARD.md` and `docs/OTLA.md` with illustrations (`docs/img/`), wiki pages for the Wizard and the Otla, and 136 new tests that never touch the network.
 
 Not done in this version: the publishing calls are tested against stand-ins, not the live services.
 

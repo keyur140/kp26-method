@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 430" width="960" height="430" role="img" aria-labelledby="t d" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <title id="t">The KP26 Wizard: an AI model may draft, only the kp26kit core may verify</title>
+  <desc id="d">A person gives an idea to the Wizard. An optional AI model drafts code. A shield lets drafts into src and tests only. The kp26kit core, drawn as a vault, freezes and fingerprints. Publishing to GitHub, OSF, Zenodo and ORCID happens only after the person's click.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f4f8ff"/><stop offset="0.5" stop-color="#f5f2ff"/><stop offset="1" stop-color="#fff5ee"/>
+    </linearGradient>
+    <linearGradient id="hat" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6c5ce7"/><stop offset="1" stop-color="#257de0"/></linearGradient>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#4a4a68"/></marker>
+    <marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#8a8f98"/></marker>
+  </defs>
+  <rect x="4" y="4" width="952" height="422" rx="22" fill="url(#bg)" stroke="#d9def0" stroke-width="2"/>
+  <text x="480" y="44" text-anchor="middle" font-size="22" font-weight="700" fill="#2d2d4a">An AI model may draft. Only the kp26kit core may verify.</text>
+
+  <!-- person -->
+  <g transform="translate(92,150)">
+    <circle cx="0" cy="0" r="24" fill="#f6c9a8" stroke="#2d2d4a" stroke-width="2"/>
+    <path d="M-36 92 Q-36 34 0 34 Q36 34 36 92 Z" fill="#6c5ce7" stroke="#2d2d4a" stroke-width="2"/>
+    <circle cx="-8" cy="-3" r="2.5" fill="#2d2d4a"/><circle cx="8" cy="-3" r="2.5" fill="#2d2d4a"/>
+    <path d="M-8 9 Q0 16 8 9" fill="none" stroke="#2d2d4a" stroke-width="2" stroke-linecap="round"/>
+    <!-- idea bulb -->
+    <g transform="translate(40,-44)"><circle r="15" fill="#ffd54a" stroke="#2d2d4a" stroke-width="2"/><rect x="-6" y="13" width="12" height="8" rx="2" fill="#8a8f98" stroke="#2d2d4a" stroke-width="1.5"/>
+      <path d="M-24 -6 L-31 -9 M-20 -20 L-25 -26 M0 -22 L0 -30 M20 -20 L25 -26 M24 -6 L31 -9" stroke="#f4a300" stroke-width="2.5" stroke-linecap="round"/></g>
+  </g>
+  <text x="92" y="272" text-anchor="middle" font-size="16" font-weight="700" fill="#2d2d4a">You</text>
+  <text x="92" y="292" text-anchor="middle" font-size="12.5" fill="#4a4a68">the idea, the plan,</text>
+  <text x="92" y="308" text-anchor="middle" font-size="12.5" fill="#4a4a68">and every "yes"</text>
+
+  <!-- wizard -->
+  <g transform="translate(290,150)">
+    <path d="M0 -78 L34 6 L-34 6 Z" fill="url(#hat)" stroke="#2d2d4a" stroke-width="2" stroke-linejoin="round"/>
+    <ellipse cx="0" cy="8" rx="52" ry="10" fill="#4b3fc4" stroke="#2d2d4a" stroke-width="2"/>
+    <path d="M-2 -46 l4 9 10 1 -7.5 6.5 2.3 9.7 -8.8 -5.2 -8.8 5.2 2.3 -9.7 -7.5 -6.5 10 -1z" fill="#ffd54a" stroke="#2d2d4a" stroke-width="1.2"/>
+    <circle cx="0" cy="38" r="22" fill="#f6c9a8" stroke="#2d2d4a" stroke-width="2"/>
+    <path d="M-20 44 Q0 96 20 44 Q10 58 0 56 Q-10 58 -20 44 Z" fill="#ffffff" stroke="#2d2d4a" stroke-width="2"/>
+    <circle cx="-8" cy="34" r="2.5" fill="#2d2d4a"/><circle cx="8" cy="34" r="2.5" fill="#2d2d4a"/>
+    <!-- wand -->
+    <path d="M40 70 L76 30" stroke="#7a4a1e" stroke-width="5" stroke-linecap="round"/>
+    <path d="M78 14 l3 7 7 1 -5.5 4.5 1.8 7 -6.3 -3.8 -6.3 3.8 1.8 -7 -5.5 -4.5 7 -1z" fill="#f47230" stroke="#2d2d4a" stroke-width="1"/>
+  </g>
+  <text x="290" y="272" text-anchor="middle" font-size="16" font-weight="700" fill="#2d2d4a">The Wizard</text>
+  <text x="290" y="292" text-anchor="middle" font-size="12.5" fill="#4a4a68">init · otla · ask · advise</text>
+  <text x="290" y="308" text-anchor="middle" font-size="12.5" fill="#4a4a68">build · audit · lock · publish</text>
+
+  <!-- robot (optional AI) -->
+  <g transform="translate(290,368)">
+    <rect x="-30" y="-24" width="60" height="42" rx="9" fill="#b2bec3" stroke="#2d2d4a" stroke-width="2"/>
+    <circle cx="-12" cy="-5" r="6" fill="#ffffff" stroke="#2d2d4a" stroke-width="1.5"/><circle cx="12" cy="-5" r="6" fill="#ffffff" stroke="#2d2d4a" stroke-width="1.5"/>
+    <circle cx="-12" cy="-5" r="2.2" fill="#2d2d4a"/><circle cx="12" cy="-5" r="2.2" fill="#2d2d4a"/>
+    <path d="M-10 9 H10" stroke="#2d2d4a" stroke-width="2" stroke-linecap="round"/>
+    <path d="M0 -24 V-34" stroke="#2d2d4a" stroke-width="2"/><circle cx="0" cy="-37" r="4" fill="#f47230" stroke="#2d2d4a" stroke-width="1.5"/>
+  </g>
+  <text x="336" y="362" font-size="13" font-weight="700" fill="#4a4a68">AI model (optional)</text>
+  <text x="336" y="380" font-size="12" fill="#6b7280">Claude or Ollama · drafts only</text>
+  <path d="M290 330 V318" stroke="#8a8f98" stroke-width="2.5" stroke-dasharray="5 5" marker-end="url(#arg)" marker-start="url(#arg)"/>
+
+  <!-- shield -->
+  <g transform="translate(492,158)">
+    <path d="M0 -62 L50 -42 V6 Q50 52 0 76 Q-50 52 -50 6 V-42 Z" fill="#f47230" stroke="#2d2d4a" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M0 -46 L36 -31 V6 Q36 40 0 58 Q-36 40 -36 6 V-31 Z" fill="#ff9a62"/>
+    <path d="M-18 6 L-5 20 L20 -10" fill="none" stroke="#ffffff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <text x="492" y="272" text-anchor="middle" font-size="16" font-weight="700" fill="#2d2d4a">Write guard</text>
+  <text x="492" y="292" text-anchor="middle" font-size="12.5" fill="#4a4a68">drafts go to src/ and tests/</text>
+  <text x="492" y="308" text-anchor="middle" font-size="12.5" fill="#d63031" font-weight="700">never to a lock or a hash</text>
+
+  <!-- vault -->
+  <g transform="translate(690,156)">
+    <rect x="-56" y="-58" width="112" height="118" rx="12" fill="#257de0" stroke="#2d2d4a" stroke-width="2.5"/>
+    <rect x="-44" y="-46" width="88" height="94" rx="7" fill="#5aa2f0" stroke="#2d2d4a" stroke-width="1.5"/>
+    <circle cx="0" cy="0" r="26" fill="#e8f1fd" stroke="#2d2d4a" stroke-width="2.5"/>
+    <path d="M0 -26 V-14 M0 26 V14 M-26 0 H-14 M26 0 H14 M-18 -18 L-10 -10 M18 18 L10 10 M-18 18 L-10 10 M18 -18 L10 -10" stroke="#2d2d4a" stroke-width="2.5" stroke-linecap="round"/>
+    <circle cx="0" cy="0" r="7" fill="#257de0" stroke="#2d2d4a" stroke-width="2"/>
+    <rect x="-64" y="-30" width="9" height="18" rx="3" fill="#2d2d4a"/><rect x="-64" y="14" width="9" height="18" rx="3" fill="#2d2d4a"/>
+  </g>
+  <text x="690" y="272" text-anchor="middle" font-size="16" font-weight="700" fill="#2d2d4a">kp26kit core</text>
+  <text x="690" y="292" text-anchor="middle" font-size="12.5" fill="#4a4a68">freeze · seeds · SHA-256</text>
+  <text x="690" y="308" text-anchor="middle" font-size="12.5" fill="#4a4a68">no AI, no network</text>
+
+  <!-- globe -->
+  <g transform="translate(872,156)">
+    <circle r="50" fill="#00b894" stroke="#2d2d4a" stroke-width="2.5"/>
+    <ellipse rx="22" ry="50" fill="none" stroke="#ffffff" stroke-width="2.2"/>
+    <path d="M-50 0 H50 M-43 -25 H43 M-43 25 H43" stroke="#ffffff" stroke-width="2.2"/>
+    <circle r="50" fill="none" stroke="#2d2d4a" stroke-width="2.5"/>
+  </g>
+  <text x="872" y="272" text-anchor="middle" font-size="16" font-weight="700" fill="#2d2d4a">The world</text>
+  <text x="872" y="292" text-anchor="middle" font-size="12.5" fill="#4a4a68">GitHub · OSF</text>
+  <text x="872" y="308" text-anchor="middle" font-size="12.5" fill="#4a4a68">Zenodo · ORCID</text>
+
+  <!-- arrows -->
+  <path d="M140 160 H226" stroke="#4a4a68" stroke-width="3" marker-end="url(#ar)"/>
+  <path d="M376 160 H432" stroke="#4a4a68" stroke-width="3" marker-end="url(#ar)"/>
+  <path d="M552 160 H622" stroke="#4a4a68" stroke-width="3" marker-end="url(#ar)"/>
+  <path d="M756 160 H812" stroke="#4a4a68" stroke-width="3" stroke-dasharray="7 6" marker-end="url(#ar)"/>
+  <text x="784" y="140" text-anchor="middle" font-size="11.5" font-weight="700" fill="#6c5ce7">your click</text>
+
+  <rect x="548" y="340" width="384" height="58" rx="12" fill="#ffffff" stroke="#d9def0" stroke-width="1.5"/>
+  <text x="740" y="364" text-anchor="middle" font-size="13" font-weight="700" fill="#2d2d4a">If the AI cannot be reached, the Wizard says so</text>
+  <text x="740" y="384" text-anchor="middle" font-size="12.5" fill="#4a4a68">and carries on in manual mode. It never fakes a success.</text>
+</svg>
