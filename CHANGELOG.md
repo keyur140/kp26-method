@@ -1,5 +1,35 @@
 # Changelog
 
+## 1.2.0 (2026-12-14)
+
+The KP26 Wizard and the Otla module. The four method documents (METHOD.md, ANY_PROJECT.md, SEED_STANDARD.md,
+CHECKLIST.md) are byte-identical to 1.1.0; the freeze is renewed because the toolkit under `src/` grew.
+
+- **`python -m kp26kit wizard`**, an optional layer that uses only the standard library (kp26kit still has no dependencies):
+  `init` (project layout, plan, working code, fixed proof-first tests, logs, citation, environment capture), `advise`
+  (read-only health check with next steps), `ask` (local knowledge base, BM25 keyword search), `build` (an AI model
+  drafts code; tests run; failures go back for up to three fixes), `audit`, `lock`, `otla`, `publish`, `config`.
+- **The AI cannot touch the truth engine.** AI output is saved only through a write guard (under `src/`, `tests/`,
+  `report/`, `notebooks/`); fixed rules refuse code that writes lock or checksum files, runs shell commands or deletes
+  files; tests are locked during fix rounds; the core modules never import the Wizard. Freezing and fingerprinting stay
+  in the core.
+- **No faked success.** With no model, no key, a rate limit or any failure, the Wizard prints
+  `[WIZARD ERROR: LLM unreachable. Falling back to local manual mode.]` with the reason and continues in manual mode.
+- **Data-leak screen.** A warning and a question before every cloud call; e-mail addresses, phone numbers, ID numbers,
+  card numbers, IP addresses and keys are removed from cloud prompts. Local models (Ollama) run with temperature 0,
+  top_k 1 and a fixed seed.
+- **AI log.** Every round is recorded in `logs/WIZARD_LOG.jsonl` with the SHA-256 of the prompt, the answer and each saved file.
+- **Guided publishing** for GitHub, OSF, Zenodo and ORCID: a read-only preflight, a byte-reproducible package with its
+  SHA-256, filled-in OSF registration text and Zenodo metadata, and step-by-step connection guides. Uploads need a token
+  in an environment variable and a typed confirmation, and create only private repositories and projects and draft deposits.
+- **Otla module** (`wizard otla`, `docs/OTLA.md`): turns a problem noticed by an ordinary person into a small
+  count-and-cost project, with the people affected asked first.
+- **Knowledge base:** cards for the method, seeds, checklist, publishing, ethics, Otla and the Wizard, plus the full
+  text of the author's three books (see NOTICE.md).
+- New documents `docs/WIZARD.md` and `docs/OTLA.md`, a wiki page, and 136 new tests that never touch the network.
+
+Not done in this version: the publishing calls are tested against stand-ins, not the live services.
+
 ## 1.1.0 (2026-12-11)
 
 Fixes from an outside technical review of v1.0.0.

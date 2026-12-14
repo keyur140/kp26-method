@@ -1,0 +1,100 @@
+"""Main analysis for a community project: count something the same way each time, then cost a response.
+
+Run a development check:     python src/main.py
+Run the confirmatory study:  python src/main.py --confirmatory     (refuses to start if the freeze is broken)
+
+Contract (checked by tests/test_known_answer.py, do not rename):
+  run(confirmatory=False) -> dict of named facts, written to results/facts.json (confirmatory)
+                             or results/dev/facts.json (development)
+  known_answer_check()    -> True only if planted counts give the answer worked out by hand
+  null_check()            -> True only if zero counts give zero need and zero cost
+
+Data (people fill these in; the code never invents them):
+  data/raw/counts.csv   columns  date,area,counter,count     one row per counting walk
+  data/raw/costs.json   {"units_per_one_per_day": number, "price_per_unit": number, "days": whole number}
+A development run uses made-up counts if the files are missing, and says so; a confirmatory run stops instead.
+"""
+import csv
+import json
+import random
+import statistics
+import sys
+from pathlib import Path
+
+from kp26kit import require_freeze, sub_seed
+from kp26kit.wizard.study import read_study
+
+ROOT = Path(__file__).resolve().parents[1]
+LOCK = "freeze/FREEZE.json"
+
+
+def load_counts(path):
+    with open(path, newline="", encoding="utf-8") as fh:
+        return [(row["area"], int(row["count"])) for row in csv.DictReader(fh)]
+
+
+def simulate_counts(seed, areas=("north", "south"), walks=4):
+    rng = random.Random(seed)
+    return [(a, rng.randint(5, 15)) for a in areas for _ in range(walks)]
+
+
+def analyse(counts, costs):
+    """Per area: the middle count over repeated walks. Total = sum of the middles. Low and high show the spread."""
+    areas = sorted({a for a, _ in counts})
+    per_area = {a: [c for x, c in counts if x == a] for a in areas}
+    middle = sum(statistics.median(v) for v in per_area.values())
+    low = sum(min(v) for v in per_area.values())
+    high = sum(max(v) for v in per_area.values())
+    per_day = costs["units_per_one_per_day"] * costs["price_per_unit"]
+    return {"areas": len(areas), "walks": len(counts), "count_middle": middle, "count_low": low, "count_high": high,
+            "days": costs["days"], "cost_per_day": middle * per_day, "cost_total": middle * per_day * costs["days"],
+            "cost_total_low": low * per_day * costs["days"], "cost_total_high": high * per_day * costs["days"]}
+
+
+def known_answer_check():
+    """Worked by hand: areas with middles 10 and 20, 0.5 units each a day at 4.0 a unit, 30 days -> 60 a day, 1800."""
+    facts = analyse([("x", 9), ("x", 10), ("x", 11), ("y", 20), ("y", 20), ("y", 26)],
+                    {"units_per_one_per_day": 0.5, "price_per_unit": 4.0, "days": 30})
+    return (facts["count_middle"] == 30 and facts["count_low"] == 29 and facts["count_high"] == 37
+            and facts["cost_per_day"] == 60.0 and facts["cost_total"] == 1800.0)
+
+
+def null_check():
+    facts = analyse([("x", 0), ("x", 0), ("y", 0)], {"units_per_one_per_day": 0.5, "price_per_unit": 4.0, "days": 30})
+    return facts["count_middle"] == 0 and facts["cost_total"] == 0 and facts["cost_total_high"] == 0
+
+
+def run(confirmatory=False):
+    study = read_study(ROOT / "study.yaml")
+    if confirmatory:
+        require_freeze(ROOT, LOCK)                      # stops here if any frozen file changed
+    master = study["master_seed"] if confirmatory else study["dev_seed"]
+    if master is None:
+        raise SystemExit("study.yaml has no master_seed yet: freeze the plan first (python -m kp26kit wizard lock)")
+    seeds = {"master": master, "simulate": sub_seed(master, "simulate")}
+    counts_file, costs_file = ROOT / "data" / "raw" / "counts.csv", ROOT / "data" / "raw" / "costs.json"
+    if counts_file.is_file() and costs_file.is_file():
+        counts, costs = load_counts(counts_file), json.loads(costs_file.read_text(encoding="utf-8"))
+        source = "data/raw/counts.csv + data/raw/costs.json"
+    elif confirmatory:
+        raise SystemExit("data/raw/counts.csv or data/raw/costs.json is missing: a confirmatory run never uses made-up data")
+    else:
+        counts = simulate_counts(seeds["simulate"])
+        costs = {"units_per_one_per_day": 1.0, "price_per_unit": 1.0, "days": 30}
+        source = "SIMULATED (development only)"
+    facts = analyse(counts, costs)
+    out = ROOT / "results" if confirmatory else ROOT / "results" / "dev"   # practice runs never overwrite the real result
+    out.mkdir(parents=True, exist_ok=True)
+    label = "CONFIRMATORY" if confirmatory else "EXPLORATORY"
+    (out / "facts.json").write_text(json.dumps(facts, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
+    (out / "seeds.json").write_text(json.dumps({"label": label, "data": source, "seeds": seeds}, indent=1, sort_keys=True) + "\n",
+                                    encoding="utf-8", newline="\n")
+    return facts
+
+
+if __name__ == "__main__":
+    confirm = "--confirmatory" in sys.argv[1:]
+    if not (known_answer_check() and null_check()):
+        raise SystemExit("PROOF FAILED: the known-answer or null check did not pass, so no result is reported")
+    result = run(confirm)
+    print(("CONFIRMATORY" if confirm else "EXPLORATORY (made-up counts, not a result)"), json.dumps(result, sort_keys=True))

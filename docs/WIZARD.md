@@ -1,0 +1,212 @@
+# The KP26 Wizard
+
+*Licence: CC BY-NC-ND 4.0, or a commercial licence. Author: KEYUR SHAILESHKUMAR PATEL, KP26 Research Lab (independent), ORCID 0009-0008-5261-043X.
+Conducted independently; not an official Brunel University London project.*
+
+The Wizard is an optional layer on top of `kp26kit`. It sets a project up, tells you what is missing, can let
+an AI model draft code for you, and walks you through publishing on GitHub, OSF, Zenodo and ORCID. It uses only
+Python's standard library, so `kp26kit` still has **zero dependencies**.
+
+**One rule shapes all of it: an AI model may draft; only the kp26kit core may verify.**
+
+```mermaid
+flowchart LR
+    P["🧑 Person<br/>idea, plan, every confirmation"]:::b
+    W["🧙 Wizard<br/>init · otla · ask · advise · build · audit · publish"]:::c
+    A["🤖 AI model (optional)<br/>Claude API or local Ollama<br/>drafts only"]:::d
+    G["🛡️ Write guard + fixed rules<br/>only src/ tests/ report/"]:::c
+    K["🔒 kp26kit core (no AI, no network)<br/>seeds · freeze · hashing · numcheck · report"]:::a
+    O["🌍 GitHub · OSF · Zenodo · ORCID<br/>private or draft until you click"]:::b
+    P --> W
+    W <--> A
+    A -- "text" --> G
+    G -- "saved code" --> K
+    W --> K
+    K -- "MATCHES_FREEZE, VERIFIED" --> W
+    W -- "after you type the service name" --> O
+    classDef a fill:#257de0,color:#fff,stroke:#257de0
+    classDef b fill:#6c5ce7,color:#fff,stroke:#6c5ce7
+    classDef c fill:#f47230,color:#fff,stroke:#f47230
+    classDef d fill:#636e72,color:#fff,stroke:#636e72
+```
+
+## Quick start (no AI needed)
+
+```bash
+pip install "git+https://github.com/keyur140/kp26-method"
+python -m kp26kit wizard init my-study --name "My study" --domain forecasting
+cd my-study
+python -m kp26kit wizard advise                 # what is missing and what to do next; changes nothing
+python -m unittest discover -s tests            # known-answer, null and same-seed checks
+python src/main.py                              # a practice run (EXPLORATORY, results/dev/)
+python -m kp26kit wizard lock                   # freeze PLAN.md, study.yaml, src/ and tests/
+python src/main.py --confirmatory               # the real run; refuses if anything frozen changed
+python -m kp26kit render report/REPORT.template.md results/facts.json results/REPORT.md
+python -m kp26kit sums .
+python -m kp26kit wizard publish                # checks, then prepares publish/ and the steps
+```
+
+## Commands
+
+| Command | What it does | Uses AI? |
+|---|---|---|
+| `wizard init [DIR] --name N --domain D` | Lays out the project: PLAN.md, study.yaml, working `src/main.py`, fixed proof-first tests, report template, the three logs, CITATION.cff, .zenodo.json, .gitignore, `env/ENVIRONMENT.json`. Never overwrites a file. Domains: `ai`, `forecasting`, `education`, `community`, `software`, `other`. | No |
+| `wizard otla "PROBLEM" [DIR]` | A community count-and-cost project. See [`OTLA.md`](OTLA.md). | Optional (ideas page) |
+| `wizard ask "QUESTION"` | Searches the knowledge base and shows the best passages with their sources. With a model, it answers from those passages. | Optional |
+| `wizard advise [--ai] [--strict]` | Read-only health check against the six habits: freeze status, checksums, seeds, report numbers, tests, logs, secrets, ORCID. Gives a next step for each finding. `--ai` adds a plain-language summary. | Optional |
+| `wizard build "IDEA" [--run]` | The model drafts `src/main.py` and one test file; fixed rules screen it; tests run; failures go back for up to three fixes. | Yes |
+| `wizard audit FILE` | Fixed safety rules on a code file, plus a model review if configured. | Optional |
+| `wizard lock [--date D]` | Freezes plan and code with `kp26kit.freeze`. Refuses a second freeze. | Never |
+| `wizard publish [--service S] [--upload S] [--sandbox]` | Preflight, then `publish/` (zip, SHA-256, OSF text, Zenodo metadata, steps). Uploads only when asked. | Never |
+| `wizard config [--provider P]` | Writes a starter `wizard_config.json` (no key inside) and git-ignores it. | No |
+
+`python -m kp26kit wizard "an idea in plain words"` is short for `wizard build`.
+
+## Choosing an AI model (or none)
+
+```bash
+python -m kp26kit wizard config --provider claude      # or: ollama, none
+export ANTHROPIC_API_KEY=...                            # the key lives in the environment, not in a file
+```
+
+`wizard_config.json`:
+
+```json
+{
+  "provider": "claude",
+  "model": "claude-opus-5-5",
+  "api_key_env": "ANTHROPIC_API_KEY",
+  "effort": "medium",
+  "local_url": "http://localhost:11434/api/generate",
+  "local_model": "llama3.1:8b",
+  "redact": true
+}
+```
+
+| Provider | Where text goes | Notes |
+|---|---|---|
+| `none` (default) | Nowhere | Manual, template-driven mode. Every command still works except the drafting in `build`. |
+| `ollama` | Your own machine | Temperature 0, top_k 1, fixed seed, as in MEWS. Use this for anything private. |
+| `claude` | Anthropic's cloud | The Messages API over HTTPS with `urllib`. A warning is shown and you are asked before each call. |
+
+For Claude, requests also ask the service to route to a fallback model if the first one declines
+(`"fallbacks": "default"`, a beta feature of the API). If your account rejects that with an HTTP 400, add
+`"fallbacks": null` to the config. Depth of reasoning is set with `"effort"` (`low`, `medium`, `high`).
+The Claude connection is tested here against a stand-in, not the live service.
+
+The config file is added to `.gitignore`. A key written in the file still works, but `advise` warns about it and
+`publish` refuses while any file in the project contains something that looks like a key.
+
+## The three traps, and how the code avoids them
+
+### Trap 1: blind trust (the AI must not touch the truth engine)
+
+- AI output is saved only through `guard.safe_write()`, and only under `src/`, `tests/`, `report/` or `notebooks/`.
+  It refuses `freeze/`, `FREEZE.json`, `LOCK.json`, `SHA256SUMS*`, `.git/`, `.github/`, `publish/`,
+  `wizard_config.json`, the Wizard's log, and any path that leaves the project.
+- `guard.rule_audit()` reads the code with fixed rules. Code that writes to a lock or checksum file, calls
+  `freeze()` or `write_sums()`, runs shell commands, runs text as code or deletes files is **refused and not saved**.
+  Network use, paths outside the project, typed seeds, unseeded randomness and clock use are warnings.
+- In `build`, the model may write exactly two files: `src/main.py`, and `tests/test_wizard_idea.py` in the first
+  round only. `tests/test_known_answer.py` is fixed. In fix rounds the tests are locked, so a model cannot pass
+  by weakening them.
+- You are asked before any AI-written code runs. `build` refuses to touch a frozen project.
+- The core modules never import the Wizard or the network. A test checks this.
+
+### Trap 2: silent failure (never fake a success)
+
+If the model is not configured, has no key, cannot be reached, is rate-limited (429) or overloaded (529),
+declines, is cut off or answers with nothing, you see:
+
+```
+[WIZARD ERROR: LLM unreachable. Falling back to local manual mode.]
+  reason: HTTP 529: the AI service is overloaded; try again later
+```
+
+followed by the manual steps. `build` ends with a line such as
+`RESULT: mode=ai, rounds=2, tests=passed, verified=yes`. `verified` is `yes` only when AI-written code was saved
+**and** its tests ran **and** passed. Code that was saved but not run is reported as not verified. Zero tests
+is not a pass.
+
+### Trap 3: the data leak
+
+- Before a cloud call the Wizard prints a warning and asks. With no terminal to ask in, the answer is no.
+- Cloud prompts are screened: e-mail addresses, phone numbers, long ID numbers, card numbers, IP addresses and
+  API keys are replaced with placeholders, and the count of each is logged.
+- **Honest limit:** this is a pattern screen, not encryption. A model must read what it is sent, so nothing sent
+  to it can be encrypted from it, and names or free-text stories are not reliably caught. Do not paste raw,
+  sensitive data. For private material, use `ollama`.
+- `advise` sends the model only the list of findings, never project files.
+
+## The self-healing loop
+
+```mermaid
+flowchart TB
+    I["idea + PLAN.md + best knowledge passages"] --> M["model drafts src/main.py"]
+    M --> R{"fixed rules"}
+    R -- "BLOCK" --> X["not saved; reason sent back"] --> M
+    R -- "ok" --> S["safe_write (hash by the core)"]
+    S --> Q{"you allow running it?"}
+    Q -- "no" --> N["saved, NOT verified"]
+    Q -- "yes" --> T{"tests"}
+    T -- "pass" --> OK["verified = yes<br/>now read it, audit it, lock it"]
+    T -- "fail (up to 3 fixes)" --> M
+    T -- "still failing" --> F["verified = NO; original kept in wizard_drafts/"]
+```
+
+Every round is appended to `logs/WIZARD_LOG.jsonl`: the round, provider and model, the SHA-256 of the exact
+prompt and of the answer, the SHA-256 of each file saved, what was redacted, and the test outcome. The full
+prompt and answer are kept in `logs/wizard/`. Keep the log in the repository and say in your report that a model
+drafted code.
+
+**Passing tests means the code runs and meets its own checks. It does not mean the idea is right.** Read the
+code before you freeze it.
+
+## The knowledge base
+
+`wizard ask` searches Markdown and text files with BM25 keyword ranking, offline and deterministically:
+
+1. cards shipped with kp26kit (`src/kp26kit/wizard/knowledge/`): the method, seeds, checklist, publishing,
+   ethics, Otla, the Wizard's own rules, and practices from MEWS, Vidya Open and the Regional Opportunity Finder;
+2. the author's three books in full (`knowledge/books/`): *Wisdom for Living True*, *Sanatana Dharma: The Eternal
+   Path* and *The Universal Ethical Charter for Artificial Intelligence*;
+3. your project's own `knowledge/` folder;
+4. `~/.kp26kit/knowledge/`, which is private to your machine.
+
+The same passages are put into AI prompts so that the model answers from the lab's texts and names its source.
+Keyword search finds passages that share words with the question; it does not understand meaning, so try the
+words the text would use.
+
+## Publishing
+
+`wizard publish` never uploads by itself. It runs a preflight (frozen and matching, checksums verified, nothing
+left to fix in `advise`), then writes `publish/`:
+
+- `<name>-v<version>.zip`, byte-reproducible, and its `.sha256`;
+- `OSF_REGISTRATION.md`, with the lock's Merkle root, the package SHA-256 and the seeds filled in;
+- `zenodo_metadata.json`;
+- `PUBLISHING_STEPS.md`: how to connect each service, and in which order.
+
+| Service | `--upload` does | What stays your click |
+|---|---|---|
+| GitHub (`GITHUB_TOKEN`) | Creates an empty **private** repository and prints the git commands | Pushing, and making it public |
+| OSF (`OSF_TOKEN`) | Creates a **private** project, uploads the zip and `.sha256` | The registration, which is permanent |
+| Zenodo (`ZENODO_TOKEN`, or `--sandbox` with `ZENODO_SANDBOX_TOKEN`) | Creates a **draft** deposit with files and metadata | Pressing Publish: a DOI is permanent |
+| ORCID | Checks the iD's check character and where it is written in the project | Linking DataCite in ORCID so DOIs arrive by themselves |
+
+An upload needs three things: a passing preflight, a token in an environment variable (never read from a file),
+and you typing the service's name when asked. `python -m kp26kit wizard publish --service zenodo` prints the
+connection steps for one service.
+
+The API calls follow each service's published REST interface as of December 2026 and are tested here against
+stand-ins, not against the live services. Try Zenodo's sandbox first, and tell us if a service has changed.
+
+## Honest limits
+
+- The Wizard makes the method easier to follow. It does not make a study correct, important or ethical.
+- The fixed rules and the write guard are screens for plain mistakes, not a sandbox. Run AI-written code only
+  where it can do no harm.
+- The redaction screen misses names and free text.
+- The self-healing loop can produce code that passes its tests and is still wrong.
+- The publishing calls have not been exercised against the live services from this repository.
+- No one outside the lab has yet used the Wizard end to end. Reports of what breaks are welcome in the issues.

@@ -19,6 +19,8 @@
   precache OUT FILE... [--root R] [--base-url U]   write a fingerprinted offline precache manifest
   release  OUT VERSION FILE... [--root R]   write an offline-app release manifest (files, digest)
   check-release MANIFEST [--root R]     check an update before switching to it (exit 1 on any problem)
+  wizard   COMMAND ...                  the optional KP26 Wizard: init, otla, ask, advise, build, audit, lock,
+                                        publish, config (python -m kp26kit wizard --help)
 """
 from __future__ import annotations
 
@@ -41,6 +43,11 @@ def _master(text: str) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
+    args = sys.argv[1:] if argv is None else list(argv)
+    if args and args[0] == "wizard":
+        # Imported only here: the core commands below never load the Wizard, an AI client or the network.
+        from .wizard.cli import main as wizard_main
+        return wizard_main(args[1:])
     ap = argparse.ArgumentParser(prog="kp26kit", description="Reference toolkit for the KP26 Method.")
     ap.add_argument("--version", action="version", version=f"kp26kit {__version__}")
     sub = ap.add_subparsers(dest="cmd", required=True)

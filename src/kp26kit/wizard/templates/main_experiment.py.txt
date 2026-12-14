@@ -1,0 +1,110 @@
+"""Main analysis: is the outcome different between two groups?
+
+Run a development check:     python src/main.py
+Run the confirmatory study:  python src/main.py --confirmatory     (refuses to start if the freeze is broken)
+
+Contract (checked by tests/test_known_answer.py, do not rename):
+  run(confirmatory=False) -> dict of named facts, written to results/facts.json (confirmatory)
+                             or results/dev/facts.json (development)
+  known_answer_check()    -> True only if a planted difference is found
+  null_check()            -> True only if nothing is found when nothing is there
+
+Data: data/raw/data.csv with the columns  group,value  (two group names). A development run simulates
+data if the file is missing, and says so; a confirmatory run stops instead.
+"""
+import csv
+import json
+import random
+import statistics
+import sys
+from pathlib import Path
+
+from kp26kit import require_freeze, sub_seed
+from kp26kit.wizard.study import read_study
+
+ROOT = Path(__file__).resolve().parents[1]
+LOCK = "freeze/FREEZE.json"
+PERMUTATIONS = 2000
+ALPHA = 0.05
+
+
+def simulate(effect, n, seed):
+    """Two groups of n values; group "b" is shifted by `effect` standard deviations."""
+    rng = random.Random(seed)
+    return ([("a", rng.gauss(0.0, 1.0)) for _ in range(n)] +
+            [("b", rng.gauss(effect, 1.0)) for _ in range(n)])
+
+
+def load(path):
+    with open(path, newline="", encoding="utf-8") as fh:
+        return [(row["group"], float(row["value"])) for row in csv.DictReader(fh)]
+
+
+def analyse(rows, seed):
+    """Difference in means (second group minus first, in name order) with a seeded permutation test."""
+    names = sorted({g for g, _ in rows})
+    if len(names) != 2:
+        raise ValueError(f"expected exactly two groups, found {names}")
+    a = [v for g, v in rows if g == names[0]]
+    b = [v for g, v in rows if g == names[1]]
+    observed = statistics.fmean(b) - statistics.fmean(a)
+    rng = random.Random(seed)
+    values = a + b
+    extreme = 0
+    for _ in range(PERMUTATIONS):
+        rng.shuffle(values)
+        diff = statistics.fmean(values[len(a):]) - statistics.fmean(values[:len(a)])
+        extreme += abs(diff) >= abs(observed)
+    p_value = (extreme + 1) / (PERMUTATIONS + 1)
+    return {"n_first": len(a), "n_second": len(b), "difference": observed, "p_value": p_value,
+            "supported": int(p_value < ALPHA)}
+
+
+def known_answer_check():
+    """A large planted difference (1.0 SD, 200 per group) must be found, with the right size and sign."""
+    seed = sub_seed(read_study(ROOT / "study.yaml")["dev_seed"], "known-answer")
+    facts = analyse(simulate(1.0, 200, seed), seed)
+    return facts["supported"] == 1 and 0.7 < facts["difference"] < 1.3
+
+
+def null_check():
+    """With no difference planted, the test must stay quiet in at least 17 of 20 seeded repeats."""
+    dev = read_study(ROOT / "study.yaml")["dev_seed"]
+    quiet = 0
+    for k in range(20):
+        seed = sub_seed(dev, "null", k)
+        quiet += analyse(simulate(0.0, 100, seed), seed)["supported"] == 0
+    return quiet >= 17
+
+
+def run(confirmatory=False):
+    study = read_study(ROOT / "study.yaml")
+    if confirmatory:
+        require_freeze(ROOT, LOCK)                      # stops here if any frozen file changed
+    master = study["master_seed"] if confirmatory else study["dev_seed"]
+    if master is None:
+        raise SystemExit("study.yaml has no master_seed yet: freeze the plan first (python -m kp26kit wizard lock)")
+    seeds = {"master": master, "analysis": sub_seed(master, "analysis"), "simulate": sub_seed(master, "simulate")}
+    data_file = ROOT / "data" / "raw" / "data.csv"
+    if data_file.is_file():
+        rows, source = load(data_file), "data/raw/data.csv"
+    elif confirmatory:
+        raise SystemExit("no data/raw/data.csv: a confirmatory run never uses simulated data")
+    else:
+        rows, source = simulate(0.5, 100, seeds["simulate"]), "SIMULATED (development only)"
+    facts = analyse(rows, seeds["analysis"])
+    out = ROOT / "results" if confirmatory else ROOT / "results" / "dev"   # practice runs never overwrite the real result
+    out.mkdir(parents=True, exist_ok=True)
+    label = "CONFIRMATORY" if confirmatory else "EXPLORATORY"
+    (out / "facts.json").write_text(json.dumps(facts, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
+    (out / "seeds.json").write_text(json.dumps({"label": label, "data": source, "seeds": seeds}, indent=1, sort_keys=True) + "\n",
+                                    encoding="utf-8", newline="\n")
+    return facts
+
+
+if __name__ == "__main__":
+    confirm = "--confirmatory" in sys.argv[1:]
+    if not (known_answer_check() and null_check()):
+        raise SystemExit("PROOF FAILED: the known-answer or null check did not pass, so no result is reported")
+    result = run(confirm)
+    print(("CONFIRMATORY" if confirm else "EXPLORATORY (development seed, not a result)"), json.dumps(result, sort_keys=True))

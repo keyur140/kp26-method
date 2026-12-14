@@ -1,0 +1,10 @@
+A read-only health check of a KP26 project produced the findings below. Nothing has been changed.
+
+FINDINGS
+$findings
+
+REFERENCE PASSAGES
+$knowledge
+
+Explain, in plain words for someone new to research, what the three most important next steps are and why, in order.
+Do not invent findings that are not listed. Do not state any number that is not in the findings. Do not offer to fix or change files.
