@@ -17,12 +17,13 @@ a fixed issue stays, marked fixed, with the version that fixed it. New problems 
 
 | # | Since | Status | Issue | What it means for you |
 |---|---|---|---|---|
-| M1 | 1.0.0 | 🔴 Open | No KP26 study has yet been rerun end to end by someone outside the lab. | The method makes claims checkable; an outside check has not happened yet. This is the top priority. |
+| M1 | 1.0.0 | 🔴 Open | No KP26 study has yet been rerun end to end by someone outside the lab. | The method makes claims checkable; an outside check has not happened yet. This is the top priority. From 1.2.3 a one-page procedure for doing it is in [`docs/OUTSIDE_RERUN.md`](docs/OUTSIDE_RERUN.md). |
 | M2 | 1.0.0 | 🟡 Limit | The method makes claims checkable, not true. Fingerprints prove sameness, not correctness. | A frozen, verified study can still be wrong. |
 | M3 | 1.0.0 | 🟡 Limit | A lock file cannot vouch for itself. | Always compare the lock's Merkle root with an outside record (OSF, Zenodo, signed attestation). |
 | M4 | 1.0.0 | 🟡 Limit | A seed fixes the derivation, not the whole run. | Other library versions, hardware or model builds can give different numbers. Pin versions and collect reruns. |
 | M5 | 1.0.0 | 🔴 Open | The CI job and badge that would score a project against the 20-item checklist are planned, not built. | The checklist is filled in by hand for now. |
-| M6 | 1.2.0 | 🔴 Open | The OSF registration covers v1.0.0 only. v1.1.0 to v1.2.2 are not yet registered or linked as updates. | Cite v1.0.0 for the registered text; later versions are anchored by GitHub releases, Zenodo and signed attestations. |
+| M6 | 1.2.0 | 🔴 Open | The OSF registration covers v1.0.0 only. v1.1.0 to v1.2.3 are not yet registered or linked as updates. | Cite v1.0.0 for the registered text; later versions are anchored by GitHub releases, Zenodo and signed attestations. |
+| M7 | 1.2.3 | 🟡 Limit | `docs/GANATRI.md` links the method to the Gujarati habit of *ganatri* and to older Indian practices of counting and checking. It is the author's account plus published history. | It gives credit and context. It is not evidence that the method works, and it claims no descent from the texts it cites. |
 
 ## kp26kit core
 
@@ -37,8 +38,12 @@ a fixed issue stays, marked fixed, with the version that fixed it. New problems 
 | K7 | 1.2.2 | 🟡 Limit | The Hello World app is not signed. Someone who can replace every file on the server, the release list included, can serve a different app that checks out against its own list. | The app's in-browser check proves the files match the list, not who wrote the list. Compare `version.json` with the copy in the repository or the release. |
 | K8 | 1.2.2 | 🟡 Limit | The browser checks of the Hello World app (offline use, in-browser file check, refused update) were run by hand with a script on Chromium on 2026-12-14, not in CI and not on Safari or Firefox. | The Python side of the same rule (`check_release`) runs in CI. Other browsers may behave differently. |
 | K9 | 1.2.2 | 🟡 Limit | The 34 attacks in the Hello World evaluation were chosen by the author and an AI assistant. | It is a self-test, not an outside review. It shows what the checks do on the cases tried, not that no other attack works. |
+| K10 | 1.1.0 | 🟢 Fixed in 1.2.3 | `precache_manifest` (the file list of an offline app) still computed its Merkle root with the older rule `kp26-v1`, which does not bind file names. Found by a read-only review by another AI model, which the author asked for. | It now uses rule `kp26-v2`, like a freeze, and says so in a `merkle_rule` field. The root of an existing list changes when it is rebuilt; the `{url, revision}` entries do not. |
+| K11 | 1.0.0 | 🟢 Fixed in 1.2.3 | ANY_PROJECT.md and the wiki showed `release app/version.json ... --root app` and `precache dist/precache.json ... --root dist`. The output name is read inside `--root`, so these wrote to `app/app/` and `dist/dist/` or failed. | The documents now show `version.json` and `precache.json`. The code did not change; a test runs the documented commands. |
 
 ## The Wizard (new in 1.2.0)
+
+*Numbering note (1.2.3): in 1.2.2 the ids W7 to W10 were given twice. The four 1.2.2 rows are now W12 to W15; the 1.2.0 rows keep W7 to W10 and W11 is unchanged.*
 
 | # | Since | Status | Issue | What it means for you |
 |---|---|---|---|---|
@@ -48,15 +53,15 @@ a fixed issue stays, marked fixed, with the version that fixed it. New problems 
 | W4 | 1.2.0 | 🟡 Limit | The redaction of cloud prompts is a pattern screen, not encryption. Names and free text are not reliably caught. | Do not paste raw, sensitive data. Use a local model for private material. |
 | W5 | 1.2.0 | 🟡 Limit | Passing tests after the self-healing loop shows the code runs and meets its own checks, not that the idea is right. | A person must read the code before freezing it. |
 | W6 | 1.2.0 | 🟡 Limit | `wizard ask` uses keyword search (BM25), not meaning. | Ask with the words the text would use. |
-| W7 | 1.2.2 | 🟡 Limit | The pre-commit check can be skipped with `git commit --no-verify`, and it only runs where someone installed it. | It is a reminder on your own machine, not a control. CI still decides. |
-| W8 | 1.2.2 | 🟡 Limit | The run log is chained and flags a changed model, prompt or setting, but it is a local file. Someone who rewrites the whole file leaves no trace in it. | Fingerprint or freeze `logs/` with the rest of the project if the record matters. A cloud provider can also change a model behind the same name; the log records the name the service reported, nothing deeper. |
-| W9 | 1.2.2 | 🟡 Limit | `wizard wisdom` finds sayings in the books by their layout (109 found). A saying printed in an unusual layout is not found. | The command quotes only text that is in the books, word for word; it does not show all of it. |
-| W10 | 1.2.2 | 🟡 Limit | The advisory board is fixed rules sorted into six seats. No model and no person sits on it. | It asks the standard questions. It is not peer review. |
-| W11 | 1.2.2 | 🟡 Limit | AI-written code that empties or rewrites a test with ordinary file calls passes the code screen. Found by the Hello World evaluation. | The write guard limits where the AI's own output files go, not what its code does when run (see S8). Freeze `tests/` and read the diff. |
 | W7 | 1.2.0 | 🔴 Open | The books in the knowledge base are plain text taken from the printed layout: line breaks, page numbers and some joined words remain, and illustrations are missing. | Quoted passages can look uneven. The published editions are the reference. |
 | W8 | 1.2.0 | 🔴 Open | `study.yaml` is read by a small built-in reader that accepts only flat `key: value` lines and simple lists. | Nested YAML is refused with an error instead of being guessed at. |
 | W9 | 1.2.0 | 🔴 Open | The request to Claude asks for server-side fallbacks, a beta feature of the API. | If your account rejects it (HTTP 400), set `"fallbacks": null` in `wizard_config.json`. |
 | W10 | 1.2.0 | 🔴 Open | The Wizard's messages and templates are in English only. | Gujarati and Hindi are wanted for the Otla module; not built. |
+| W11 | 1.2.2 | 🟡 Limit | AI-written code that empties or rewrites a test with ordinary file calls passes the code screen. Found by the Hello World evaluation. | The write guard limits where the AI's own output files go, not what its code does when run (see S8). Freeze `tests/` and read the diff. |
+| W12 | 1.2.2 | 🟡 Limit | The pre-commit check can be skipped with `git commit --no-verify`, and it only runs where someone installed it. | It is a reminder on your own machine, not a control. CI still decides. |
+| W13 | 1.2.2 | 🟡 Limit | The run log is chained and flags a changed model, prompt or setting, but it is a local file. Someone who rewrites the whole file leaves no trace in it. | Fingerprint or freeze `logs/` with the rest of the project if the record matters. A cloud provider can also change a model behind the same name; the log records the name the service reported, nothing deeper. |
+| W14 | 1.2.2 | 🟡 Limit | `wizard wisdom` finds sayings in the books by their layout (109 found). A saying printed in an unusual layout is not found. | The command quotes only text that is in the books, word for word; it does not show all of it. |
+| W15 | 1.2.2 | 🟡 Limit | The advisory board is fixed rules sorted into six seats. No model and no person sits on it. | It asks the standard questions. It is not peer review. |
 
 ## The Otla module (new in 1.2.0)
 
