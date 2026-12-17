@@ -191,6 +191,32 @@ def test_precache_manifest_changes_only_with_bytes(tmp_path):
     assert m2["merkle_root"] != m1["merkle_root"]
 
 
+def test_precache_manifest_root_binds_file_names(tmp_path):
+    """1.2.3: the root is rule kp26-v2, so two files that swap contents no longer give the same root."""
+    from kp26kit import merkle_root_paths, precache_manifest
+    (tmp_path / "a.js").write_text("one")
+    (tmp_path / "b.js").write_text("two")
+    m1 = precache_manifest(tmp_path, ["a.js", "b.js"])
+    assert m1["merkle_rule"] == "kp26-v2"
+    assert m1["merkle_root"] == merkle_root_paths({"a.js": sha256_bytes(b"one"), "b.js": sha256_bytes(b"two")})
+    (tmp_path / "a.js").write_text("two")
+    (tmp_path / "b.js").write_text("one")
+    m2 = precache_manifest(tmp_path, ["a.js", "b.js"])
+    assert sorted(e["revision"] for e in m2["entries"]) == sorted(e["revision"] for e in m1["entries"])
+    assert m2["merkle_root"] != m1["merkle_root"]
+
+
+def test_cli_out_is_relative_to_root(tmp_path):
+    """The commands shown in ANY_PROJECT.md: OUT is a name inside --root, not a path that repeats the root."""
+    app = tmp_path / "app"
+    app.mkdir()
+    (app / "index.html").write_text("<h1>hi</h1>")
+    assert main(["release", "version.json", "0.2.0", "index.html", "--root", str(app)]) == 0
+    assert (app / "version.json").is_file()
+    assert main(["precache", "precache.json", "index.html", "--root", str(app)]) == 0
+    assert (app / "precache.json").is_file()
+
+
 def test_cli_web(tmp_path, capsys):
     (tmp_path / "sw.js").write_text("self")
     assert main(["sri", str(tmp_path / "sw.js")]) == 0

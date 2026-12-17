@@ -1,10 +1,10 @@
 {
   "files": {
-    "ANY_PROJECT.md": "10155a94eb4c18b8b413f424873e891a2dfd5bcc1c6e8e328aab3908ddf52e99",
+    "ANY_PROJECT.md": "8c727d4704fea34e35e7c839ebe8b58e0671c94aee62959433459cd93d0ea033",
     "CHECKLIST.md": "2756aa6516ca379d54b70b8bb3a3d85f4d3465bd822087a151b5dd4dcf825090",
     "METHOD.md": "2abc0f060bed0bbcf170551c1f68aed6fff5cac14ca53a5fa1e58f1cd7cc50e1",
     "SEED_STANDARD.md": "ba9d0d9a44f5f4c67b151957b2093e395d15d0b8699dc82168586fc68fcd6d38",
-    "src/kp26kit/__init__.py": "b6e66e245e772fd1be3bffde1ed79f09a18fbe96b8dce71cb81ad9ff52ee4fad",
+    "src/kp26kit/__init__.py": "a8a3a482b45e724f9de65b5e0dc326c3c3112582ac4c9f475fc38b937f31a5a2",
     "src/kp26kit/__main__.py": "817b1f1ebc51b2c1e3f3fa34e09bc7923d2154bdabb029b44e41a8b4d7d67c5f",
     "src/kp26kit/freeze.py": "e2dc77594d388aae41410234c3705c16cdae312edc6b373cec013016c179249f",
     "src/kp26kit/guards.py": "80612576182d0908acae85db2ac90dcfaa55d3d58cc82943eb264a20bfee40d2",
@@ -13,7 +13,7 @@
     "src/kp26kit/paths.py": "2497b2093e28355f3ce73feb7c310aaf9b184b2e97168ee1588ad0770982fb17",
     "src/kp26kit/report.py": "e57b86e68a19d28ef5b308c7d4aa197ee2a73ab253bca88ba9bba6b3b009e587",
     "src/kp26kit/seeds.py": "5b76c5342c3480ca22a0bf7ef4c0e0a38e43ad045aef075d8b1e23cad63448c0",
-    "src/kp26kit/web.py": "e7d97efeb8ff86cf84680630115b9973d91d944192bfb016ef70b1680141c326",
+    "src/kp26kit/web.py": "4dc4bb27d64bb546078130859af61f9d11f73b62a9fa92bc18e8eba54f1c151c",
     "src/kp26kit/wizard/__init__.py": "a6912b7cf52d6aa8d5661cc14f6ac78aa14c7d04d9d85c10e68e8eb7861fc678",
     "src/kp26kit/wizard/advise.py": "1fb20d2729f17af9bf09b675fe07da6d0d987ed9a25c7469bea2c05223314264",
     "src/kp26kit/wizard/build.py": "fb797113ff9398af7a39a83c9529af4e7a81a8f26f36d731be980867df9a4cf5",
@@ -55,11 +55,11 @@
     "src/kp26kit/wizard/templates/test_known_answer.py.txt": "cb2abddee8e0c553a8239f6537a08476aa1bda9d0fbb79c40250b97cdcb8442a",
     "src/kp26kit/wizard/wisdom.py": "1b37e94819dea39045e8ac71583c5a7839afdb0150a0d481e8e268f18c28ab01"
   },
-  "frozen_on": "2026-12-14",
+  "frozen_on": "2026-12-17",
   "kp26kit_lock": 2,
-  "label": "KP26 Method v1.2.2",
-  "master_seed": 20261214,
-  "merkle_root": "f88ea7b6d416df2ea42c2b3822f4853770048449908d2c7f5ac3d762e18657cc",
+  "label": "KP26 Method v1.2.3",
+  "master_seed": 20261217,
+  "merkle_root": "a220a24b4a9a9f727f13d4a399a84d6b2f54a7c3ff69bec80692d2c38766ba5d",
   "merkle_rule": "kp26-v2",
   "watch": [
     "src/*"

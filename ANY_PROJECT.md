@@ -155,9 +155,9 @@ flowchart TB
 update before an app would switch to it:
 
 ```bash
-python -m kp26kit release app/version.json 0.2.0 index.html app.js styles.css packs/maths.json --root app
+python -m kp26kit release version.json 0.2.0 index.html app.js styles.css packs/maths.json --root app
 python -m kp26kit check-release version.json --root staged/      # SAFE TO SWITCH, or KEEP THE OLD VERSION
-python -m kp26kit precache dist/precache.json index.html app.js --root dist   # {url, revision} list for Workbox
+python -m kp26kit precache precache.json index.html app.js --root dist   # {url, revision} list for Workbox
 python -m kp26kit sri dist/app.js                                 # sha384-... for <script integrity="...">
 ```
 

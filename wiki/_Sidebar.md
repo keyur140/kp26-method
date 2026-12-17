@@ -9,6 +9,8 @@
 - [[kp26kit reference]]
 - [[The Wizard]]
 - [[The Otla]]
+- [[Ganatri]]
+- [[Rerun it yourself]]
 - [[Projects using the method]]
 - [[Licence and commercial use]]
 - [[How to cite]]

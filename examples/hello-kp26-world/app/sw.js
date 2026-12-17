@@ -38,7 +38,8 @@ const RELEASE = {
       "url": "./style.css"
     }
   ],
-  "merkle_root": "fadf201d32e245d3c69e35fca422b934cae3a2431216e1a8d3b1b220dc94c1d2"
+  "merkle_root": "2891d2649f8c4464cc058ab744f48c6b51312bc19e366bf7591759dea19e752c",
+  "merkle_rule": "kp26-v2"
 };
 const CACHE = "hello-kp26-" + RELEASE.merkle_root;
 

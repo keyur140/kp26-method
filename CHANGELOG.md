@@ -1,5 +1,34 @@
 # Changelog
 
+## 1.2.3 (2026-12-17): one Merkle rule everywhere, two corrected commands, and where the habits come from
+
+Small fixes found by reading, plus two documents. No breaking change to any command.
+
+**Fixed**
+- **K10:** `precache_manifest` (the `{url, revision}` file list of an offline app) computed its Merkle root with
+  the older digest-only rule `kp26-v1`. It now uses the path-bound rule `kp26-v2`, the same as a freeze, and
+  records `"merkle_rule": "kp26-v2"`. The entries do not change; the root of a rebuilt list does. The Hello
+  World app was rebuilt, so its service worker and release list have new fingerprints.
+- **K11:** ANY_PROJECT.md and the wiki showed `release app/version.json ... --root app` and
+  `precache dist/precache.json ... --root dist`. The output name is read inside `--root`, so the examples wrote
+  to the wrong folder or failed. They now show `version.json` and `precache.json`. A test runs both commands.
+- **ISSUES.md:** the ids W7 to W10 were used twice in 1.2.2. The 1.2.2 rows are now W12 to W15.
+
+**Method text**
+- ANY_PROJECT.md changed in two command lines (K11), so the freeze is renewed for 1.2.3. METHOD.md,
+  SEED_STANDARD.md and CHECKLIST.md are byte-identical to 1.1.0.
+
+**Documents**
+- `docs/GANATRI.md`: where the six habits come from. The everyday Gujarati habit of *ganatri* (reckoning before
+  acting), the author's account quoted from two books, the published history of Gujarat's ledgers, the hundi and
+  shared village accounts, and older Indian practices of counting and checking, with 19 references. It states
+  that a tradition is not evidence that a method works. A test checks every quotation against the books.
+- `docs/OUTSIDE_RERUN.md`: one page for a person outside the lab to rerun the smallest study and report the
+  result, passed or failed (ISSUES.md M1).
+- `ISSUES.md`: K10, K11, M7.
+
+**Tests:** 5 new (324 in total): two in `tests/test_kp26kit.py` and three in `tests/test_v123.py`.
+
 ## 1.2.2 (2026-12-14): Hello World with evidence, and the pieces that were still missing
 
 Six things asked for earlier and not yet built, plus an evaluation that attacks the method's own example. The four

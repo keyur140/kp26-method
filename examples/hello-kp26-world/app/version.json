@@ -1,5 +1,5 @@
 {
-  "digest": "15b6e43f554ccfbafe3d73ec4069feeaf448e697742f6c49ce0b4a7d630d3231",
+  "digest": "8f6592d94dc62ab198d61d50db3d04961de68ea40bddf3ca9abb5cc2c74e8e36",
   "files": {
     "app.js": "5af46fd4bfbc761c1ed40883c6760b97860908542a98415027b5b96e5f988052",
     "facts.json": "4869cbb2a5f0e51cf7942612a5dccb6c147fa8d90767d5e91abc0f63f4591509",
@@ -9,7 +9,7 @@
     "index.html": "393240100cdf06b213432d566c6869159d026812c95182425fcf6f4a9e43b847",
     "manifest.webmanifest": "cf54199071a80ff18eb1f5d25a8a685eb51ef0aeb706c7bdb4ca14de72a2ff3c",
     "style.css": "1a809b252f55f42d036fde232ec3c2b95f1c5eab7286aa8b13d75281e2a909db",
-    "sw.js": "5996aa9fc021034b0e05dc7047ef200f6fa7a67d12f072600d5ac1b196ee6933"
+    "sw.js": "595af5519e047fc626ab63686731fea8bcea96b581439ab5cb9019a2555a1925"
   },
-  "version": "1.0.0+15b6e43f554c"
+  "version": "1.0.0+8f6592d94dc6"
 }
