@@ -10,6 +10,7 @@ Machine-readable: [CITATION.cff](https://github.com/keyur140/kp26-method/blob/ma
 
 | Version | Zenodo DOI |
 |---|---|
+| v1.2.3 | [10.5281/zenodo.25331502](https://doi.org/10.5281/zenodo.25331502) |
 | v1.2.2 | [10.5281/zenodo.25199054](https://doi.org/10.5281/zenodo.25199054) |
 | v1.2.1 | [10.5281/zenodo.25186407](https://doi.org/10.5281/zenodo.25186407) |
 | v1.2.0 | [10.5281/zenodo.25177589](https://doi.org/10.5281/zenodo.25177589) |
