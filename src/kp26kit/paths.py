@@ -17,16 +17,22 @@ safe_path(root, name)  safe_name, and the file it leads to (after following symb
                        inside the project: packaging uses this, so a package holds only real files.
 is_sha256(text)        True for exactly 64 lower-case hexadecimal characters.
 
+On Windows, safe_name also refuses names that Windows reads as something else: a device (CON, NUL, COM1), a part
+ending in a dot or a space (Windows drops it), and any ":" (a hidden second stream of another file).
+
 Honest limit: these checks look at the path at one moment. A program that can swap a file for a link between
 the check and the read (a race) is not stopped here; run kp26kit on folders that other programs are not rewriting.
 """
 from __future__ import annotations
 
+import os
 import re
 from pathlib import Path
 
 _SHA256 = re.compile(r"[0-9a-f]{64}")
 _CONTROL = re.compile(r"[\x00-\x1f\x7f]")
+_ON_WINDOWS = os.name == "nt"
+_DEVICE = re.compile(r"(?:con|prn|aux|nul|com[1-9¹²³]|lpt[1-9¹²³])(?:\..*)?", re.I)
 
 
 class UnsafePath(ValueError):
@@ -49,6 +55,8 @@ def safe_name(name: object) -> str:
     parts = name.split("/")
     if any(p in ("", ".", "..") for p in parts):
         raise UnsafePath(f"path is not in plain form (.., . or an empty part): {name!r}")
+    if _ON_WINDOWS and any(":" in p or p[-1] in ". " or _DEVICE.fullmatch(p) for p in parts):
+        raise UnsafePath(f"Windows would read this name as something else: {name!r}")
     return name
 
 

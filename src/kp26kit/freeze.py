@@ -25,7 +25,9 @@ version 1 locks; an unknown rule is never read as an older one.
 """
 from __future__ import annotations
 
+import datetime
 import json
+import re
 from pathlib import Path
 from typing import Iterable
 
@@ -89,15 +91,26 @@ def _watched(root: Path, watch: Iterable[str], lock: str) -> list[str]:
         rel = p.relative_to(root)
         if p.is_file() and not (SKIP_PARTS & set(rel.parts)) and not any(x.endswith(".egg-info") for x in rel.parts):
             name = rel.as_posix()
-            if name != lock and any(fnmatch.fnmatch(name, pat) for pat in pats):
+            if name != lock and any(fnmatch.fnmatchcase(name, pat) for pat in pats):
                 out.append(name)
     return sorted(out)
 
 
 def freeze(root: str | Path, paths: Iterable[str], lock: str, label: str, frozen_on: str,
            master_seed: int | None = None, watch: Iterable[str] = ()) -> dict:
-    """Freeze `paths` plus every file matching a `watch` pattern; later additions under `watch` are reported."""
+    """Freeze `paths` plus every file matching a `watch` pattern; later additions under `watch` are reported.
+
+    `lock` is a name inside `root`, `frozen_on` a real date written YYYY-MM-DD, and `master_seed` a whole number or
+    None. Anything else is refused before a file is written."""
     root = Path(root)
+    out = safe_path(root, lock)
+    if not isinstance(label, str) or not label.strip():
+        raise ValueError("a freeze needs a label")
+    if not isinstance(frozen_on, str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", frozen_on):
+        raise ValueError(f"the freeze date must be written YYYY-MM-DD, not {frozen_on!r}")
+    datetime.date.fromisoformat(frozen_on)                            # ValueError: not a day in the calendar
+    if master_seed is not None and (isinstance(master_seed, bool) or not isinstance(master_seed, int)):
+        raise ValueError(f"the master seed must be a whole number, not {master_seed!r}")
     watch = sorted(set(watch))
     names = sorted(set(paths) | set(_watched(root, watch, lock)))
     if not names:
@@ -105,7 +118,6 @@ def freeze(root: str | Path, paths: Iterable[str], lock: str, label: str, frozen
     files = {p: sha256_file(safe_path(root, p)) for p in names}      # UnsafePath: a name outside the project
     data = {"kp26kit_lock": 2, "label": label, "frozen_on": frozen_on, "master_seed": master_seed,
             "files": files, "watch": watch, "merkle_rule": "kp26-v2", "merkle_root": merkle_root_paths(files)}
-    out = root / lock
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(data, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     return data

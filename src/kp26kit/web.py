@@ -42,14 +42,23 @@ def sri(path: str | Path, algorithm: str = "sha384") -> str:
     return f"{algorithm}-{base64.b64encode(h.digest()).decode('ascii')}"
 
 
+# Characters a browser leaves as they are inside a URL path. (Written here: core modules import no network library.)
+_URL_SAFE = frozenset(b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~/!$&'()*+,;=:@")
+
+
+def _url_path(name: str) -> str:
+    return "".join(chr(b) if b in _URL_SAFE else f"%{b:02X}" for b in name.encode("utf-8"))
+
+
 def precache_manifest(root: str | Path, files: Iterable[str], base_url: str = "/") -> dict:
     """Return {"entries": [{"url", "revision"}...], "merkle_rule": "kp26-v2", "merkle_root": ...} for an offline bundle.
 
     The root is the path-bound rule kp26-v2 over {file name: SHA-256}, the same rule a freeze uses, so two files
-    that swap their contents give a different root. (Up to 1.2.2 it was the digest-only rule kp26-v1.)"""
+    that swap their contents give a different root. (Up to 1.2.2 it was the digest-only rule kp26-v1.)
+    In "url" a space, "#", "?" or "%" of a file name is percent-encoded; the root covers the name as it is on disk."""
     names = sorted(set(files))
     digests = {n: sha256_file(safe_path(root, n)) for n in names}
-    entries = [{"url": base_url.rstrip("/") + "/" + n, "revision": digests[n]} for n in names]
+    entries = [{"url": base_url.rstrip("/") + "/" + _url_path(n), "revision": digests[n]} for n in names]
     return {"entries": entries, "merkle_rule": "kp26-v2", "merkle_root": merkle_root_paths(digests)}
 
 

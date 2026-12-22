@@ -60,7 +60,7 @@ def tracked_files(root: str | Path, exclude: Iterable[str] = (), include_links: 
         names = [p.relative_to(root).as_posix() for p in root.rglob("*")
                  if (p.is_file() or (include_links and p.is_symlink())) and ".git" not in p.relative_to(root).parts]
     pats = list(exclude)
-    return sorted(n for n in names if not any(fnmatch.fnmatch(n, p) for p in pats)
+    return sorted(n for n in names if not any(fnmatch.fnmatchcase(n, p) for p in pats)
                   and ((root / n).is_file() or (include_links and (root / n).is_symlink())))
 
 
@@ -73,11 +73,13 @@ def real_files(root: str | Path, names: Iterable[str]) -> list[tuple[str, Path]]
 
 def write_sums(root: str | Path, out: str = "SHA256SUMS.txt", files: Iterable[str] | None = None,
                exclude: Iterable[str] = ()) -> dict[str, str]:
-    """Fingerprint files (default: every tracked file except the checksum file itself) and write `out`."""
+    """Fingerprint files (default: every tracked file except the checksum file itself) and write `out`, a name
+    inside `root`."""
     root = Path(root)
+    target = safe_path(root, out)
     names = sorted(files) if files is not None else tracked_files(root, [out, *exclude])
     sums = {n: sha256_file(safe_path(root, n)) for n in names if n != out}
-    (root / out).write_text("".join(f"{h}  {n}\n" for n, h in sums.items()), encoding="utf-8", newline="\n")
+    target.write_text("".join(f"{h}  {n}\n" for n, h in sums.items()), encoding="utf-8", newline="\n")
     return sums
 
 
@@ -88,21 +90,21 @@ class BadSums(ValueError):
 def read_sums(path: str | Path) -> dict[str, str]:
     """Read a sha256sum-format file. A damaged line raises BadSums: a list that cannot be read is never "verified"."""
     sums: dict[str, str] = {}
-    for n, line in enumerate(Path(path).read_text(encoding="utf-8").splitlines(), 1):
+    for n, line in enumerate(Path(path).read_text(encoding="utf-8").split("\n"), 1):
+        line = line.rstrip("\r")
         if not line.strip():
             continue
-        parts = line.split(None, 1)
-        if len(parts) != 2 or not is_sha256(parts[0].lower()):
+        # sha256sum writes the digest, a space, then a space or "*", then the name exactly as it is (spaces included).
+        digest, sep, name = line[:64].lower(), line[64:66], line[66:]
+        if not is_sha256(digest) or sep not in ("  ", " *") or not name:
             raise BadSums(f"line {n} is not '<sha256>  <path>'")
-        name = parts[1].strip()
-        name = name[1:] if name.startswith("*") else name
         try:
             safe_name(name)
         except UnsafePath as e:
             raise BadSums(f"line {n}: {e}") from None
         if name in sums:
             raise BadSums(f"line {n}: {name!r} is listed twice")
-        sums[name] = parts[0].lower()
+        sums[name] = digest
     return sums
 
 

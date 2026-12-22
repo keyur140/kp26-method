@@ -6,7 +6,9 @@
 
 **The shared blueprint of KP26 Research Lab: how every KP26 project makes its claims checkable by anyone, plus `kp26kit`, a small toolkit that does the checks in code.**
 
-The KP26 Method is the author's own method: designed by KEYUR SHAILESHKUMAR PATEL and developed through the KP26 Research Lab projects in 2026. Version 1.0.0 is registered on OSF as a method ([osf.io/xte3m](https://osf.io/xte3m/), submitted 2026-12-11). Version 1.2.3 moves the offline-app file list to the path-bound Merkle rule, corrects two commands in ANY_PROJECT.md, and adds two documents: where the method's habits come from ([`docs/GANATRI.md`](docs/GANATRI.md)) and a one-page procedure for an outside rerun ([`docs/OUTSIDE_RERUN.md`](docs/OUTSIDE_RERUN.md)). Version 1.2.2 adds a starter example with an offline app and a break-it evaluation ([`examples/hello-kp26-world/`](examples/hello-kp26-world/)), the charter ([`CHARTER.md`](CHARTER.md)), and four Wizard commands: `wisdom`, `runs`, `check` and `hook`, plus `advise --board`. Version 1.2.1 is a security and integrity hardening release that answers an adversarial code review ([`SECURITY.md`](SECURITY.md)). Version 1.2.0 added the **KP26 Wizard**, an optional guide that sets up, checks, drafts and helps publish a project, and the Otla module for community problems ([`docs/WIZARD.md`](docs/WIZARD.md), [`docs/OTLA.md`](docs/OTLA.md)); the method text itself is unchanged from 1.1.0. Version 1.1.0 applied the fixes from an outside technical review: added-file detection in freezes, path-bound Merkle roots, signed release attestations, numbers traced to named outputs, precise seed wording, and a section on how the method relates to TOP 2025, FAIR4RS, RO-Crate and SLSA.
+The KP26 Method is the author's own method: designed by KEYUR SHAILESHKUMAR PATEL and developed through the KP26 Research Lab projects in 2026. In one sentence: it is a modern computational framework that translates disciplined reckoning, discernment and accountability into reproducible, auditable and machine-verifiable research and engineering practices. Its parts are established practices; what it adds is putting them together in one method and one toolkit.
+
+The latest release is 1.2.3. The code on `main` also has fixes made after it (it calls itself `1.2.3+fixes`), listed at the top of [`CHANGELOG.md`](CHANGELOG.md); to repeat a published result, use the release. Version 1.0.0 is registered on OSF as a method ([osf.io/xte3m](https://osf.io/xte3m/), submitted 2026-12-11). Version 1.2.3 moves the offline-app file list to the path-bound Merkle rule, corrects two commands in ANY_PROJECT.md, and adds two documents: where the method's habits come from ([`docs/GANATRI.md`](docs/GANATRI.md)) and a one-page procedure for an outside rerun ([`docs/OUTSIDE_RERUN.md`](docs/OUTSIDE_RERUN.md)). Version 1.2.2 adds a starter example with an offline app and a break-it evaluation ([`examples/hello-kp26-world/`](examples/hello-kp26-world/)), the charter ([`CHARTER.md`](CHARTER.md)), and four Wizard commands: `wisdom`, `runs`, `check` and `hook`, plus `advise --board`. Version 1.2.1 is a security and integrity hardening release that answers an adversarial code review ([`SECURITY.md`](SECURITY.md)). Version 1.2.0 added the **KP26 Wizard**, an optional guide that sets up, checks, drafts and helps publish a project, and the Otla module for community problems ([`docs/WIZARD.md`](docs/WIZARD.md), [`docs/OTLA.md`](docs/OTLA.md)); the method text itself is unchanged from 1.1.0. Version 1.1.0 applied the fixes from an outside technical review: added-file detection in freezes, path-bound Merkle roots, signed release attestations, numbers traced to named outputs, precise seed wording, and a section on how the method relates to TOP 2025, FAIR4RS, RO-Crate and SLSA.
 
 **KEYUR SHAILESHKUMAR PATEL**
 ORCID: https://orcid.org/0009-0008-5261-043X
@@ -18,10 +20,10 @@ ORCID: https://orcid.org/0009-0008-5261-043X
 [![OSF](https://img.shields.io/badge/OSF-xte3m-00b894)](https://osf.io/xte3m/)
 [![DOI v1.0.0](https://img.shields.io/badge/DOI%20v1.0.0-10.5281%2Fzenodo.25094075-1682d4)](https://doi.org/10.5281/zenodo.25094075)
 [![DOI v1.2.3](https://img.shields.io/badge/DOI%20v1.2.3-10.5281%2Fzenodo.25331502-1682d4)](https://doi.org/10.5281/zenodo.25331502)
-![used in](https://img.shields.io/badge/used%20in-9%20public%20repos-6c5ce7)
+![used in](https://img.shields.io/badge/used%20in-12%20public%20repos-6c5ce7)
 ![wizard](https://img.shields.io/badge/%F0%9F%A7%99%20wizard-init%20%C2%B7%20advise%20%C2%B7%20build%20%C2%B7%20publish-f47230)
 ![otla](https://img.shields.io/badge/%F0%9F%AA%91%20otla-community%20problems-00b894)
-![tests](https://img.shields.io/badge/tests-324%20passing-brightgreen)
+![tests](https://img.shields.io/badge/tests-407%20passing-brightgreen)
 ![checklist](https://img.shields.io/badge/checklist-20%20items-f47230)
 ![python](https://img.shields.io/badge/python-3.10%2B-blue)
 ![dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)
@@ -109,17 +111,17 @@ Steps 1 to 3 are where ideas are tried. From step 4 everything is locked: the co
 
 The full table, with each repo's lock file and checksum file, is in [METHOD.md](METHOD.md#where-the-method-is-used).
 
-**In development** (repositories not public yet), already built on the method and adding new practices to it:
+**The three newest projects** were still private when METHOD.md was frozen, so it calls them "in development". All three are public now and registered on OSF:
 
-| Project | Kind of work | Master seed | What it adds to the method |
-|---|---|---|---|
-| 🧭 MEWS, open migration early-warning | Forecasting for people | 20261029 | Future-data guard, name-blinding for AI prompts, pinned local AI by SHA-256 digest, triple verification |
-| 📚 Vidya Open, free offline learning app | Edge-first offline app (PWA) | 20261111 | Signed, learner-controlled offline updates; rebuild to the same bytes; encrypted on-device data |
-| 🗺️ Regional Opportunity Finder | Economic AI with checked numbers | 20261028 | Safety policy in code with a log of everything held back; open benchmark with a leaderboard |
+| Project | Kind of work | OSF plan | Master seed | What it adds to the method |
+|---|---|---|---|---|
+| 🧭 [MEWS](https://github.com/keyur140/MEWS), open migration early-warning | Forecasting for people | [24W5N](https://doi.org/10.17605/OSF.IO/24W5N) | 20261029 | Future-data guard, name-blinding for AI prompts, pinned local AI by SHA-256 digest, triple verification |
+| 📚 [Vidya Open](https://github.com/keyur140/Vidya-Open), free offline learning app | Edge-first offline app (PWA) | [2GE6C](https://doi.org/10.17605/OSF.IO/2GE6C) | 20261111 | Signed, learner-controlled offline updates; rebuild to the same bytes; encrypted on-device data |
+| 🗺️ [Regional Opportunity Finder](https://github.com/keyur140/regional-opportunity-finder-kp26) | Economic AI with checked numbers | [CSDQ5](https://doi.org/10.17605/OSF.IO/CSDQ5) | 20261028 | Safety policy in code with a log of everything held back; open benchmark with a leaderboard |
 
 ## 🧰 kp26kit: the method as code
 
-A small Python toolkit with **no dependencies** outside the standard library. It is a reference implementation for new projects; the nine studies above keep their own registered code, which is frozen and is not changed.
+A small Python toolkit with **no dependencies** outside the standard library. It is a reference implementation for new projects; the projects above keep their own registered code, which is frozen and is not changed.
 
 ```mermaid
 flowchart TB
@@ -203,7 +205,7 @@ The AI is optional: with none configured, every command works in manual, templat
 
 ## 🔒 This repository follows its own method
 
-- **Frozen:** `freeze/FREEZE.json` fingerprints the method text (METHOD.md, SEED_STANDARD.md, CHECKLIST.md, ANY_PROJECT.md) and the toolkit code (`src/`, watched, so an added file is caught) at release 1.2.3, with a path-bound Merkle root (METHOD.md, SEED_STANDARD.md and CHECKLIST.md are byte-identical to 1.1.0; ANY_PROJECT.md has two corrected command lines in 1.2.3; the toolkit gained the Wizard in 1.2.0 and was hardened in 1.2.1). CI runs `python -m kp26kit status freeze/FREEZE.json`, so any change to the method text fails until it is released as a new, re-frozen version with a CHANGELOG entry.
+- **Frozen:** `freeze/FREEZE.json` fingerprints the method text (METHOD.md, SEED_STANDARD.md, CHECKLIST.md, ANY_PROJECT.md) and the toolkit code (`src/`, watched, so an added file is caught), with a path-bound Merkle root (METHOD.md, SEED_STANDARD.md and CHECKLIST.md are byte-identical to 1.1.0; ANY_PROJECT.md has two corrected command lines in 1.2.3; the toolkit gained the Wizard in 1.2.0 and was hardened in 1.2.1; the fixes after 1.2.3 changed only the toolkit, so its lock was renewed as `1.2.3+fixes`). CI runs `python -m kp26kit status freeze/FREEZE.json`, so any change to the method text or the toolkit fails until the lock is renewed openly, with a CHANGELOG entry.
 - **Fingerprinted:** `SHA256SUMS.txt` lists every tracked file. CI runs `python -m kp26kit verify . --strict`, and anyone can run `sha256sum -c SHA256SUMS.txt`.
 - **Hardened, and honest about it:** [`SECURITY.md`](SECURITY.md) states what is trusted, what is treated as hostile (project settings, lock files, manifests, AI-written code), the 20 rules the code must keep and the test for each, and what is still not protected. 107 adversarial tests run in CI.
 - **Reported:** [`ISSUES.md`](ISSUES.md) lists every known problem and limit of the method, the toolkit, the Wizard and the Otla module, including what is not tested against live services. Fixed issues stay in the list.

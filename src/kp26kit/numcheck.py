@@ -14,6 +14,7 @@ A number written in the text is accepted when, for some computed value v:
   scientific   a number written as 1.2e-3 equals v rounded to the significant figures the text shows
 Anything else is returned as unverified. (The significant-figure and direction rules follow MEWS.)
 Scientific notation is read as one number: "1e3" is 1000, never the number 1 followed by stray letters.
+A decimal without its leading zero is a number too: ".5" is read as 0.5.
 """
 from __future__ import annotations
 
@@ -23,7 +24,8 @@ from typing import Iterable
 
 _EXP = r"(?:[eE][-+−]?\d+(?!\w)(?!\.\d))?"
 _NUMBER = re.compile(r"(?<![\w.])[-+−]?\d{1,3}(?:,\d{3})+(?:\.\d+)?" + _EXP + r"%?"
-                     r"|(?<![\w.])[-+−]?\d+(?:\.\d+)?" + _EXP + r"%?")
+                     r"|(?<![\w.])[-+−]?\d+(?:\.\d+)?" + _EXP + r"%?"
+                     r"|(?<![\w.])[-+−]?\.\d+" + _EXP + r"%?")
 
 
 _DIRECTION = re.compile(r"\b(fell|fall|falls|dropped|drop|down|decreased?|declined?|lower|less|rose|rise|rises|"

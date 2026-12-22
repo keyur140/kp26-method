@@ -15,6 +15,9 @@ Stream names are text or whole numbers and may not contain ":". The colon is the
 ("a:b",) and ("a", "b") would otherwise be the same message and give the same seed. kp26kit refuses such a name
 instead of changing the formula: every seed derived by an earlier version stays exactly the same.
 
+A whole number and the same digits as text are one name: sub_seed(m, 1) and sub_seed(m, "1") give the same seed,
+because both are written "1" in the message. Use one form throughout, or a word ("fold-1").
+
 Honest limit: a sub-seed is a label turned into a number, not a proof of independence. With the default 32 bits,
 two different names give the same seed about once in 4 billion pairs, so among some 77,000 names a clash becomes
 likely. Use bits=64 where the library accepts it and you derive very many streams.
@@ -34,13 +37,16 @@ def master_seed_from_date(date: str | _dt.date) -> int:
     """Return the master seed for a freeze date: '2026-10-25' -> 20261025."""
     if isinstance(date, str):
         date = _dt.date.fromisoformat(date)
+    if not isinstance(date, _dt.date):
+        raise TypeError(f"a freeze date must be text (YYYY-MM-DD) or a date, not {type(date).__name__}")
     return date.year * 10000 + date.month * 100 + date.day
 
 
 def sub_seed(master: int, *stream: object, bits: int = 32) -> int:
     """Derive an independent, named sub-seed from the master seed.
 
-    The same (master, stream) always gives the same number; different stream names give unrelated numbers.
+    The same (master, stream) always gives the same number; different stream names give unrelated numbers
+    (1 and "1" are the same name; see the top of this file).
     """
     if not isinstance(master, int) or isinstance(master, bool):
         raise TypeError("master seed must be an int")

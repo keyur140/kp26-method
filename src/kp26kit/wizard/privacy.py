@@ -8,7 +8,8 @@
 
 redact()        replaces e-mail addresses, phone numbers, long ID numbers, card-like numbers, IP addresses and
                 API keys or tokens with labelled placeholders, and counts what it removed.
-find_secrets()  finds API keys and tokens in text (used by advise and publish to stop a key being published).
+find_secrets()  finds API keys and tokens in text (used by advise to stop a key being published).
+secret_kinds()  the same for a file of any size (used on every file that goes into a package).
 
 Honest limit: this is a pattern screen, not encryption and not a guarantee. A model has to read what it is sent,
 so nothing sent to a cloud model can be encrypted from that model. Names, addresses and free-text personal
@@ -18,6 +19,7 @@ for anything that must not leave the machine.
 from __future__ import annotations
 
 import re
+from typing import BinaryIO
 
 CLOUD_WARNING = (
     "You are about to send text to a third-party cloud AI service (Anthropic). "
@@ -50,6 +52,18 @@ def find_secrets(text: str) -> list[tuple[str, str]]:
         for m in pat.finditer(text):
             out.append((kind, m.group(0)[:8] + "..."))
     return out
+
+
+def secret_kinds(stream: BinaryIO, chunk: int = 1 << 20, overlap: int = 8192) -> list[str]:
+    """The kinds of key or token in a file of any size, read in pieces. Consecutive pieces overlap, so a key that
+    lies across the edge of a piece is still seen whole."""
+    kinds: set[str] = set()
+    tail = b""
+    while block := stream.read(chunk):
+        window = tail + block
+        kinds |= {kind for kind, _ in find_secrets(window.decode("utf-8", "ignore"))}
+        tail = window[-overlap:]
+    return sorted(kinds)
 
 
 def redact(text: str) -> tuple[str, dict[str, int]]:
