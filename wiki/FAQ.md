@@ -18,12 +18,12 @@ Zenodo archive and, from v1.1.0, a signed release attestation.
 but exact results also need the same software, hardware and model builds. See the seed standard.
 
 **Is the method new?** Its parts are not. Its contribution is enforcing all six together in code, in one
-toolkit, across nine real projects. METHOD.md compares it with TOP 2025, FAIR4RS, RO-Crate and SLSA.
+toolkit, across twelve real projects. METHOD.md compares it with TOP 2025, FAIR4RS, RO-Crate and SLSA.
 
 **Does a matching fingerprint prove the result is right?** No. It proves the files did not change. Correctness
 comes from the known-answer checks, the tests and, above all, outside replication.
 
-**Do the nine studies use kp26kit?** No. Their registered code is frozen and keeps its own scripts. `kp26kit`
+**Do the lab's projects use kp26kit?** No. Their registered code is frozen and keeps its own scripts. `kp26kit`
 is for new projects.
 
 **How do I change the method?** A new version with a new freeze, a CHANGELOG entry and a new or linked OSF

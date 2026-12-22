@@ -16,7 +16,7 @@ Python 3.10+, standard library only. Licence: AGPL-3.0-only, or a commercial lic
 | | `status(root, lock)` | `(MATCHES_FREEZE, [])` or `(DEVIATION_FROM_FREEZE, [changes])`; also catches an edited lock |
 | | `require_freeze(root, lock)` | Raises `FreezeBroken` on any deviation |
 | `report` | `render(template, facts)` | Fills `{{fact:spec}}` placeholders; returns the text and a trace of which fact made each number |
-| | `check_report(text, trace, facts)` | `EDITED`, `STALE` and `UNTRACED` numbers |
+| | `check_report(text, trace, facts)` | `EDITED`, `STALE` and `UNTRACED` numbers, and `BAD FACT` or `BAD TRACE` when an input cannot be trusted |
 | `numcheck` | `number_check(text, computed, allowed=())` | Numbers in the text not explained by rounding, %, 1–3 significant figures, or a direction word |
 | `guards` | `future_leak_check(build, rows, time_key, cutoff, value_keys, feature_time)` | Features at or before the cut-off that change when later data is multiplied by 50 |
 | | `blind_terms(text, forbidden)` | Names, codes, years and month names found in an AI prompt |

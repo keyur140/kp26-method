@@ -20,15 +20,17 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from kp26kit import __version__, sha256_file  # noqa: E402
 from kp26kit.hashing import real_files, tracked_files  # noqa: E402
-from kp26kit.wizard.privacy import find_secrets  # noqa: E402
+from kp26kit.wizard.privacy import secret_kinds  # noqa: E402
 
 if __name__ == "__main__":
     out_dir = Path(sys.argv[1])
     out_dir.mkdir(parents=True, exist_ok=True)
     out = out_dir / f"kp26-method-v{__version__}.zip"
     files = real_files(ROOT, tracked_files(ROOT, include_links=True))
-    hits = [f"{name}: {kind}" for name, path in files
-            for kind in sorted({k for k, _ in find_secrets(path.read_bytes().decode("utf-8", "ignore"))})]
+    hits = []
+    for name, path in files:
+        with open(path, "rb") as fh:
+            hits += [f"{name}: {kind}" for kind in secret_kinds(fh)]
     if hits:
         sys.exit("NOT PACKAGED: these tracked files contain what looks like a secret:\n  " + "\n  ".join(hits))
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:

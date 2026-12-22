@@ -7,7 +7,8 @@
 """Freeze the method text for a version and refresh SHA256SUMS.txt.
 
 usage: python tools/refreeze.py VERSION DATE      e.g. python tools/refreeze.py 1.0.0 2026-12-11
-Only run this for a new, released version with a CHANGELOG entry: the old freeze is the record of the old text.
+Run this for a released version with a CHANGELOG entry: the freeze in that release's tag is the record of its text.
+Between releases, a fix on main is frozen as VERSION+fixes, so nobody can take main for the released files.
 """
 import sys
 from pathlib import Path

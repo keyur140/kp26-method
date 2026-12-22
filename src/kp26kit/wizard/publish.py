@@ -36,6 +36,7 @@ from __future__ import annotations
 import fnmatch
 import json
 import os
+import re
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -49,7 +50,7 @@ from ..paths import UnsafePath
 from .advise import LOCK, Finding, advise
 from .llm import no_redirect_opener
 from .orcid import normalise, orcid_problem
-from .privacy import find_secrets
+from .privacy import secret_kinds
 from .study import read_study
 
 SERVICES = ("github", "osf", "zenodo", "orcid")
@@ -105,8 +106,8 @@ def excluded(name: str) -> bool:
     """True for a file that must never be packaged, wherever it sits in the project."""
     parts = name.split("/")
     last = parts[-1].lower()
-    return (any(fnmatch.fnmatch(name, pat) for pat in NEVER_PACKAGE) or bool(NEVER_PARTS & set(parts[:-1]))
-            or any(fnmatch.fnmatch(last, pat) for pat in NEVER_NAMES))
+    return (any(fnmatch.fnmatchcase(name, pat) for pat in NEVER_PACKAGE) or bool(NEVER_PARTS & set(parts[:-1]))
+            or any(fnmatch.fnmatchcase(last, pat) for pat in NEVER_NAMES))
 
 
 def package_files(root: Path) -> list[str]:
@@ -118,22 +119,33 @@ def package_files(root: Path) -> list[str]:
 
 
 def scan_zip(path: Path) -> list[str]:
-    """Look inside a finished package for keys and tokens. Returns "name: KIND" for every hit."""
+    """Look inside every file of a finished package, whatever its size, for keys and tokens. Returns "name: KIND"."""
     hits = []
     with zipfile.ZipFile(path) as z:
         for info in z.infolist():
-            if info.file_size > 5_000_000:
-                continue
-            text = z.read(info).decode("utf-8", "ignore")
-            hits += [f"{info.filename}: {kind}" for kind in sorted({k for k, _ in find_secrets(text)})]
+            with z.open(info) as fh:
+                hits += [f"{info.filename}: {kind}" for kind in secret_kinds(fh)]
     return hits
+
+
+_TOP = re.compile(r"[A-Za-z0-9][A-Za-z0-9._+\-]{0,199}")
+
+
+def package_top(top: str) -> str:
+    """The one folder every file of a package sits in. It comes from study.yaml, so it must be one plain name: with
+    "../" in it, unpacking the zip (or writing it) could reach outside the folder the person chose."""
+    if not _TOP.fullmatch(top) or ".." in top or top.endswith("."):
+        raise PublishRefused(f"Not packaged: {top!r} is not a plain package name. In study.yaml, slug and version may "
+                             "use letters, digits, dot, dash, underscore and plus, and must start with a letter or digit.")
+    return top
 
 
 def build_zip(root: Path, out: Path, top: str) -> str:
     """Fixed timestamps, order and permissions: the same files always give the same zip bytes and SHA-256.
 
     Refuses (PublishRefused, and no zip is left behind) if a file is a symbolic link, leads outside the project,
-    or if the finished package contains what looks like a key or token."""
+    if `top` is not one plain folder name, or if the finished package contains what looks like a key or token."""
+    package_top(top)
     try:
         files = real_files(root, package_files(root))
     except UnsafePath as e:
@@ -300,9 +312,9 @@ def prepare(root: str | Path) -> dict:
         raise PublishRefused("Not ready to publish:\n- " + "\n- ".join(blockers))
     study = read_study(root / "study.yaml")
     lock = json.loads((root / LOCK).read_text(encoding="utf-8"))
+    top = package_top(f"{study.get('slug', 'kp26-project')}-v{study.get('version', '0.1.0')}")
     out = root / OUT
     out.mkdir(exist_ok=True)
-    top = f"{study.get('slug', 'kp26-project')}-v{study.get('version', '0.1.0')}"
     zip_path = out / f"{top}.zip"
     digest = build_zip(root, zip_path, top)
     sha_path = out / f"{top}.zip.sha256"

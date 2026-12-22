@@ -68,7 +68,8 @@ def _main(argv: list[str] | None = None) -> int:
         # Imported only here: the core commands below never load the Wizard, an AI client or the network.
         from .wizard.cli import main as wizard_main
         return wizard_main(args[1:])
-    ap = argparse.ArgumentParser(prog="kp26kit", description="Reference toolkit for the KP26 Method.")
+    ap = argparse.ArgumentParser(prog="kp26kit", description="Reference toolkit for the KP26 Method.\n\n" + __doc__,
+                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--version", action="version", version=f"kp26kit {__version__}")
     sub = ap.add_subparsers(dest="cmd", required=True)
 

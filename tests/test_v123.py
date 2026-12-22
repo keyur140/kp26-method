@@ -47,4 +47,4 @@ def test_the_outside_rerun_page_names_real_files_and_the_printed_results():
     assert "34 controlled attacks: 28 detected, 6 missed by the check that was asked" in evaluation
     assert "492 heads in 1,000 flips (49.2%): as expected." in page
     from kp26kit import __version__
-    assert f"--branch v{__version__} " in page
+    assert f"--branch v{__version__.split('+')[0]} " in page          # "+fixes" marks main after a release

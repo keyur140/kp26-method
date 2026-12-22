@@ -3,7 +3,7 @@
 For an app that runs on people's own devices with no network, the question becomes: **is the code and content
 on this device exactly what was released, and did nothing change without the user's say?**
 
-The reference design is **Vidya Open**, the lab's free offline learning app (in development):
+The reference design is **Vidya Open**, the lab's free offline learning app ([repository](https://github.com/keyur140/Vidya-Open)):
 
 1. Each release lists every app file with its SHA-256, plus one digest over the sorted `path sha256` lines.
    The digest can be signed (ECDSA P-256) with a private key kept outside the repository.

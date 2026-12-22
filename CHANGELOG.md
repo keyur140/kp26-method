@@ -1,5 +1,33 @@
 # Changelog
 
+## Unreleased: fixes on main after 1.2.3 (2026-12-22)
+
+These fixes answer a read-only audit of 2026-12-19, which another AI tool made at the author's request. Each finding
+was reproduced before it was fixed. No new version is released: the released v1.2.3 and its Zenodo archive are
+unchanged, and the code on main calls itself `1.2.3+fixes` so that nobody mistakes one for the other. The method
+documents are unchanged and no seed changes.
+
+**Fixed**
+- **K12:** a number without its leading zero (`.5`) is now checked like any other number.
+- **K13:** a fact must be a number, or text with no digit in it; only plain number formats are accepted.
+- **S17:** the scan for keys now reads every file of a package, whatever its size.
+- **S18:** the package folder, made from `slug` and `version`, must be one plain name.
+- **W16:** `wizard hook --install` refuses when git reads hooks from another folder, and `status` warns.
+- **K14:** `freeze` and `write_sums` write only inside the project; a freeze needs a label, a real date and a
+  whole-number seed. **K15:** spaces in checksum files and special characters in offline-app URLs.
+- On Windows, file names that Windows reads as something else (`CON`, `a.txt:x`, `a.txt.`) are refused, and file
+  patterns are case-sensitive as on Linux.
+- `python -m kp26kit --help` now lists every command, the Wizard included.
+
+**What may now be refused:** text facts with digits, fill characters in formats, a package name with spaces, a freeze
+date not written YYYY-MM-DD, and a lock or checksum file outside the project.
+
+**Documents:** `ISSUES.md` K12 to K17, M8, W16, S17, S18; `SECURITY.md` rules 6, 10, 16, 17 and 19; `LICENSE-DOCS.md` now names
+the same documents as `NOTICE.md`; `CITATION.cff` has the right release date and the v1.2.3 DOI.
+The README and the wiki now show MEWS, Vidya Open and the Regional Opportunity Finder as public projects (12 in all).
+
+**Tests:** 83 new in `tests/test_audit_fixes.py` (407 in total).
+
 ## 1.2.3 (2026-12-17): one Merkle rule everywhere, two corrected commands, and where the habits come from
 
 Small fixes found by reading, plus two documents. No breaking change to any command.

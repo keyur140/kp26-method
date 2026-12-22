@@ -10,12 +10,15 @@ check(root) is `wizard advise` reduced to a yes or no: it reads only, and it fai
 (a broken freeze, a file that no longer matches its fingerprint, a hand-edited number, a secret, no tests).
 install(root) writes one small file, .git/hooks/pre-commit, that runs that check. It is the only thing the
 Wizard ever writes inside .git, it happens only when the person runs `wizard hook --install`, and it refuses
-to replace a hook it did not write. Git lets anyone skip a hook with `git commit --no-verify`: the hook is a
+to replace a hook it did not write. If git is set to read hooks from another folder (core.hooksPath), a file in
+.git/hooks would never run, so install refuses and status says so. That folder may serve every project on the
+computer, so the Wizard does not write into it. Git lets anyone skip a hook with `git commit --no-verify`: the hook is a
 reminder for an honest person, not a lock against a dishonest one.
 """
 from __future__ import annotations
 
 import os
+import subprocess
 import sys
 from pathlib import Path
 
@@ -51,6 +54,17 @@ def _hook_path(root: str | Path) -> Path:
     return hooks / "pre-commit"
 
 
+def _runs_from(root: str | Path) -> str:
+    """"" if git runs hooks from this project's .git/hooks, or else the folder it uses instead."""
+    try:
+        out = subprocess.run(["git", "-C", str(root), "rev-parse", "--git-path", "hooks"], capture_output=True,
+                             text=True, check=True).stdout.rstrip("\r\n")
+    except (OSError, subprocess.CalledProcessError) as e:
+        why = (getattr(e, "stderr", "") or str(e)).strip()
+        raise HookRefused(f"git could not say which folder it runs hooks from: {why}") from None
+    return "" if (Path(root) / out).resolve() == (Path(root) / ".git" / "hooks").resolve() else out
+
+
 def script(python: str | None = None) -> str:
     python = python or sys.executable
     if not python or UNSAFE_IN_PATH & set(python):
@@ -71,12 +85,18 @@ def is_ours(path: Path) -> bool:
 def status(root: str | Path = ".") -> str:
     p = _hook_path(root)
     if is_ours(p):
-        return "installed"
+        other = _runs_from(root)
+        return f"installed, but it will not run: git reads hooks from {other} (core.hooksPath)" if other else "installed"
     return "another hook is there" if (p.exists() or p.is_symlink()) else "not installed"
 
 
 def install(root: str | Path = ".", python: str | None = None) -> Path:
     p = _hook_path(root)
+    other = _runs_from(root)
+    if other:
+        raise HookRefused(f"git reads hooks from {other} (core.hooksPath), so a hook in .git/hooks would never run. "
+                          "Nothing was written. Add this line to the pre-commit hook in that folder yourself: "
+                          "python -m kp26kit wizard check")
     if (p.exists() or p.is_symlink()) and not is_ours(p):
         raise HookRefused(".git/hooks/pre-commit already exists and was not written by kp26kit. Nothing was changed. "
                           "Add this line to it yourself: python -m kp26kit wizard check")

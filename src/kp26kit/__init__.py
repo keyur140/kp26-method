@@ -28,7 +28,7 @@ from .report import check_report, render
 from .guards import blind_terms, future_leak_check
 from .web import check_release, precache_manifest, release_digest, release_manifest, sri, write_precache_manifest
 
-__version__ = "1.2.3"
+__version__ = "1.2.3+fixes"
 __all__ = [
     "SeedCollision", "assert_disjoint", "master_seed_from_date", "sub_seed",
     "merkle_root", "merkle_root_paths", "sha256_bytes", "sha256_file", "verify_sums", "write_sums",
