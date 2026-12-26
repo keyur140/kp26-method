@@ -80,7 +80,7 @@ entry and a tag.
 ## Version rules
 
 - Versions must be clean PEP 440 versions. PyPI rejects local versions such
-  as `1.2.3+fixes`, which is why the first publishable release is `1.2.4`.
+  as `1.2.5`, which is why the first publishable release is `1.2.4`.
 - Keep `pyproject.toml` `version` and `kp26kit.__version__`
   (`src/kp26kit/__init__.py`) identical — `tests/test_packaging.py` enforces
   this, along with the Trusted Publishing wiring.

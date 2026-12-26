@@ -4,7 +4,7 @@ Nobody outside the lab has yet rerun a KP26 study end to end. You can be the fir
 Python 3.10 or newer and git. Nothing is installed and nothing uses the network after the download.
 
 ```bash
-git clone --branch v1.2.3 --depth 1 https://github.com/keyur140/kp26-method
+git clone --branch v1.2.5 --depth 1 https://github.com/keyur140/kp26-method
 cd kp26-method
 export PYTHONPATH=$PWD/src                      # Windows: set PYTHONPATH=%cd%\src
 python -m kp26kit verify . --strict             # VERIFIED

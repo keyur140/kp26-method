@@ -15,7 +15,7 @@ for help before you report: the point is that the files alone are enough.
 
 ```bash
 # 1. Get the released version (a fixed tag, not the moving main branch)
-git clone --branch v1.2.4 --depth 1 https://github.com/keyur140/kp26-method
+git clone --branch v1.2.5 --depth 1 https://github.com/keyur140/kp26-method
 cd kp26-method
 
 # 2. Check that the files are the released files

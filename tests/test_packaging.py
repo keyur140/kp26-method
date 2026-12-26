@@ -28,7 +28,7 @@ def _project_field(field: str) -> str:
 def test_package_name_and_version_are_publishable() -> None:
     assert _project_field("name") == "kp26kit"
     version = _project_field("version")
-    # PyPI rejects local version segments such as 1.2.3+fixes.
+    # PyPI rejects local version segments such as 1.2.5.
     assert "+" not in version
     assert re.fullmatch(r"\d+\.\d+\.\d+([abrc]|\.post|\.dev)?\d*", version)
 
