@@ -53,7 +53,7 @@ flowchart LR
 ## ⚡ Quick start (no AI needed)
 
 ```bash
-pip install "git+https://github.com/keyur140/kp26-method"
+pip install kp26kit
 python -m kp26kit wizard init my-study --name "My study" --domain forecasting
 cd my-study
 python -m kp26kit wizard advise                 # what is missing and what to do next; changes nothing

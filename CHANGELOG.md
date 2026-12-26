@@ -1,17 +1,22 @@
 # Changelog
 
-## Unreleased: corrections on main after 1.2.5 (2026-12-26)
+## 1.2.6 (2026-12-26): a page of its own on PyPI, and checks before an upload
 
-No code of the toolkit and no method text changes, so there is no new version.
+The toolkit's code does what it did in 1.2.4; only its version number changed. No method text and no seed changes.
 
-- **Publishing:** the upload to GitHub Packages is gone from `publish.yml`. GitHub Packages has no registry for Python
-  packages, so that step failed for 1.2.4 and 1.2.5 and the workflow ended red although PyPI had the packages. The
-  README and `docs/PUBLISHING.md` no longer say that the package is on GitHub Packages.
+- **Page on PyPI (K18):** 1.2.4 and 1.2.5 showed the README of this repository there. 23 of its links and three pictures
+  did not work, four diagrams were shown as code, and it named GitHub Packages, where the package never was. The package
+  now has its own page, [`docs/PYPI.md`](docs/PYPI.md). A test checks its links and runs its commands.
+- **Upload:** the built package is installed and passes all tests on Python 3.10 to 3.14 before it can be uploaded. An
+  upload is started by hand, on the tag that the workflow `release` made. A tag alone uploads nothing.
+- **Same version everywhere (K19):** a test compares the version on the front page, in `CITATION.cff`, on the rerun page,
+  in the lock file, in this file and in the release notes. 1.2.4 and 1.2.5 went out with 1.2.3 on some of them.
+- **GitHub Packages:** the upload step is gone from `publish.yml`. GitHub Packages has no registry for Python packages, so
+  the step failed for 1.2.4 and 1.2.5.
 - **README:** the paragraph about the versions, which 1.2.4 had shortened to one line, is back and up to date. The logo
-  banner added on 26 December is taken out.
-- **Rerun page:** it names v1.2.5, so it now also gives the Merkle root of v1.2.5.
-- `ISSUES.md`: the fixes made after 1.2.3 are marked as released in 1.2.4.
-- The one-time workflow `patch-1.2.5.yml` is removed.
+  banner added on 26 December is taken out. `pip install kp26kit` replaces the longer command here, in the Wizard's guide
+  and in the wiki.
+- The tests also run on Python 3.11 and 3.14. The one-time workflow `patch-1.2.5.yml` is removed.
 
 ## 1.2.5 (2026-12-26): wording only
 

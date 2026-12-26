@@ -15,7 +15,7 @@ for help before you report: the point is that the files alone are enough.
 
 ```bash
 # 1. Get the released version (a fixed tag, not the moving main branch)
-git clone --branch v1.2.5 --depth 1 https://github.com/keyur140/kp26-method
+git clone --branch v1.2.6 --depth 1 https://github.com/keyur140/kp26-method
 cd kp26-method
 
 # 2. Check that the files are the released files
@@ -43,8 +43,8 @@ python -m pytest -q
 | 4 tests | All pass | Any failure |
 
 One more check that does not depend on the files you just downloaded: the Merkle root printed in
-`freeze/FREEZE.json` of v1.2.5 should be
-`e2e893fa387944609e3f85b5c437d0e1d9b5105001d02ff6882c27fde4050dbf`. Read that number on the `main` branch on GitHub, not
+`freeze/FREEZE.json` of v1.2.6 should be
+`0684c7bc5e0f98797a7807b5ead0d3b1f7553d1dba11162df1cfcf236e6a5364`. Read that number on the `main` branch on GitHub, not
 in your own copy. A lock file cannot vouch for itself (ISSUES.md, M3). For a check against an archive that nobody can
 change, rerun v1.2.3 instead: its root is in the Zenodo record 10.5281/zenodo.25331502.
 

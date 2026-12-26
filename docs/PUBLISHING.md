@@ -12,19 +12,23 @@ so the upload step that 1.2.4 and 1.2.5 had for it failed both times, and it was
 
 ## How publishing works
 
-`.github/workflows/publish.yml` runs on every `v*.*.*` tag. It:
+`.github/workflows/publish.yml` runs on every pull request and on `main` when the package changes. It:
 
-1. Runs the full test suite (`pytest`).
-2. Checks that the tag matches the version in `pyproject.toml` (for example `v1.2.5` and `1.2.5`).
-3. Builds the sdist and the wheel (`python -m build`) and checks them (`twine check`).
-4. Publishes to PyPI with **Trusted Publishing** (OIDC through `pypa/gh-action-pypi-publish`, `id-token: write`, GitHub
-   environment `pypi`). No PyPI token is stored anywhere.
+1. Builds the source archive and the wheel once, and checks them (`twine check --strict`).
+2. Installs that wheel on Python 3.10 to 3.14 and runs all tests against the installed package.
 
-The workflow can also be run by hand (Actions, Publish kp26kit, Run workflow). A manual run is **build-only** unless
-`pypi` is chosen: it rehearses the tests and the build and uploads nothing.
+It uploads in one case only: a person runs it by hand (Actions, Publish kp26kit, Run workflow), chooses the **release tag**
+under "Use workflow from", and picks `pypi`. Then the build that was just tested goes to PyPI with **Trusted Publishing**
+(OIDC through `pypa/gh-action-pypi-publish`, `id-token: write`, GitHub environment `pypi`). No PyPI token is stored
+anywhere. The run stops when it is not on the tag of that version, or when PyPI already has the version. A manual run is
+**build-only** unless `pypi` is chosen.
 
-The GitHub release with the package zip and its signed build attestation is a separate workflow,
-`.github/workflows/release.yml`. It does not start from a tag; it is run by hand from the Actions tab.
+The GitHub release, with the package zip, its SHA-256 and a signed build attestation, is made by the workflow
+`.github/workflows/release.yml`, also by hand. It makes the tag. Do not make a release or a tag on the website: 1.2.4 and
+1.2.5 were made that way and lack the zip and the attestation (ISSUES K19).
+
+The page on PyPI is [`docs/PYPI.md`](PYPI.md), not the README. PyPI shows it as it was at the upload, so a mistake on it
+can only be corrected with a new version. It needs full `https://` links, and PyPI does not draw Mermaid diagrams.
 
 ## The PyPI set-up (done on 26 December 2026)
 
@@ -41,12 +45,18 @@ approves each upload.
 
 ## A new release
 
-1. Raise the version in `pyproject.toml` and `src/kp26kit/__init__.py`, renew the freeze
-   (`python tools/refreeze.py VERSION DATE`), add a CHANGELOG entry, and write the checksum list last.
-2. Rehearse: run the workflow by hand as `build-only`.
-3. Merge, then tag the merged commit `vVERSION`.
-4. Check that <https://pypi.org/project/kp26kit/> shows the version and that `pip install kp26kit==VERSION` works in a
-   clean environment.
+1. Collect small corrections and release them together. One release a day is plenty.
+2. On a branch, raise the version in `pyproject.toml` and `src/kp26kit/__init__.py`, in the README, `CITATION.cff`,
+   `docs/OUTSIDE_RERUN.md` and `wiki/Rerun-it-yourself.md`. Add a CHANGELOG section and
+   `.github/release-notes/vVERSION.md`. `tests/test_packaging.py` names every page that was forgotten.
+3. Renew the freeze with `python tools/refreeze.py VERSION DATE`, copy the new Merkle root into `docs/OUTSIDE_RERUN.md`,
+   and write the checksum list last (`python -m kp26kit sums .`).
+4. Open a pull request. Every check must be green, and green again on `main` after the merge.
+5. Ask the author for a yes to this version. Neither PyPI nor Zenodo takes a version back.
+6. Run the workflow `release` with VERSION. It makes the tag and the GitHub release; Zenodo archives it.
+7. Run the workflow `Publish kp26kit` on the tag `vVERSION` with `pypi`.
+8. In an empty environment: `pip install kp26kit==VERSION`, then the commands on the page.
+9. Run the workflow `wiki-sync`.
 
 ## Version rules
 
