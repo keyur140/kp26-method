@@ -1,0 +1,31 @@
+name: Refreeze 1.2.4 (temporary)
+
+on:
+  push:
+    branches: [chore/kp26kit-1.2.4-publishing]
+    paths: [.github/workflows/refreeze-1.2.4.yml]
+
+permissions:
+  contents: write
+
+jobs:
+  refreeze:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: chore/kp26kit-1.2.4-publishing
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Renew freeze for 1.2.4 and remove this workflow
+        run: |
+          python tools/refreeze.py 1.2.4 2026-12-26
+          git rm -q .github/workflows/refreeze-1.2.4.yml
+          git ls-files -z | grep -zv '^SHA256SUMS$' | sort -z | xargs -0 sha256sum > SHA256SUMS
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "chore: renew freeze for kp26kit 1.2.4"
+          git push origin HEAD:chore/kp26kit-1.2.4-publishing
