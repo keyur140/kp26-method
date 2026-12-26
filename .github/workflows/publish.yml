@@ -2,7 +2,7 @@ name: Publish kp26kit
 
 # PyPI is the only package index (plain `pip install kp26kit`). A v*.*.* tag
 # publishes there with Trusted Publishing; the set-up is in docs/PUBLISHING.md.
-# An upload to GitHub Packages was tried for 1.2.4 and 1.2.5; GitHub refused it.
+# GitHub Packages has no registry for Python packages, so nothing is uploaded there.
 # Manual runs default to build-only so the pipeline can be rehearsed safely.
 
 on:

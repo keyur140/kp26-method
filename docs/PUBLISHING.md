@@ -6,8 +6,9 @@
 pip install kp26kit
 ```
 
-The first release there is 1.2.4 (26 December 2026). PyPI is the only package index. An upload to GitHub Packages was
-tried for 1.2.4 and 1.2.5, and GitHub refused it, so that step was removed.
+The first release there is 1.2.4 (26 December 2026). PyPI is the only package index. GitHub Packages has no
+registry for Python packages ([supported formats](https://docs.github.com/en/packages/learn-github-packages/introduction-to-github-packages)),
+so the upload step that 1.2.4 and 1.2.5 had for it failed both times, and it was removed.
 
 ## How publishing works
 

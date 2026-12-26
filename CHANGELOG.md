@@ -4,9 +4,9 @@
 
 No code of the toolkit and no method text changes, so there is no new version.
 
-- **Publishing:** the upload to GitHub Packages is gone from `publish.yml`. GitHub refused it for 1.2.4 and 1.2.5, so
-  the workflow ended red although PyPI had the packages. The README and `docs/PUBLISHING.md` no longer say that the
-  package is on GitHub Packages.
+- **Publishing:** the upload to GitHub Packages is gone from `publish.yml`. GitHub Packages has no registry for Python
+  packages, so that step failed for 1.2.4 and 1.2.5 and the workflow ended red although PyPI had the packages. The
+  README and `docs/PUBLISHING.md` no longer say that the package is on GitHub Packages.
 - **README:** the paragraph about the versions, which 1.2.4 had shortened to one line, is back and up to date. The logo
   banner added on 26 December is taken out.
 - **Rerun page:** it names v1.2.5, so it now also gives the Merkle root of v1.2.5.

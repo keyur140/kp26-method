@@ -48,7 +48,7 @@ def test_publish_workflow_uses_trusted_publishing() -> None:
 
 
 def test_nothing_uploads_to_or_promises_github_packages() -> None:
-    # GitHub refused the uploads of 1.2.4 and 1.2.5, so each release ended with a red check.
+    # It has no registry for Python packages: the step failed for 1.2.4 and 1.2.5, and each run ended red.
     workflow = (ROOT / ".github" / "workflows" / "publish.yml").read_text(encoding="utf-8")
     assert "pkg.github.com" not in workflow
     assert "packages: write" not in workflow
