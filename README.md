@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/keyur140/keyur140/main/assets/kp26-banner.png" alt="KP26 Research Lab — Keyur Patel" width="720"></p> <p align="center"><img src="https://capsule-render.vercel.app/api?type=waving&color=0:257DE0,50:6C5CE7,100:F47230&height=160&section=header&text=The%20KP26%20Method&fontColor=ffffff&fontSize=46&desc=Research%20and%20engineering%20that%20anyone%20can%20check%2C%20not%20just%20trust&descSize=15&descAlignY=72" alt="The KP26 Method" width="100%"/>
+  <img src="https://capsule-render.vercel.app/api?type=waving&color=0:257DE0,50:6C5CE7,100:F47230&height=160&section=header&text=The%20KP26%20Method&fontColor=ffffff&fontSize=46&desc=Research%20and%20engineering%20that%20anyone%20can%20check%2C%20not%20just%20trust&descSize=15&descAlignY=72" alt="The KP26 Method" width="100%"/>
 </p>
 
 # The KP26 Method
@@ -8,7 +8,7 @@
 
 The KP26 Method is the author's own method: designed by KEYUR SHAILESHKUMAR PATEL and developed through the KP26 Research Lab projects in 2026. In one sentence: it is a modern computational framework that translates disciplined reckoning, discernment and accountability into reproducible, auditable and machine-verifiable research and engineering practices. Its parts are established practices; what it adds is putting them together in one method and one toolkit.
 
-kp26kit is published on PyPI and GitHub Packages (first PyPI release: 1.2.4, 26 December 2026).
+The latest release is 1.2.5 (26 December 2026). `kp26kit` is on [PyPI](https://pypi.org/project/kp26kit/): `pip install kp26kit`. Versions 1.2.4 and 1.2.5 carry the fixes made after 1.2.3 and the first packages for PyPI, listed at the top of [`CHANGELOG.md`](CHANGELOG.md); the method text is unchanged. To repeat a published result, use the release that the result names. Version 1.0.0 is registered on OSF as a method ([osf.io/xte3m](https://osf.io/xte3m/), submitted 2026-12-11). Version 1.2.3 moves the offline-app file list to the path-bound Merkle rule, corrects two commands in ANY_PROJECT.md, and adds two documents: where the method's habits come from ([`docs/GANATRI.md`](docs/GANATRI.md)) and a one-page procedure for an outside rerun ([`docs/OUTSIDE_RERUN.md`](docs/OUTSIDE_RERUN.md)). Version 1.2.2 adds a starter example with an offline app and a break-it evaluation ([`examples/hello-kp26-world/`](examples/hello-kp26-world/)), the charter ([`CHARTER.md`](CHARTER.md)), and four Wizard commands: `wisdom`, `runs`, `check` and `hook`, plus `advise --board`. Version 1.2.1 is a security and integrity hardening release that answers an adversarial code review ([`SECURITY.md`](SECURITY.md)). Version 1.2.0 added the **KP26 Wizard**, an optional guide that sets up, checks, drafts and helps publish a project, and the Otla module for community problems ([`docs/WIZARD.md`](docs/WIZARD.md), [`docs/OTLA.md`](docs/OTLA.md)); the method text itself is unchanged from 1.1.0. Version 1.1.0 applied the fixes from an outside technical review: added-file detection in freezes, path-bound Merkle roots, signed release attestations, numbers traced to named outputs, precise seed wording, and a section on how the method relates to TOP 2025, FAIR4RS, RO-Crate and SLSA.
 
 **KEYUR SHAILESHKUMAR PATEL**
 ORCID: https://orcid.org/0009-0008-5261-043X
@@ -16,7 +16,7 @@ ORCID: https://orcid.org/0009-0008-5261-043X
 (2) Independent researcher
 *Conducted independently; not an official Brunel University London project.*
 
-![method](https://img.shields.io/badge/release-v1.2.3-257de0)
+![method](https://img.shields.io/badge/release-v1.2.5-257de0)
 [![OSF](https://img.shields.io/badge/OSF-xte3m-00b894)](https://osf.io/xte3m/)
 [![DOI v1.0.0](https://img.shields.io/badge/DOI%20v1.0.0-10.5281%2Fzenodo.25094075-1682d4)](https://doi.org/10.5281/zenodo.25094075)
 [![DOI v1.2.3](https://img.shields.io/badge/DOI%20v1.2.3-10.5281%2Fzenodo.25331502-1682d4)](https://doi.org/10.5281/zenodo.25331502)
@@ -210,7 +210,7 @@ The AI is optional: with none configured, every command works in manual, templat
 - **Hardened, and honest about it:** [`SECURITY.md`](SECURITY.md) states what is trusted, what is treated as hostile (project settings, lock files, manifests, AI-written code), the 20 rules the code must keep and the test for each, and what is still not protected. 107 adversarial tests run in CI.
 - **Reported:** [`ISSUES.md`](ISSUES.md) lists every known problem and limit of the method, the toolkit, the Wizard and the Otla module, including what is not tested against live services. Fixed issues stay in the list.
 - **Tested:** the test suite runs on every push and pull request; OpenSSF Scorecard checks the supply chain weekly.
-- **Anchored outside the repo:** the v1.0.0 root is in the OSF registration and the Zenodo archive; from v1.1.0 each release also carries a signed build attestation (Sigstore) for the package, the lock file and the checksum list. Check it with `gh attestation verify kp26-method-v1.2.3.zip --repo keyur140/kp26-method`.
+- **Anchored outside the repo:** the v1.0.0 root is in the OSF registration and the Zenodo archive; the releases v1.1.0 to v1.2.3 also carry a signed build attestation (Sigstore) for the package, the lock file and the checksum list. v1.2.4 and v1.2.5 have no such package on GitHub; their files on PyPI carry the signed publish attestation of PyPI. Check a GitHub package with `gh attestation verify kp26-method-v1.2.3.zip --repo keyur140/kp26-method`.
 
 ## ⚖️ Licence
 

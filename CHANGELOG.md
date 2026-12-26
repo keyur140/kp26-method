@@ -1,11 +1,28 @@
 # Changelog
 
-## 1.2.4 (unreleased)
+## Unreleased: corrections on main after 1.2.5 (2026-12-26)
+
+No code of the toolkit and no method text changes, so there is no new version.
+
+- **Publishing:** the upload to GitHub Packages is gone from `publish.yml`. GitHub refused it for 1.2.4 and 1.2.5, so
+  the workflow ended red although PyPI had the packages. The README and `docs/PUBLISHING.md` no longer say that the
+  package is on GitHub Packages.
+- **README:** the paragraph about the versions, which 1.2.4 had shortened to one line, is back and up to date. The logo
+  banner added on 26 December is taken out.
+- **Rerun page:** it names v1.2.5, so it now also gives the Merkle root of v1.2.5.
+- `ISSUES.md`: the fixes made after 1.2.3 are marked as released in 1.2.4.
+- The one-time workflow `patch-1.2.5.yml` is removed.
+
+## 1.2.5 (2026-12-26): wording only
+
+The same toolkit code as 1.2.4, apart from its version number. The package description says that kp26kit is on PyPI,
+and the rerun instructions name the current release.
+
+## 1.2.4 (2026-12-26): fixes after an outside audit, and the first release on PyPI
 
 These fixes answer a read-only audit of 2026-12-19, which another AI tool made at the author's request. Each finding
-was reproduced before it was fixed. This is the first publishable kp26kit release, prepared for PyPI (Trusted Publishing, the primary channel) and GitHub Packages; see docs/PUBLISHING.md. It is not tagged yet: do not tag v1.2.4 until the PyPI pending publisher is configured. The released v1.2.3 and its Zenodo archive are
-unchanged. The method
-documents are unchanged and no seed changes.
+was reproduced before it was fixed. This is the first kp26kit release on PyPI; see `docs/PUBLISHING.md`. The released
+v1.2.3 and its Zenodo archive are unchanged. The method documents are unchanged and no seed changes.
 
 **Fixed**
 - **K12:** a number without its leading zero (`.5`) is now checked like any other number.

@@ -1,4 +1,4 @@
-"""Packaging guards for PyPI / GitHub Packages publishing.
+"""Packaging guards for publishing on PyPI.
 
 These tests keep the release pipeline honest: the version must be a clean
 PEP 440 version PyPI will accept (no local ``+fixes`` segment), the code and
@@ -28,7 +28,7 @@ def _project_field(field: str) -> str:
 def test_package_name_and_version_are_publishable() -> None:
     assert _project_field("name") == "kp26kit"
     version = _project_field("version")
-    # PyPI rejects local version segments such as 1.2.5.
+    # PyPI rejects local version segments such as 1.2.3+fixes.
     assert "+" not in version
     assert re.fullmatch(r"\d+\.\d+\.\d+([abrc]|\.post|\.dev)?\d*", version)
 
@@ -47,11 +47,13 @@ def test_publish_workflow_uses_trusted_publishing() -> None:
     assert "password:" not in workflow
 
 
-def test_publish_workflow_also_targets_github_packages() -> None:
+def test_nothing_uploads_to_or_promises_github_packages() -> None:
+    # GitHub refused the uploads of 1.2.4 and 1.2.5, so each release ended with a red check.
     workflow = (ROOT / ".github" / "workflows" / "publish.yml").read_text(encoding="utf-8")
-    assert "packages: write" in workflow
-    assert "https://pypi.pkg.github.com/keyur140/" in workflow
-    assert "secrets.GITHUB_TOKEN" in workflow
+    assert "pkg.github.com" not in workflow
+    assert "packages: write" not in workflow
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    assert "published on PyPI and GitHub Packages" not in readme
 
 
 def test_publish_workflow_tests_and_checks_before_upload() -> None:

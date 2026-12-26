@@ -1,11 +1,8 @@
 name: Publish kp26kit
 
-# PyPI is the primary channel (best adoption: plain `pip install kp26kit`).
-# GitHub Packages is published alongside it for users inside GitHub.
-#
-# A v*.*.* tag publishes to both. Do NOT tag until the one-time PyPI
-# Trusted Publisher (pending publisher) setup in docs/PUBLISHING.md is done,
-# otherwise the PyPI job will fail authentication.
+# PyPI is the only package index (plain `pip install kp26kit`). A v*.*.* tag
+# publishes there with Trusted Publishing; the set-up is in docs/PUBLISHING.md.
+# An upload to GitHub Packages was tried for 1.2.4 and 1.2.5; GitHub refused it.
 # Manual runs default to build-only so the pipeline can be rehearsed safely.
 
 on:
@@ -18,7 +15,7 @@ on:
         type: choice
         required: true
         default: build-only
-        options: [build-only, pypi, github-packages, both]
+        options: [build-only, pypi]
 
 permissions:
   contents: read
@@ -53,7 +50,7 @@ jobs:
 
   publish-pypi:
     needs: test-and-build
-    if: startsWith(github.ref, 'refs/tags/v') || inputs.target == 'pypi' || inputs.target == 'both'
+    if: startsWith(github.ref, 'refs/tags/v') || inputs.target == 'pypi'
     runs-on: ubuntu-latest
     environment:
       name: pypi
@@ -67,26 +64,3 @@ jobs:
           path: dist/
       - name: Publish to PyPI via Trusted Publishing (OIDC, no token stored)
         uses: pypa/gh-action-pypi-publish@release/v1
-
-  publish-github-packages:
-    needs: test-and-build
-    if: startsWith(github.ref, 'refs/tags/v') || inputs.target == 'github-packages' || inputs.target == 'both'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      packages: write
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: dist
-          path: dist/
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - name: Publish to GitHub Packages
-        env:
-          TWINE_USERNAME: ${{ github.actor }}
-          TWINE_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          python -m pip install --upgrade twine
-          python -m twine upload --skip-existing --repository-url https://pypi.pkg.github.com/keyur140/ dist/*
