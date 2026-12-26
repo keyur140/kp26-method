@@ -43,8 +43,10 @@ python -m pytest -q
 | 4 tests | All pass | Any failure |
 
 One more check that does not depend on the files you just downloaded: the Merkle root printed in
-`freeze/FREEZE.json` should equal the one in the release notes of v1.2.3 on GitHub and in the Zenodo record of
-that version. A lock file cannot vouch for itself (ISSUES.md, M3).
+`freeze/FREEZE.json` of v1.2.5 should be
+`e2e893fa387944609e3f85b5c437d0e1d9b5105001d02ff6882c27fde4050dbf`. Read that number on the `main` branch on GitHub, not
+in your own copy. A lock file cannot vouch for itself (ISSUES.md, M3). For a check against an archive that nobody can
+change, rerun v1.2.3 instead: its root is in the Zenodo record 10.5281/zenodo.25331502.
 
 ## What to report
 

@@ -11,7 +11,7 @@ a fixed issue stays, marked fixed, with the version that fixed it. New problems 
 |---|---|
 | 🔴 Open | Known, not fixed |
 | 🟡 Limit | A limit of the design; documented, not planned to change soon |
-| 🟢 Fixed | Fixed in the version named. "On main after 1.2.3" means the fix is in this repository but in no release yet |
+| 🟢 Fixed | Fixed in the version named |
 
 ## The method
 
@@ -41,10 +41,10 @@ a fixed issue stays, marked fixed, with the version that fixed it. New problems 
 | K9 | 1.2.2 | 🟡 Limit | The 34 attacks in the Hello World evaluation were chosen by the author and an AI assistant. | It is a self-test, not an outside review. It shows what the checks do on the cases tried, not that no other attack works. |
 | K10 | 1.1.0 | 🟢 Fixed in 1.2.3 | `precache_manifest` (the file list of an offline app) still computed its Merkle root with the older rule `kp26-v1`, which does not bind file names. Found by a read-only review by another AI model, which the author asked for. | It now uses rule `kp26-v2`, like a freeze, and says so in a `merkle_rule` field. The root of an existing list changes when it is rebuilt; the `{url, revision}` entries do not. |
 | K11 | 1.0.0 | 🟢 Fixed in 1.2.3 | ANY_PROJECT.md and the wiki showed `release app/version.json ... --root app` and `precache dist/precache.json ... --root dist`. The output name is read inside `--root`, so these wrote to `app/app/` and `dist/dist/` or failed. | The documents now show `version.json` and `precache.json`. The code did not change; a test runs the documented commands. |
-| K12 | 1.0.0 | 🟢 Fixed on main after 1.2.3 | `number_check` and `check_report` did not see a number without its leading zero (`.5`). | A hand-typed `.5` could pass as "every number traced". Recheck reports that write decimals this way. |
-| K13 | 1.1.0 | 🟢 Fixed on main after 1.2.3 | `render` and `check_report` accepted a text fact with a number in it ("99%"), and formats that change a number (`9>4` shows 5 as 9995) or make a huge text. | A fact is now a number, or text with no digit. Only plain number formats are accepted. |
-| K14 | 1.0.0 | 🟢 Fixed on main after 1.2.3 | `freeze` and `write_sums` could write their file outside the project, and `freeze` accepted any label, date and seed ("banana"). | Both are refused before anything is written. |
-| K15 | 1.0.0 | 🟢 Fixed on main after 1.2.3 | A checksum file lost spaces at the start or end of a file name, and `precache_manifest` did not encode a space, `#`, `?` or `%` in a URL. | Ordinary names were never affected. |
+| K12 | 1.0.0 | 🟢 Fixed in 1.2.4 | `number_check` and `check_report` did not see a number without its leading zero (`.5`). | A hand-typed `.5` could pass as "every number traced". Recheck reports that write decimals this way. |
+| K13 | 1.1.0 | 🟢 Fixed in 1.2.4 | `render` and `check_report` accepted a text fact with a number in it ("99%"), and formats that change a number (`9>4` shows 5 as 9995) or make a huge text. | A fact is now a number, or text with no digit. Only plain number formats are accepted. |
+| K14 | 1.0.0 | 🟢 Fixed in 1.2.4 | `freeze` and `write_sums` could write their file outside the project, and `freeze` accepted any label, date and seed ("banana"). | Both are refused before anything is written. |
+| K15 | 1.0.0 | 🟢 Fixed in 1.2.4 | A checksum file lost spaces at the start or end of a file name, and `precache_manifest` did not encode a space, `#`, `?` or `%` in a URL. | Ordinary names were never affected. |
 | K16 | 1.0.0 | 🟡 Limit | `sub_seed(m, 1)` and `sub_seed(m, "1")` give the same seed, because both are written "1". Changing the formula would change every existing seed. | Use words as stream names, or one form throughout. |
 | K17 | 1.0.0 | 🔴 Open | The tests run on Linux only. Windows and macOS are not tested automatically. | The Windows file-name rules added after 1.2.3 are tested by simulation, not on Windows. |
 
@@ -69,7 +69,7 @@ a fixed issue stays, marked fixed, with the version that fixed it. New problems 
 | W13 | 1.2.2 | 🟡 Limit | The run log is chained and flags a changed model, prompt or setting, but it is a local file. Someone who rewrites the whole file leaves no trace in it. | Fingerprint or freeze `logs/` with the rest of the project if the record matters. A cloud provider can also change a model behind the same name; the log records the name the service reported, nothing deeper. |
 | W14 | 1.2.2 | 🟡 Limit | `wizard wisdom` finds sayings in the books by their layout (109 found). A saying printed in an unusual layout is not found. | The command quotes only text that is in the books, word for word; it does not show all of it. |
 | W15 | 1.2.2 | 🟡 Limit | The advisory board is fixed rules sorted into six seats. No model and no person sits on it. | It asks the standard questions. It is not peer review. |
-| W16 | 1.2.2 | 🟢 Fixed on main after 1.2.3 | `wizard hook --install` said "installed" when git was set to read hooks from another folder (`core.hooksPath`), so the check never ran. | Install now refuses and says why; status warns. |
+| W16 | 1.2.2 | 🟢 Fixed in 1.2.4 | `wizard hook --install` said "installed" when git was set to read hooks from another folder (`core.hooksPath`), so the check never ran. | Install now refuses and says why; status warns. |
 
 ## The Otla module (new in 1.2.0)
 
@@ -102,5 +102,5 @@ was fixed, and each fix has tests in `tests/test_security.py`. The rules are in 
 | S14 | 1.0.0 | 🟡 Limit | Path checks are made at one moment; a file swapped for a link between check and read (a race) is not stopped. | Do not run kp26kit on a folder an untrusted program is rewriting. |
 | S15 | 1.2.0 | 🟡 Limit | A project's `knowledge/` folder and PLAN.md go into AI prompts, so a hostile project can try to steer the model. | The write guard, the code screen and reading the code are the defence. |
 | S16 | 1.2.1 | 🟢 Fixed in 1.2.2 | AI-written code could call the freeze through a renamed import (`import kp26kit as k; k.freeze(...)`) and pass the code screen. Found by the Hello World evaluation. | The screen now blocks any call to `freeze`, `write_sums` or `refreeze` as an attribute, whatever the name in front. Tested in `tests/test_v122.py`. |
-| S17 | 1.2.0 | 🟢 Fixed on main after 1.2.3 | The scan of a finished package skipped files over 5 MB, so a key in a large file was not found, although SECURITY.md said the zip is scanned. | If you published a package with files over 5 MB, search them for keys. |
-| S18 | 1.2.0 | 🟢 Fixed on main after 1.2.3 | A project's `slug` or `version` with `../` in it could put package files outside the package folder. | Only one plain folder name is accepted. |
+| S17 | 1.2.0 | 🟢 Fixed in 1.2.4 | The scan of a finished package skipped files over 5 MB, so a key in a large file was not found, although SECURITY.md said the zip is scanned. | If you published a package with files over 5 MB, search them for keys. |
+| S18 | 1.2.0 | 🟢 Fixed in 1.2.4 | A project's `slug` or `version` with `../` in it could put package files outside the package folder. | Only one plain folder name is accepted. |
