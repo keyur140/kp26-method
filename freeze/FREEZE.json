@@ -4,7 +4,7 @@
     "CHECKLIST.md": "2756aa6516ca379d54b70b8bb3a3d85f4d3465bd822087a151b5dd4dcf825090",
     "METHOD.md": "2abc0f060bed0bbcf170551c1f68aed6fff5cac14ca53a5fa1e58f1cd7cc50e1",
     "SEED_STANDARD.md": "ba9d0d9a44f5f4c67b151957b2093e395d15d0b8699dc82168586fc68fcd6d38",
-    "src/kp26kit/__init__.py": "df27ca1f455f89ab7d5b928329bf5ca0d7b8abd4aee668fac929d96881c83e4a",
+    "src/kp26kit/__init__.py": "90bcc8d1e44e60d236c065b7739bc072863c5289c769a98061aff5210c1f855f",
     "src/kp26kit/__main__.py": "9c4ec4664c50f9f9799c5030592113248c23f9bccb20fb9ec24cc4f79e0d4e03",
     "src/kp26kit/freeze.py": "74bfe7e62b8352f8c5a841295cf9e1dfff41a3e0801ebbdfbadd0e2bda45728e",
     "src/kp26kit/guards.py": "80612576182d0908acae85db2ac90dcfaa55d3d58cc82943eb264a20bfee40d2",
@@ -55,11 +55,11 @@
     "src/kp26kit/wizard/templates/test_known_answer.py.txt": "cb2abddee8e0c553a8239f6537a08476aa1bda9d0fbb79c40250b97cdcb8442a",
     "src/kp26kit/wizard/wisdom.py": "1b37e94819dea39045e8ac71583c5a7839afdb0150a0d481e8e268f18c28ab01"
   },
-  "frozen_on": "2026-12-22",
+  "frozen_on": "2026-12-26",
   "kp26kit_lock": 2,
-  "label": "KP26 Method v1.2.3+fixes",
-  "master_seed": 20261222,
-  "merkle_root": "7adfb2c5369d4d855058f0ecc6693684bdcffaabebe513fa34dc48aabd6a92c3",
+  "label": "KP26 Method v1.2.4",
+  "master_seed": 20261226,
+  "merkle_root": "8e31974425e431a5b0fa88d30b9460a4d5891d18ef946a8d14a50b320f31117f",
   "merkle_rule": "kp26-v2",
   "watch": [
     "src/*"

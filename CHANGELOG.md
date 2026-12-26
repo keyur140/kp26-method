@@ -1,10 +1,10 @@
 # Changelog
 
-## Unreleased: fixes on main after 1.2.3 (2026-12-22)
+## 1.2.4 (unreleased)
 
 These fixes answer a read-only audit of 2026-12-19, which another AI tool made at the author's request. Each finding
-was reproduced before it was fixed. No new version is released: the released v1.2.3 and its Zenodo archive are
-unchanged, and the code on main calls itself `1.2.3+fixes` so that nobody mistakes one for the other. The method
+was reproduced before it was fixed. This is the first publishable kp26kit release, prepared for PyPI (Trusted Publishing, the primary channel) and GitHub Packages; see docs/PUBLISHING.md. It is not tagged yet: do not tag v1.2.4 until the PyPI pending publisher is configured. The released v1.2.3 and its Zenodo archive are
+unchanged. The method
 documents are unchanged and no seed changes.
 
 **Fixed**
