@@ -19,61 +19,23 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Fix stale not-published wording, bump to 1.2.5, renew freeze
+      - name: Point rerun instructions at v1.2.5 and renew freeze
         run: |
           python3 - <<'PY'
-          import pathlib, re
-          def edit(path, fn):
-              p = pathlib.Path(path)
-              if not p.exists():
-                  print('skip', path); return
-              t = p.read_text(); t2 = fn(t)
-              if t2 != t:
-                  p.write_text(t2); print('edited', path)
-              else:
-                  print('NO CHANGE', path)
-          def readme(t):
-              t = t.replace('release-v1.2.3-blue', 'release-v1.2.5-blue')
-              t = t.replace('The latest release is 1.2.3; 1.2.4 is prepared as the first kp26kit package for PyPI (`pip install kp26kit`, once published) and GitHub Packages.', 'The latest release is 1.2.5. kp26kit is published on PyPI (`pip install kp26kit`; first published as 1.2.4 on 26 December 2026) and on GitHub Packages.')
-              t = t.replace('pip install git+https://github.com/keyur140/kp26-method.git', 'pip install kp26kit')
-              t = re.sub(r'[^\n]*once published[^\n]*\n', 'kp26kit is published on PyPI and GitHub Packages (first PyPI release: 1.2.4, 26 December 2026).\n', t)
-              t = re.sub(r'[^\n]*prepared as the first[^\n]*\n', '', t)
-              t = t.replace('1.2.3+fixes', '1.2.5')
-              return t
-          edit('README.md', readme)
-          edit('pyproject.toml', lambda t: t.replace('version = "1.2.4"', 'version = "1.2.5"'))
-          edit('src/kp26kit/__init__.py', lambda t: t.replace('1.2.4', '1.2.5'))
-          def changelog(t):
-              t = t.replace('## [1.2.4] - unreleased', '## [1.2.4] - 2026-12-26')
-              t = re.sub(r'The version is not tagged yet[^\n]*', 'Published on PyPI on 26 December 2026 via trusted publishing (tag v1.2.4).', t)
-              entry = "## [1.2.5] - 2026-12-26\n\nDocumentation only: the package description now states that kp26kit is published on PyPI (first release 1.2.4, 26 December 2026) instead of prepared / once published, and the install instructions use pip install kp26kit. Freeze renewed for 1.2.5. No code or method changes.\n\n"
-              if '[1.2.5]' not in t:
-                  t = t.replace('## [1.2.4]', entry + '## [1.2.4]', 1)
-              return t
-          edit('CHANGELOG.md', changelog)
-          edit('docs/PUBLISHING.md', lambda t: t.replace('once published', 'published').replace('not yet published', 'published on PyPI').replace('preparation only', 'published'))
+          import pathlib, subprocess
+          files = subprocess.check_output(['git', 'grep', '-l', '-e', '1.2.3+fixes', '-e', '--branch v1.2.4', '-e', '--branch v1.2.3'], text=True).splitlines()
+          print(files)
+          for f in files:
+              if f.startswith('.github/workflows/') or f == 'SHA256SUMS.txt':
+                  continue
+              p = pathlib.Path(f); t = p.read_text()
+              t = t.replace('1.2.3+fixes', '1.2.5').replace('--branch v1.2.4', '--branch v1.2.5').replace('--branch v1.2.3', '--branch v1.2.5')
+              p.write_text(t); print('fixed', f)
           PY
           python tools/refreeze.py 1.2.5 2026-12-26
-          python3 - <<'PY'
-          import json, pathlib, re
-          cands = list(pathlib.Path('.').rglob('FREEZE.json'))
-          print('freeze files', cands)
-          seed = ''
-          for c in cands:
-              try:
-                  fz = json.loads(c.read_text()); print(c, fz)
-                  seed = str(fz.get('seed', '')) or seed
-              except Exception as e:
-                  print(c, e)
-          if seed:
-              p = pathlib.Path('README.md'); t = p.read_text()
-              t = re.sub(r'(Seed \(date-based, deterministic\) \| `)\d+(`)', r'\g<1>' + seed + r'\g<2>', t)
-              p.write_text(t)
-          PY
           git ls-files -z | grep -zv '^SHA256SUMS.txt$' | sort -z | xargs -0 sha256sum > SHA256SUMS.txt
-          grep -rn "once published\|not yet published\|prepared as the first" README.md CHANGELOG.md docs/PUBLISHING.md || echo "stale wording gone"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-          git commit -m "docs(pypi): kp26kit 1.2.5 - published wording, freeze renewed"
+          git commit -m "docs: point rerun instructions at v1.2.5, freeze renewed"
           git push origin HEAD:main
