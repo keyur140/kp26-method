@@ -4,12 +4,13 @@ These tests keep the release pipeline honest: the version must be a clean
 PEP 440 version PyPI will accept (no local ``+fixes`` segment), the code and
 pyproject versions must agree, and the publish workflow must keep using
 Trusted Publishing (OIDC) rather than a stored PyPI token.
+
+Parsed with regex rather than tomllib so the tests also run on Python 3.10.
 """
 
 from __future__ import annotations
 
 import re
-import tomllib
 from pathlib import Path
 
 import kp26kit
@@ -17,22 +18,23 @@ import kp26kit
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def _project() -> dict:
-    with (ROOT / "pyproject.toml").open("rb") as fh:
-        return tomllib.load(fh)["project"]
+def _project_field(field: str) -> str:
+    text = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
+    match = re.search(rf'^{field} = "([^"]+)"', text, flags=re.MULTILINE)
+    assert match, f"{field} not found in pyproject.toml"
+    return match.group(1)
 
 
 def test_package_name_and_version_are_publishable() -> None:
-    project = _project()
-    assert project["name"] == "kp26kit"
-    version = project["version"]
+    assert _project_field("name") == "kp26kit"
+    version = _project_field("version")
     # PyPI rejects local version segments such as 1.2.3+fixes.
     assert "+" not in version
     assert re.fullmatch(r"\d+\.\d+\.\d+([abrc]|\.post|\.dev)?\d*", version)
 
 
 def test_code_version_matches_pyproject() -> None:
-    assert kp26kit.__version__ == _project()["version"]
+    assert kp26kit.__version__ == _project_field("version")
 
 
 def test_publish_workflow_uses_trusted_publishing() -> None:
