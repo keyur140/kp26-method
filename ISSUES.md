@@ -22,7 +22,7 @@ a fixed issue stays, marked fixed, with the version that fixed it. New problems 
 | M3 | 1.0.0 | 🟡 Limit | A lock file cannot vouch for itself. | Always compare the lock's Merkle root with an outside record (OSF, Zenodo, signed attestation). |
 | M4 | 1.0.0 | 🟡 Limit | A seed fixes the derivation, not the whole run. | Other library versions, hardware or model builds can give different numbers. Pin versions and collect reruns. |
 | M5 | 1.0.0 | 🔴 Open | The CI job and badge that would score a project against the 20-item checklist are planned, not built. | The checklist is filled in by hand for now. |
-| M6 | 1.2.0 | 🔴 Open | The OSF registration covers v1.0.0 only. v1.1.0 to v1.2.3 are not yet registered or linked as updates. | Cite v1.0.0 for the registered text; later versions are anchored by GitHub releases, Zenodo and signed attestations. |
+| M6 | 1.2.0 | 🔴 Open | The OSF registration covers v1.0.0 only. v1.1.0 to v1.2.6 are not yet registered or linked as updates. | Cite v1.0.0 for the registered text; later versions are anchored by GitHub releases, Zenodo and signed attestations. |
 | M7 | 1.2.3 | 🟡 Limit | `docs/GANATRI.md` links the method to the Gujarati habit of *ganatri* and to older Indian practices of counting and checking. It is the author's account plus published history. | It gives credit and context. It is not evidence that the method works, and it claims no descent from the texts it cites. |
 | M8 | 1.2.3 | 🔴 Open | Nobody has tested whether KP26 works better than other ways of working. A fair test compares three groups on the same tasks: usual practice, existing reproducibility tools, and KP26. | It would have to be run by people outside the lab, with the measures fixed first. Until then, no claim of being better is made. |
 
@@ -47,6 +47,8 @@ a fixed issue stays, marked fixed, with the version that fixed it. New problems 
 | K15 | 1.0.0 | 🟢 Fixed in 1.2.4 | A checksum file lost spaces at the start or end of a file name, and `precache_manifest` did not encode a space, `#`, `?` or `%` in a URL. | Ordinary names were never affected. |
 | K16 | 1.0.0 | 🟡 Limit | `sub_seed(m, 1)` and `sub_seed(m, "1")` give the same seed, because both are written "1". Changing the formula would change every existing seed. | Use words as stream names, or one form throughout. |
 | K17 | 1.0.0 | 🔴 Open | The tests run on Linux only. Windows and macOS are not tested automatically. | The Windows file-name rules added after 1.2.3 are tested by simulation, not on Windows. |
+| K18 | 1.2.4 | 🟢 Fixed in 1.2.6 | The page on PyPI was the README of this repository. There, 23 of its links and three pictures did not work, four diagrams were shown as code, and it said that the package was also on GitHub Packages, which it never was. | The code was not affected. The package now has a page of its own ([`docs/PYPI.md`](docs/PYPI.md)). A test checks its links and runs its commands. |
+| K19 | 1.2.4 | 🟡 Limit | The GitHub releases v1.2.4 and v1.2.5 were made by hand. They have no package zip, no checksum and no signed build attestation, and their `CITATION.cff` names 1.2.3. | Use 1.2.6. Releases are made by the workflow `release`, which stops when a check fails, and a test now compares the version on every page. |
 
 ## The Wizard (new in 1.2.0)
 

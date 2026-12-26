@@ -1,17 +1,29 @@
+# Builds the PyPI package kp26kit and tries the built files on every supported Python, on every change to them.
+# It uploads in one case only: a person runs it by hand, on a release tag, and picks "pypi" (docs/PUBLISHING.md).
+# A push, a pull request or a tag alone uploads nothing. What is uploaded is the build that was tested here.
+# PyPI is the only package index: GitHub Packages has no registry for Python packages.
 name: Publish kp26kit
-
-# PyPI is the only package index (plain `pip install kp26kit`). A v*.*.* tag
-# publishes there with Trusted Publishing; the set-up is in docs/PUBLISHING.md.
-# GitHub Packages has no registry for Python packages, so nothing is uploaded there.
-# Manual runs default to build-only so the pipeline can be rehearsed safely.
 
 on:
   push:
-    tags: ["v*.*.*"]
+    branches: [main]
+    paths:
+      - "src/**"
+      - "tests/**"
+      - "pyproject.toml"
+      - "docs/PYPI.md"
+      - ".github/workflows/publish.yml"
+  pull_request:
+    paths:
+      - "src/**"
+      - "tests/**"
+      - "pyproject.toml"
+      - "docs/PYPI.md"
+      - ".github/workflows/publish.yml"
   workflow_dispatch:
     inputs:
       target:
-        description: Where to publish (build-only rehearses without uploading)
+        description: "build-only tests the package. pypi uploads it: a version number can be used only once"
         type: choice
         required: true
         default: build-only
@@ -21,46 +33,74 @@ permissions:
   contents: read
 
 jobs:
-  test-and-build:
+  build:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          python-version: "3.12"
-      - name: Install test and build tools
-        run: python -m pip install --upgrade pip pytest build twine
-      - name: Run tests
-        run: python -m pytest -q
-      - name: Check tag matches package version
-        if: startsWith(github.ref, 'refs/tags/v')
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Build the wheel and the source archive
         run: |
-          version=$(python -c "import tomllib; print(tomllib.load(open('pyproject.toml','rb'))['project']['version'])")
-          echo "pyproject version: $version"
-          echo "tag: ${GITHUB_REF_NAME}"
-          test "v$version" = "$GITHUB_REF_NAME"
-      - name: Build sdist and wheel
-        run: python -m build
-      - name: Check distributions
-        run: python -m twine check dist/*
-      - uses: actions/upload-artifact@v4
+          python -m pip install -q build twine
+          python -m build
+          python -m twine check --strict dist/*
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: dist
           path: dist/
+          if-no-files-found: error
+
+  try:
+    name: try it (Python ${{ matrix.python-version }})
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12", "3.13", "3.14"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python-version }}
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: dist
+          path: dist/
+      - name: Install the built package as a new user would
+        run: |
+          python -m pip install -q dist/*.whl -r requirements.txt
+          python -c "import kp26kit, sys; print(kp26kit.__version__, kp26kit.__file__); sys.exit('site-packages' not in kp26kit.__file__)"
+      - name: All tests, against the installed package and not against src/
+        run: python -m pytest -q -o pythonpath=
 
   publish-pypi:
-    needs: test-and-build
-    if: startsWith(github.ref, 'refs/tags/v') || inputs.target == 'pypi'
+    needs: [build, try]
+    if: github.event_name == 'workflow_dispatch' && inputs.target == 'pypi'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     environment:
       name: pypi
       url: https://pypi.org/p/kp26kit
     permissions:
-      id-token: write
+      id-token: write # Trusted Publishing
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
         with:
           name: dist
           path: dist/
-      - name: Publish to PyPI via Trusted Publishing (OIDC, no token stored)
-        uses: pypa/gh-action-pypi-publish@release/v1
+      - name: The run is on the release tag of this version, and PyPI does not have it yet
+        run: |
+          version=$(basename dist/*.tar.gz .tar.gz | sed 's/^kp26kit-//')
+          [ "$GITHUB_REF" = "refs/tags/v$version" ] || { echo "::error::Under 'Use workflow from' choose the tag v$version, not $GITHUB_REF_NAME."; exit 1; }
+          answer=$(curl -s -o /dev/null -w '%{http_code}' "https://pypi.org/pypi/kp26kit/$version/json")
+          [ "$answer" = 404 ] || { echo "::error::PyPI answered $answer for version $version, 404 was expected. A version can be uploaded only once."; exit 1; }
+      - name: Publish to PyPI with Trusted Publishing (OIDC, no token stored)
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # release/v1
