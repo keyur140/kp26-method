@@ -16,6 +16,9 @@ identifiers:
   - type: doi
     value: "10.5281/zenodo.25331502"
     description: "Zenodo archive of release v1.2.3"
+  - type: doi
+    value: "10.5281/zenodo.25662229"
+    description: "Zenodo archive of release v1.2.6"
   - type: url
     value: "https://osf.io/xte3m/"
     description: "OSF registration of the KP26 Method v1.0.0 (submitted 2026-12-11)"

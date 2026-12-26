@@ -20,7 +20,7 @@ ORCID: https://orcid.org/0009-0008-5261-043X
 [![PyPI](https://img.shields.io/pypi/v/kp26kit?label=PyPI%20kp26kit&color=257de0)](https://pypi.org/project/kp26kit/)
 [![OSF](https://img.shields.io/badge/OSF-xte3m-00b894)](https://osf.io/xte3m/)
 [![DOI v1.0.0](https://img.shields.io/badge/DOI%20v1.0.0-10.5281%2Fzenodo.25094075-1682d4)](https://doi.org/10.5281/zenodo.25094075)
-[![DOI v1.2.3](https://img.shields.io/badge/DOI%20v1.2.3-10.5281%2Fzenodo.25331502-1682d4)](https://doi.org/10.5281/zenodo.25331502)
+[![DOI v1.2.6](https://img.shields.io/badge/DOI%20v1.2.6-10.5281%2Fzenodo.25662229-1682d4)](https://doi.org/10.5281/zenodo.25662229)
 ![used in](https://img.shields.io/badge/used%20in-12%20public%20repos-6c5ce7)
 ![wizard](https://img.shields.io/badge/%F0%9F%A7%99%20wizard-init%20%C2%B7%20advise%20%C2%B7%20build%20%C2%B7%20publish-f47230)
 ![otla](https://img.shields.io/badge/%F0%9F%AA%91%20otla-community%20problems-00b894)
@@ -229,6 +229,9 @@ Each release has its own Zenodo DOI:
 
 | Version | Zenodo DOI |
 |---|---|
+| v1.2.6 | [10.5281/zenodo.25662229](https://doi.org/10.5281/zenodo.25662229) |
+| v1.2.5 | [10.5281/zenodo.25660681](https://doi.org/10.5281/zenodo.25660681) |
+| v1.2.4 | [10.5281/zenodo.25659992](https://doi.org/10.5281/zenodo.25659992) |
 | v1.2.3 | [10.5281/zenodo.25331502](https://doi.org/10.5281/zenodo.25331502) |
 | v1.2.2 | [10.5281/zenodo.25199054](https://doi.org/10.5281/zenodo.25199054) |
 | v1.2.1 | [10.5281/zenodo.25186407](https://doi.org/10.5281/zenodo.25186407) |
