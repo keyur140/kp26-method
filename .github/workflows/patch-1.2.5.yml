@@ -46,7 +46,7 @@ jobs:
           def changelog(t):
               t = t.replace('## [1.2.4] - unreleased', '## [1.2.4] - 2026-12-26')
               t = re.sub(r'The version is not tagged yet[^\n]*', 'Published on PyPI on 26 December 2026 via trusted publishing (tag v1.2.4).', t)
-              entry = "## [1.2.5] - 2026-12-26\n\nDocumentation only: the package description now states that kp26kit is published on PyPI (first release 1.2.4, 26 December 2026) instead of \"prepared / once published\", and the install instructions use `pip install kp26kit`. Freeze renewed for 1.2.5. No code or method changes.\n\n"
+              entry = "## [1.2.5] - 2026-12-26\n\nDocumentation only: the package description now states that kp26kit is published on PyPI (first release 1.2.4, 26 December 2026) instead of prepared / once published, and the install instructions use pip install kp26kit. Freeze renewed for 1.2.5. No code or method changes.\n\n"
               if '[1.2.5]' not in t:
                   t = t.replace('## [1.2.4]', entry + '## [1.2.4]', 1)
               return t
@@ -56,13 +56,19 @@ jobs:
           python tools/refreeze.py 1.2.5 2026-12-26
           python3 - <<'PY'
           import json, pathlib, re
-          fz = json.loads(pathlib.Path('FREEZE.json').read_text())
-          print(fz)
-          p = pathlib.Path('README.md'); t = p.read_text()
-          seed = str(fz.get('seed', ''))
+          cands = list(pathlib.Path('.').rglob('FREEZE.json'))
+          print('freeze files', cands)
+          seed = ''
+          for c in cands:
+              try:
+                  fz = json.loads(c.read_text()); print(c, fz)
+                  seed = str(fz.get('seed', '')) or seed
+              except Exception as e:
+                  print(c, e)
           if seed:
-              t = re.sub(r'(\| Seed \(date-based, deterministic\) \| `)\d+(` \|)', r'\g<1>' + seed + r'\g<2>', t)
-          p.write_text(t)
+              p = pathlib.Path('README.md'); t = p.read_text()
+              t = re.sub(r'(Seed \(date-based, deterministic\) \| `)\d+(`)', r'\g<1>' + seed + r'\g<2>', t)
+              p.write_text(t)
           PY
           git ls-files -z | grep -zv '^SHA256SUMS.txt$' | sort -z | xargs -0 sha256sum > SHA256SUMS.txt
           grep -rn "once published\|not yet published\|prepared as the first" README.md CHANGELOG.md docs/PUBLISHING.md || echo "stale wording gone"
