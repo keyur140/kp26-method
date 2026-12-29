@@ -120,6 +120,14 @@ The full table, with each repo's lock file and checksum file, is in [METHOD.md](
 | 📚 [Vidya Open](https://github.com/keyur140/Vidya-Open), free offline learning app | Edge-first offline app (PWA) | [2GE6C](https://doi.org/10.17605/OSF.IO/2GE6C) | 20261111 | Signed, learner-controlled offline updates; rebuild to the same bytes; encrypted on-device data |
 | 🗺️ [Regional Opportunity Finder](https://github.com/keyur140/regional-opportunity-finder-kp26) | Economic AI with checked numbers | [CSDQ5](https://doi.org/10.17605/OSF.IO/CSDQ5) | 20261028 | Safety policy in code with a log of everything held back; open benchmark with a leaderboard |
 
+**Newer still**, public and on OSF after METHOD.md was frozen:
+
+| Project | Kind of work | OSF plan | Master seed | What it adds to the method |
+|---|---|---|---|---|
+| 🗜️ [KP26 Shrink](https://github.com/keyur140/kp26-shrink), shrink files and prove what survived | File preservation / codec | [SBDA3](https://doi.org/10.17605/OSF.IO/SBDA3) | — | Recipe-plus-residual containers sealed with SHA-256 and quality gates |
+| 🧾 [AI AUDIT ACT KP26](https://github.com/keyur140/AI-Audit-Early-Act-Kp26), EU–UK AI auditing pipeline | AI governance / auditing | [8AP4S](https://doi.org/10.17605/OSF.IO/8AP4S) (results deposit, not a preregistration) | — | Finding duties is not auditing: duties traced to evidence, frozen results |
+| 🌍 [KP26 World Ledger](https://github.com/keyur140/kp26-world-ledger), global uncertainty, decisions and forecasts | Decision and forecast ledger | [EJZV4](https://doi.org/10.17605/OSF.IO/EJZV4) | — | Monthly SHA-256 sealed snapshots, forecasts scored against a no-change baseline, null results published |
+
 ## 🧰 kp26kit: the method as code
 
 A small Python toolkit with **no dependencies** outside the standard library. It is a reference implementation for new projects; the projects above keep their own registered code, which is frozen and is not changed.
