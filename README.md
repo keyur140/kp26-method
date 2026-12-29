@@ -18,6 +18,7 @@ ORCID: https://orcid.org/0009-0008-5261-043X
 
 ![method](https://img.shields.io/badge/release-v1.2.6-257de0)
 [![PyPI](https://img.shields.io/pypi/v/kp26kit?label=PyPI%20kp26kit&color=257de0)](https://pypi.org/project/kp26kit/)
+[![Hugging Face Space](https://img.shields.io/badge/Hugging%20Face-Space-ffcc4d)](https://huggingface.co/spaces/kp26-research-lab/kp26-method)
 [![OSF](https://img.shields.io/badge/OSF-xte3m-00b894)](https://osf.io/xte3m/)
 [![DOI v1.0.0](https://img.shields.io/badge/DOI%20v1.0.0-10.5281%2Fzenodo.25094075-1682d4)](https://doi.org/10.5281/zenodo.25094075)
 [![DOI v1.2.6](https://img.shields.io/badge/DOI%20v1.2.6-10.5281%2Fzenodo.25662229-1682d4)](https://doi.org/10.5281/zenodo.25662229)
